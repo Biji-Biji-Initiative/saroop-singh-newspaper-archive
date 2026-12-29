@@ -400,7 +400,8 @@ test('current image-model contract is versioned and preservation constrained', (
   const contract = readFileSync(join(root, 'lib/restoration-contract.ts'), 'utf8');
   const route = readFileSync(join(root, 'lib/restoration-service.ts'), 'utf8');
   assert.match(server, /MODEL_REGISTRY = RESTORATION_MODELS/);
-  assert.match(contract, /gpt-image-2-2026-04-21/);
+  assert.match(contract, /apiModel: "gpt-image-2\.6-sunburst"/);
+  assert.doesNotMatch(contract, /gpt-image-2-2026-04-21/, 'OpenAI shuts that model down on 10 February 2027');
   assert.match(contract, /gemini-3\.1-flash-image/);
   assert.match(contract, /gemini-3-pro-image/);
   assert.match(contract, /preservation-v5-2026-07/);

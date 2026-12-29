@@ -486,7 +486,7 @@ test("persists private family workflows behind signed Studio and AI consent gate
   const refusedStudy = await fetch(`${origin}/api/family/studies`, {
     method: "POST",
     headers: { origin: publicOrigin, "content-type": "application/json" },
-    body: JSON.stringify({ imageId: publishedSourceId, recipe: "conservative", model: "gpt-image-2" }),
+    body: JSON.stringify({ imageId: publishedSourceId, recipe: "conservative", model: "gpt-image-2.6-sunburst" }),
   });
   assert.equal(refusedStudy.status, 403);
   assert.equal((await refusedStudy.json()).error.code, "FAMILY_IMAGE_MAKING_OFF");

@@ -61,7 +61,7 @@ test("making AI versions is off unless the owner turns it on, and nothing public
   assert.doesNotMatch(maker, /Paste family link|family invitation/);
   assert.match(maker, /Make a clean version/);
   assert.match(maker, /Choose the engine/);
-  assert.match(contract, /label: "GPT Image 2"/);
+  assert.match(contract, /label: "GPT Image 2\.6 Sunburst"/);
   assert.match(contract, /label: "Nano Banana 2"/);
   assert.match(contract, /label: "Nano Banana Pro"/);
   assert.match(maker, /Add instructions for this version/);

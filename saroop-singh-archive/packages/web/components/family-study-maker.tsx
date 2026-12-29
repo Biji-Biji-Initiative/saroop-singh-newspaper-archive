@@ -51,7 +51,7 @@ export function FamilyStudyMaker({
   onRefresh: () => void;
 }) {
   const [recipe, setRecipe] = useState<RestorationRecipe>("conservative");
-  const [model, setModel] = useState<RestorationModel>("gpt-image-2");
+  const [model, setModel] = useState<RestorationModel>("gpt-image-2.6-sunburst");
   const [notes, setNotes] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");

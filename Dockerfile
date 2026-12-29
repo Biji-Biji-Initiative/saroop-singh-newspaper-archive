@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM node:22-bookworm-slim AS dependencies
+FROM node:26-trixie-slim AS dependencies
 
 ENV NEXT_TELEMETRY_DISABLED=1
 WORKDIR /app
@@ -17,7 +17,7 @@ ENV NEXT_PUBLIC_SITE_ORIGIN=${NEXT_PUBLIC_SITE_ORIGIN} \
 COPY saroop-singh-archive/packages/web ./
 RUN npm run build
 
-FROM node:22-bookworm-slim AS runner
+FROM node:26-trixie-slim AS runner
 
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
