@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAddressSearch } from "@/hooks/useAddressSearch";
-import { searchable } from "@/lib/words";
+import { searchable, soundsLike } from "@/lib/words";
 
 export type ClippingRow = {
   slug: string;
@@ -21,8 +21,29 @@ export function ClippingList({ rows }: { rows: ClippingRow[] }) {
   const find = typed ?? asked;
 
   const wanted = searchable(find).split(" ").filter(Boolean);
-  const shown = wanted.length ? rows.filter(row => wanted.every(word => row.words.includes(word))) : rows;
+  const exact = wanted.length ? rows.filter(row => wanted.every(word => row.words.includes(word))) : rows;
+  // Only when nothing has the words as typed.
+  const near = exact.length > 0 ? [] : rows.filter(row => {
+    const printed = row.words.split(/[^a-z0-9]+/);
+    return wanted.every(word => row.words.includes(word) || printed.some(other => soundsLike(word, other)));
+  });
+  const shown = exact.length > 0 ? exact : near;
   const years = [...new Set(shown.map(row => row.year))];
+
+  // The address keeps the search, so Back from a clipping returns to these results, and they can be sent to somebody.
+  useEffect(() => {
+    if (typed === null) return;
+    const later = window.setTimeout(() => {
+      const words = typed.trim();
+      window.history.replaceState(window.history.state, "", words ? `?find=${encodeURIComponent(words)}` : window.location.pathname);
+    }, 250);
+    return () => window.clearTimeout(later);
+  }, [typed]);
+
+  const found = shown.length === 0 ? "No clipping has" : shown.length === 1 ? "1 clipping has" : `${shown.length} clippings have`;
+  const answer = near.length > 0
+    ? `No clipping has “${find.trim()}”. ${near.length === 1 ? "This one has" : `These ${near.length} have`} something close to it.`
+    : `${found} “${find.trim()}”.`;
 
   return (
     <>
@@ -39,7 +60,7 @@ export function ClippingList({ rows }: { rows: ClippingRow[] }) {
         />
         <p className="mt-2 min-h-7 text-base text-lead" role="status">
           {wanted.length
-            ? `${shown.length === 0 ? "No clipping has" : shown.length === 1 ? "1 clipping has" : `${shown.length} clippings have`} “${find.trim()}”.`
+            ? answer
             : "Try a name, a place or a race: Thomas, Ipoh, relay."}
         </p>
       </form>

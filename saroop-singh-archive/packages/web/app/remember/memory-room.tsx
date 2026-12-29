@@ -1,20 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { ShareLink } from "@/components/share-family";
 import { useAddressSearch } from "@/hooks/useAddressSearch";
+import { dropDraft, held, hold, keepDraft, keptDraft } from "./draft";
 
 export type PhotoSubject = { id: string; title: string; src: string; width: number; height: number };
 export type ClippingSubject = { slug: string; title: string };
 
 const LONGEST_RECORDING = 300;
+const LARGEST_FILE = 50 * 1024 * 1024;
 const EXAMPLE = "This is an example, not a real memory. Yours can be as short as this.";
 
 export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clippings: ClippingSubject[] }) {
   // Links from a photograph or a clipping say what the memory is about.
   const asked = useAddressSearch();
-  const about = asked.get("photo") || asked.get("clipping") || asked.get("subject");
+  const address = asked.toString();
+  const about = asked.get("photo") || asked.get("clipping") || asked.get("subject") || "";
   const [practice, setPractice] = useState(false);
   const photo = (!practice && photos.find(item => item.id === about)) || null;
   const clipping = (!practice && clippings.find(item => item.slug === about)) || null;
@@ -23,10 +26,10 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
   const [problem, setProblem] = useState<{ text: string; at?: string } | null>(null);
   const [sent, setSent] = useState<{ name: string; receiptUrl: string | null } | null>(null);
 
-  const [speaking, setSpeaking] = useState(false);
+  const [speaking, setSpeaking] = useState(Boolean(held.voice) && !about);
   const [recording, setRecording] = useState(false);
   const [seconds, setSeconds] = useState(0);
-  const [voice, setVoice] = useState<Blob | null>(null);
+  const [voice, setVoice] = useState<Blob | null>(held.voice);
   const recorder = useRef<MediaRecorder | null>(null);
   const voiceUrl = useMemo(() => (voice ? URL.createObjectURL(voice) : ""), [voice]);
 
@@ -36,6 +39,26 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
   useEffect(() => () => { if (voiceUrl) URL.revokeObjectURL(voiceUrl); }, [voiceUrl]);
   useEffect(() => () => { recorder.current?.stream.getTracks().forEach(track => track.stop()); }, []);
   useEffect(() => { if (sent) thanks.current?.focus(); }, [sent]);
+
+  // Puts back what was there before the reader looked at another page, or tried the practice one.
+  useEffect(() => {
+    const fields = form.current?.elements;
+    // Until the page has read its own address it can't tell which memory this is.
+    if (!fields || practice || new URLSearchParams(window.location.search).toString() !== address) return;
+    const draft = keptDraft(about);
+    for (const [name, value] of Object.entries(draft.fields)) {
+      const box = fields.namedItem(name);
+      if (box instanceof RadioNodeList) box.value = value;
+      else if ((box instanceof HTMLInputElement || box instanceof HTMLTextAreaElement) && !box.value) box.value = value;
+    }
+    const picture = fields.namedItem("file");
+    if (picture instanceof HTMLInputElement && held.file && held.about === about && !picture.files?.length) {
+      const chosen = new DataTransfer();
+      chosen.items.add(held.file);
+      picture.files = chosen.files;
+    }
+    setAnchor(draft.anchor);
+  }, [about, address, practice, sent, speaking]);
 
   // What is wrong is said right above the box it is about, and both are brought into view.
   useEffect(() => {
@@ -68,7 +91,9 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
       media.onstop = () => {
         stream.getTracks().forEach(track => track.stop());
         setRecording(false);
-        setVoice(new Blob(pieces, { type: media.mimeType || "audio/webm" }));
+        const recorded = new Blob(pieces, { type: media.mimeType || "audio/webm" });
+        hold({ voice: recorded });
+        setVoice(recorded);
       };
       recorder.current = media;
       setVoice(null);
@@ -80,7 +105,26 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
     }
   }
 
+  function keep(point = anchor) {
+    if (!practice && form.current) keepDraft(about, form.current, point);
+  }
+
+  function choosePhotograph(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0] || null;
+    const wrongKind = file && !/^image\/(jpeg|png|webp)$/.test(file.type);
+    if (!practice) hold({ file: null });
+    if (wrongKind || (file && file.size > LARGEST_FILE)) {
+      event.target.value = "";
+      return complain(wrongKind
+        ? "That isn't a picture this page can open. Choose a JPEG or PNG. A screenshot of it works too."
+        : "That picture is too big to send. The largest is 50 MB.", "file");
+    }
+    if (!practice) hold({ file, about });
+    if (problem?.at === "file") setProblem(null);
+  }
+
   function startPractice() {
+    keep();
     setPractice(true);
     setSpeaking(false);
     setProblem(null);
@@ -158,7 +202,11 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
     try {
       const response = await fetch("/api/memories", { method: "POST", body: memory });
       const result = await response.json().catch(() => ({}));
-      if (!response.ok) return complain(result.error || "It didn't send. Your words are still here, so please try again.");
+      if (!response.ok) {
+        const refusedFile = response.status === 413 || response.status === 415;
+        return complain(result.error || "It didn't send. Your words are still here, so please try again.", refusedFile ? (speaking ? "voice" : "file") : undefined);
+      }
+      dropDraft(about);
       setSent({ name, receiptUrl: result.receiptUrl || null });
     } catch {
       complain("It didn't send. Your words are still here. Check your connection and try again.");
@@ -171,7 +219,7 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
     setSent(null);
     setPractice(false);
     setAnchor(null);
-    setVoice(null);
+    setVoice(held.voice);
     setSpeaking(false);
   }
 
@@ -208,7 +256,7 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
   }
 
   return (
-    <form ref={form} onSubmit={submit} noValidate className="mt-8 max-w-2xl scroll-mt-4 space-y-7" aria-busy={busy}>
+    <form ref={form} onSubmit={submit} onInput={() => keep()} noValidate className="mt-8 max-w-2xl scroll-mt-4 space-y-7" aria-busy={busy}>
       {practice ? (
         <p className="bg-marker p-4" role="status">
           Practice run. The words below are made up, and pressing the button sends nothing.{" "}
@@ -230,7 +278,9 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
             onClick={event => {
               const area = event.currentTarget.getBoundingClientRect();
               if (!event.detail) return; // Pressed from the keyboard, so there is no point to mark.
-              setAnchor({ x: (event.clientX - area.left) / area.width, y: (event.clientY - area.top) / area.height });
+              const point = { x: (event.clientX - area.left) / area.width, y: (event.clientY - area.top) / area.height };
+              setAnchor(point);
+              keep(point);
             }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -293,7 +343,9 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
       {!photo && !speaking && (
         <div>
           <label className="gothic block text-2xl" htmlFor="file">A photograph (optional)</label>
-          <input id="file" name="file" type="file" accept="image/jpeg,image/png,image/webp" className="field mt-1 cursor-pointer file:mr-4 file:border-0 file:bg-ink file:px-3 file:py-1.5 file:text-sheet" />
+          {problemAt("file")}
+          <input id="file" name="file" type="file" accept="image/jpeg,image/png,image/webp" onChange={choosePhotograph} className="field mt-1 cursor-pointer file:mr-4 file:border-0 file:bg-ink file:px-3 file:py-1.5 file:text-sheet" {...wrong("file")} />
+          <p className="mt-1 text-base text-lead">The family keeps it with your words. It isn&rsquo;t put on this site with them.</p>
         </div>
       )}
 

@@ -106,10 +106,35 @@ test("the memory form says what is missing instead of refusing silently", () => 
   assert.match(room, /Write what you remember\. One line is enough/);
   assert.match(room, /Your words are still here/);
   assert.match(room, /box\.focus\(/);
-  for (const field of ["story", "claimantName", "proposedName", "positionDescription", "voice"]) {
+  for (const field of ["story", "claimantName", "proposedName", "positionDescription", "voice", "file"]) {
     assert.ok(room.includes(`{problemAt("${field}")}`), `what is wrong with ${field} is said beside it`);
   }
   assert.match(room, /role="alert"/);
+});
+
+test("nothing typed is lost by leaving the page or trying the practice one", () => {
+  const room = read("app/remember/memory-room.tsx");
+  assert.match(room, /onInput=\{\(\) => keep\(\)\}/);
+  assert.match(room, /function startPractice\(\) \{\s*keep\(\);/, "the real words are kept before the example takes their place");
+  assert.match(room, /if \(!practice && form\.current\) keepDraft/, "the example is never kept as if it were real");
+  assert.ok(room.indexOf("dropDraft(about)") > room.indexOf("if (!response.ok)"), "words are let go only once they have arrived");
+});
+
+test("one name does not finish a photograph of several people", () => {
+  const display = read("lib/photograph-display.ts");
+  assert.ok(display.indexOf('if (severalPeople(record)) return "Who are they?"') < display.indexOf("return namesOf(record)"));
+  assert.match(read("app/gallery/page.tsx"), /namesOf\(record\) && !severalPeople\(record\)/);
+});
+
+test("the clippings search forgives a spelling and keeps its place", async () => {
+  const { soundsLike } = await import("../lib/words.ts");
+  for (const [typed, printed] of [["railways", "railway"], ["hocky", "hockey"], ["swaroop", "saroop"], ["sarup", "saroop"], ["tomas", "thomas"], ["serembam", "seremban"]]) {
+    assert.ok(soundsLike(typed, printed), `${typed} should find ${printed}`);
+  }
+  for (const [typed, printed] of [["thomas", "singh"], ["ipoh", "relay"], ["clubb", "cup"], ["tomas", "times"], ["1938", "1939"]]) {
+    assert.ok(!soundsLike(typed, printed), `${typed} should not find ${printed}`);
+  }
+  assert.match(read("app/articles/clipping-list.tsx"), /replaceState\(window\.history\.state, ""/);
 });
 
 test("identifications require a subject, a name, and either an anchor or position description", () => {

@@ -15,6 +15,8 @@ type Props = {
   /** Every place his name is on a clipping, in the picture's own pixels. */
   names?: NameBox[];
   openLabel: string;
+  /** A page to read, not a picture to look at: a tall one opens at its top, large enough for the print. */
+  reading?: boolean;
 };
 
 type View = { size: number; x: number; y: number };
@@ -23,7 +25,7 @@ type Point = { x: number; y: number };
 const between = (low: number, value: number, high: number) => Math.min(high, Math.max(low, value));
 
 /** A picture that opens to fill the screen. There you can pinch it, drag it, tap it twice, or use the buttons. */
-export function PictureViewer({ children, src, width, height, alt, names, openLabel }: Props) {
+export function PictureViewer({ children, src, width, height, alt, names, openLabel, reading = false }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const picture = useRef<HTMLImageElement>(null);
@@ -42,12 +44,16 @@ export function PictureViewer({ children, src, width, height, alt, names, openLa
     const w = box?.clientWidth || 1;
     const h = box?.clientHeight || 1;
     const whole = Math.min(w / width, h / height);
-    return { w, h, whole, closest: Math.max(whole * 4, 3) };
+    // Shown whole, a tall clipping would be smaller here than it is on the page.
+    const larger = ((onPage.current?.clientWidth || 0) * 1.35) / width;
+    const start = reading ? Math.min(w / width, Math.max(whole, larger)) : whole;
+    return { w, h, whole, start, closest: Math.max(whole * 4, start * 2, 3) };
   };
 
   const show = useCallback((next: View, glide = false) => {
-    const { w, h, whole, closest } = frame();
-    const size = between(whole, next.size, closest);
+    const { w, h, whole, start, closest } = frame();
+    // No size means the size it opens at.
+    const size = between(whole, next.size || start, closest);
     // A little room past the edge, so a word on the first or last line is not jammed against it.
     const place = (offset: number, room: number, length: number) => (length <= room ? (room - length) / 2 : between(room - length - 20, offset, 20));
     const x = place(next.x, w, width * size);
@@ -118,7 +124,7 @@ export function PictureViewer({ children, src, width, height, alt, names, openLa
     const already = box.open;
     if (!already) box.showModal();
     if (opened === "name") aimAtName(already);
-    else show({ size: 0, x: 0, y: 0 });
+    else show({ size: 0, x: 0, y: 20 });
 
     const shut = () => {
       fingers.current.clear();
@@ -179,9 +185,9 @@ export function PictureViewer({ children, src, width, height, alt, names, openLa
     gesture.current.tap = { ...here, at: second ? 0 : event.timeStamp };
     // One click with a mouse, two taps with a finger: a finger that only touched the picture changes nothing.
     if (event.pointerType !== "mouse" && !second) return;
-    const { whole } = frame();
-    if (view.current.size > whole * 1.05) show({ size: whole, x: 0, y: 0 }, true);
-    else zoomAt(here, Math.max(whole * 2.6, 1), true);
+    const { whole, start } = frame();
+    if (view.current.size > start * 1.05) zoomAt(here, start, true);
+    else zoomAt(here, reading ? start * 1.8 : Math.max(whole * 2.6, 1), true);
   };
 
   const keys = (event: React.KeyboardEvent) => {

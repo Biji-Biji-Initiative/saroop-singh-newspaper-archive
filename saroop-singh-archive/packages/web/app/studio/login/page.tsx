@@ -40,15 +40,17 @@ export default async function ArchiveLoginPage({
 
   return (
     <main className="page pb-20 pt-6 sm:pt-10">
-      <h1 className="headline text-6xl sm:text-8xl">Family sign-in</h1>
-      <p className="mt-4 max-w-[36rem]">
-        This is where the family reads the memories people send and looks after the photographs. Visitors don&rsquo;t need it:
-        everything we publish is already on the site.
-      </p>
+      <div className="min-[900px]:grid min-[900px]:grid-cols-2 min-[900px]:items-start min-[900px]:gap-16">
+      <div>
+        <h1 className="headline text-6xl sm:text-8xl">Family sign-in</h1>
+        <p className="mt-4 max-w-[36rem]">
+          This is where the family reads the memories people send and looks after the photographs. Visitors don&rsquo;t need it:
+          everything we publish is already on the site.
+        </p>
+      </div>
 
-      {error && <p className="mt-6 max-w-2xl border-l-[6px] border-ink bg-marker p-4" role="alert">{error}</p>}
-
-      <form action="/api/studio/session" method="post" className="mt-8 max-w-2xl space-y-7">
+      <form action="/api/studio/session" method="post" className="mt-8 space-y-7 min-[900px]:mt-3">
+        {error && <p className="border-l-[6px] border-ink bg-marker p-4" role="alert">{error}</p>}
         <input type="hidden" name="returnTo" value={returnTo} />
         <div>
           <label className="gothic block text-2xl" htmlFor="email">Email</label>
@@ -63,6 +65,7 @@ export default async function ArchiveLoginPage({
           <Link href="/" className="gothic inline-flex min-h-11 items-center text-2xl"><span className="link">Back to his story</span></Link>
         </p>
       </form>
+      </div>
     </main>
   );
 }

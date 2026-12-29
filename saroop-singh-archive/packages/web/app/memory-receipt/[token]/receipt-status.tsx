@@ -6,7 +6,7 @@ import { ShareLink } from "@/components/share-family";
 
 const states: Record<string, { label: string; note: string }> = {
   submitted: { label: "Waiting to be read", note: "It arrived safely. Someone in the family will read it." },
-  clarify: { label: "The family has a question", note: "They may get in touch, if you left a phone number or email." },
+  clarify: { label: "The family has a question", note: "They may use the phone number or email you left." },
   corroborated: { label: "Read, and it fits what we know", note: "Whether to put it on the site is a separate decision." },
   approved: { label: "Read and accepted", note: "The family may use it in the archive, in the way you allowed." },
   published: { label: "It is on the site", note: "The family has put your words on the site, the way you chose." },

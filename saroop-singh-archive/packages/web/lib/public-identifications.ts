@@ -58,7 +58,7 @@ export function publicPeopleLabel(
 
   const existing = existingPeople?.trim();
   if (!existing || placeholderPeople.has(normalized(existing))) {
-    return `${names.join(", ")} · others not yet identified`;
+    return names.join(", ");
   }
 
   const existingName = normalized(existing);

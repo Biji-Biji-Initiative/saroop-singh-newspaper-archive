@@ -305,6 +305,18 @@
     display: none;
   }
 
+  /* The menu stays where it is on every other page. */
+  body:has([data-front]) .masthead .page {
+    justify-content: flex-end;
+  }
+
+  /* On a wide screen his picture is as tall as the window allows, so the first screen also holds the buttons. */
+  @media (min-width: 900px) {
+    .front-portrait {
+      width: clamp(19rem, min(36vw, (100svh - 13rem) * 0.8), 33rem);
+    }
+  }
+
   /* ---- A piece cut from a newspaper scan ---- */
   .cutting {
     display: block;

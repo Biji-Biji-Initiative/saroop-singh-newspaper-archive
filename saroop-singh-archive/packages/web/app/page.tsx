@@ -77,12 +77,12 @@ export default async function HomePage() {
 
   return (
     <main data-front>
-      <section className="page grid grid-cols-[minmax(0,1.62fr)_minmax(0,1fr)] gap-x-4 gap-y-6 pb-14 pt-6 min-[900px]:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] min-[900px]:grid-rows-[1fr_auto] min-[900px]:gap-x-14 min-[900px]:pb-20 min-[900px]:pt-10">
-        <h1 className="headline text-[clamp(4.5rem,24vw,11rem)] uppercase leading-[0.8] min-[900px]:self-end min-[900px]:text-[clamp(11rem,20vw,19rem)]">
+      <section className="page grid grid-cols-[minmax(0,1.62fr)_minmax(0,1fr)] gap-x-4 gap-y-6 pb-14 pt-6 min-[900px]:grid-cols-[minmax(0,1fr)_auto] min-[900px]:grid-rows-[auto_1fr] min-[900px]:gap-x-14 min-[900px]:pt-8">
+        <h1 className="headline text-[clamp(4.5rem,24vw,11rem)] uppercase leading-[0.8] min-[900px]:text-[clamp(6rem,min(20vw,(100svh-26rem)/1.6),19rem)]">
           Saroop <span className="marked marked-now">Singh</span>
         </h1>
         {/* His face stands beside his name on a phone too, so it is on the first screen. */}
-        <Link href={`/articles/${portraitSlug}`} className="block min-[900px]:row-span-2 min-[900px]:self-end">
+        <Link href={`/articles/${portraitSlug}`} className="front-portrait block min-[900px]:row-span-2">
           {/* The first picture on the page: fetched at once. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="halftone" src={portrait.src} width={portrait.width} height={portrait.height} alt={portrait.reads} fetchPriority="high" />
@@ -217,7 +217,7 @@ export default async function HomePage() {
               <li>When the photograph of him with M. Thomas was taken.</li>
               <li>Where he was born, and when he died. No clipping says.</li>
               <li>What his work on the railway was.</li>
-              <li><Link className="link" href="/gallery">Who is in the family&rsquo;s photographs</Link>. Nobody has named them yet.</li>
+              <li>Who the people in <Link className="link" href="/gallery">the family&rsquo;s photographs</Link> are.</li>
             </ul>
           </div>
           <div>

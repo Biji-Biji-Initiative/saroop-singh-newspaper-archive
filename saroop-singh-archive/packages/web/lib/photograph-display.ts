@@ -34,9 +34,19 @@ type Catalogued = { title: string; original: { sha256?: string | null }; identit
 export function headingOf(record: Catalogued): string {
   const photograph = photographs.find(item => item.original.sha256 === record.original.sha256);
   if (photograph && "heading" in photograph && photograph.heading) return photograph.heading;
-  if (record.identityTags.length > 0) return record.identityTags.map(tag => tag.name).join(", ");
   if (!/unidentified|family group portrait/i.test(record.title)) return record.title.replace(" — ", ", ");
-  return /group|couple/i.test(record.title) ? "Who are they?" : /\bman\b/i.test(record.title) ? "Who is he?" : "Who is this?";
+  if (severalPeople(record)) return "Who are they?";
+  return namesOf(record) || (/\bman\b/i.test(record.title) ? "Who is he?" : "Who is this?");
+}
+
+/** One name settles a portrait of one person. In a couple or a group there is still somebody to ask about. */
+export function severalPeople(record: { title: string }): boolean {
+  return /group|couple|family|friends|team/i.test(record.title);
+}
+
+/** The names the family has put on the photograph. */
+export function namesOf(record: Pick<Catalogued, "identityTags">): string {
+  return [...new Set(record.identityTags.map(tag => tag.name.trim()))].join(", ");
 }
 
 /** Which of the people in a newspaper photograph is Saroop Singh, when there is more than one. */
@@ -49,11 +59,12 @@ export function whichIsHe(sha256: string | null | undefined): string {
  * What the family has written about a photograph since it was catalogued. The
  * catalogue's own "not known" wording does not count.
  */
-export function writtenAbout(record: { date?: string; familyMember?: string; description: string; original: { sha256?: string | null } }) {
+export function writtenAbout(record: { date?: string; familyMember?: string; description: string; original: { sha256?: string | null }; identityTags: { name: string }[] }) {
   const catalogued = photographs.find(item => item.original.sha256 === record.original.sha256);
   const added = (now?: string, before?: string) => (now?.trim() && now.trim() !== before?.trim() ? now.trim() : "");
   return {
-    people: added(record.familyMember, catalogued?.familyMember),
+    // Names put on the photograph itself are not a caption for the whole of it.
+    people: record.familyMember === namesOf(record) ? "" : added(record.familyMember, catalogued?.familyMember),
     date: added(record.date, catalogued?.date),
     story: added(record.description, catalogued?.description),
   };

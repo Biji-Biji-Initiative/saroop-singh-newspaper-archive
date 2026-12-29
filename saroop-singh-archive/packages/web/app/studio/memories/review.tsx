@@ -29,6 +29,7 @@ type Memory = {
 };
 
 type Photograph = { id: string; title: string; originalUrl: string };
+type Done = { text: string; see?: string };
 
 const where: Record<string, string> = {
   submitted: "Waiting to be read",
@@ -63,6 +64,12 @@ async function send(url: string, method: string, body?: object) {
   if (response.ok) return;
   const answer = await response.json().catch(() => ({})) as { error?: string };
   throw new Error(answer.error || "That didn't save. Please try again.");
+}
+
+/** The phone number or email they left, ready to use. */
+function Contact({ address }: { address: string }) {
+  const way = /^\S+@\S+$/.test(address) ? `mailto:${address}` : /^[+(\d][\d\s().-]{5,}$/.test(address) ? `tel:${address.replace(/[^+\d]/g, "")}` : "";
+  return way ? <a className="link" href={way}>{address}</a> : address;
 }
 
 /** What the memory is about: the photograph with the place they tapped, or a link to the clipping. */
@@ -102,6 +109,10 @@ export function MemoryReview() {
   const [error, setError] = useState("");
   /** What went wrong with one memory, said on its own card. */
   const [problem, setProblem] = useState<{ id: string; text: string } | null>(null);
+  /** What was just done with one memory, said on its own card. */
+  const [done, setDone] = useState<Done & { id: string } | null>(null);
+  /** Memories read on this visit stay where they are, so nothing jumps away under the reader. */
+  const [justRead, setJustRead] = useState<string[]>([]);
 
   const load = useCallback(async () => {
     const [sent, gallery] = await Promise.all([fetchAllMemories(), fetchAllPublicGallery<Photograph>()]);
@@ -115,12 +126,15 @@ export function MemoryReview() {
     load().catch(problem => setError(problem.message));
   }, [load]);
 
-  async function act(memory: Memory, change: () => Promise<void>) {
+  async function act(memory: Memory, change: () => Promise<void>, after?: Done) {
     setBusy(memory.id);
     setProblem(null);
+    setDone(null);
     try {
       await change();
+      if (memory.status === "submitted") setJustRead(ids => [...ids, memory.id]);
       await load();
+      if (after) setDone({ id: memory.id, ...after });
     } catch (failure) {
       setProblem({ id: memory.id, text: failure instanceof Error ? failure.message : "That didn't save. Please try again." });
     } finally {
@@ -128,21 +142,28 @@ export function MemoryReview() {
     }
   }
 
-  const decide = (memory: Memory, status: string) => act(memory, () => send("/api/studio/memories", "PATCH", { id: memory.id, status }));
+  const decide = (memory: Memory, status: string, after?: Done) => act(memory, () => send("/api/studio/memories", "PATCH", { id: memory.id, status }), after);
 
   function publish(memory: Memory) {
     const signed = memory.attribution === "named" ? `with the name ${memory.claimantName}` : "without a name";
-    if (window.confirm(`Put these words on the site, ${signed}? Anybody will be able to read them.`)) decide(memory, "published");
+    const picture = memory.assetUrl ? " What they sent with it stays private." : "";
+    if (window.confirm(`Put these words on the site, ${signed}? Anybody will be able to read them.${picture}`)) {
+      decide(memory, "published", { text: "The words are on the site.", see: "/remember#remembered" });
+    }
   }
 
   function name(memory: Memory, show: boolean) {
     const who = memory.publicIdentity?.name || memory.proposedName;
     if (!window.confirm(show ? `Show "${who}" on the photograph? Anybody will be able to read it.` : `Take "${who}" off the photograph?`)) return;
-    act(memory, () => send(`/api/studio/memories/${memory.id}/public-identity`, show ? "POST" : "DELETE"));
+    act(memory, () => send(`/api/studio/memories/${memory.id}/public-identity`, show ? "POST" : "DELETE"), {
+      text: show ? "The name is on the photograph." : "The name is off the photograph.",
+      see: `/gallery/${memory.subjectId}`,
+    });
   }
 
-  const waiting = memories?.filter(memory => memory.status === "submitted") || [];
-  const read = memories?.filter(memory => memory.status !== "submitted") || [];
+  const waiting = memories?.filter(memory => memory.status === "submitted").length || 0;
+  const unread = memories?.filter(memory => memory.status === "submitted" || justRead.includes(memory.id)) || [];
+  const read = memories?.filter(memory => !unread.includes(memory)) || [];
 
   function card(memory: Memory) {
     const named = memory.publicIdentity?.status === "published";
@@ -161,7 +182,8 @@ export function MemoryReview() {
           {memory.claimantName}{memory.claimantRelationship ? `, ${memory.claimantRelationship}` : ""}
         </h3>
         <p className="mt-1 text-base text-lead [overflow-wrap:anywhere]">
-          Sent on {readableDate(memory.createdAt.slice(0, 10))}. {memory.claimantContact ? `Reach them at ${memory.claimantContact}.` : "They left no phone number or email."}
+          Sent on {readableDate(memory.createdAt.slice(0, 10))}.{" "}
+          {memory.claimantContact ? <>To ask them more: <Contact address={memory.claimantContact} />.</> : "They left no phone number or email, so you can’t ask them more."}
         </p>
 
         {identifies && <p className="mt-4 text-xl">Says this is <strong>{memory.proposedName}</strong>.</p>}
@@ -190,7 +212,7 @@ export function MemoryReview() {
             <button type="button" className="button button-marker" disabled={busy === memory.id} onClick={() => publish(memory)}>Put it on the site</button>
           )}
           {memory.status === "published" && (
-            <button type="button" className="button button-marker" disabled={busy === memory.id} onClick={() => decide(memory, "private")}>Take it off the site</button>
+            <button type="button" className="button button-marker" disabled={busy === memory.id} onClick={() => decide(memory, "private", { text: "The words are off the site. They stay in the family." })}>Take it off the site</button>
           )}
           {identifies && !checked && (
             <button type="button" className="button button-marker" disabled={busy === memory.id} onClick={() => decide(memory, "corroborated")}>Yes, that is them</button>
@@ -202,10 +224,17 @@ export function MemoryReview() {
             <button type="button" className="button button-marker" disabled={busy === memory.id} onClick={() => name(memory, false)}>Take the name off the photograph</button>
           ) : memory.status !== "published" && [
             choice("private", "Keep it in the family"),
-            choice("clarify", "Ask them something"),
+            memory.claimantContact && choice("clarify", "I have a question for them"),
             choice("rejected", "Don't use it"),
             choice("withdrawn", "They took it back"),
           ]}
+        </div>
+        <div role="status">
+          {done?.id === memory.id && (
+            <p className="mt-4 max-w-2xl border-l-[6px] border-ink bg-marker p-4">
+              {done.text}{done.see && <> <Link className="underline underline-offset-4" href={done.see}>See the page</Link>.</>}
+            </p>
+          )}
         </div>
         {problem?.id === memory.id && <p role="alert" className="mt-4 max-w-2xl border-l-[6px] border-ink bg-marker p-4">{problem.text}</p>}
       </li>
@@ -233,8 +262,8 @@ export function MemoryReview() {
       {!memories && !error && <p className="mt-10" role="status">Opening the memories</p>}
       {memories && (
         <>
-          <h2 className="headline mt-10 text-5xl">{waiting.length === 0 ? "Nothing waiting to be read" : `${waiting.length} waiting to be read`}</h2>
-          <ul className="mt-6 space-y-12">{waiting.map(card)}</ul>
+          <h2 className="headline mt-10 text-5xl">{waiting === 0 ? "Nothing waiting to be read" : `${waiting} waiting to be read`}</h2>
+          <ul className="mt-6 space-y-12">{unread.map(card)}</ul>
           {read.length > 0 && (
             <>
               <h2 className="headline mt-16 text-5xl">Already read</h2>

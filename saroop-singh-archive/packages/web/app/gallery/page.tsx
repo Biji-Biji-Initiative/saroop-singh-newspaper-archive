@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PHOTOGRAPH_PAIR_WIDTH, PHOTOGRAPH_WIDTH, displaySizes, headingOf, whichIsHe, writtenAbout } from "@/lib/photograph-display";
+import { PHOTOGRAPH_PAIR_WIDTH, PHOTOGRAPH_WIDTH, displaySizes, headingOf, namesOf, severalPeople, whichIsHe, writtenAbout } from "@/lib/photograph-display";
 import { listPublicGalleryRecords, type PublicGalleryRecord } from "@/lib/public-gallery";
 
 export const revalidate = 3600;
@@ -40,7 +40,7 @@ export default async function GalleryPage() {
   const fromFamily = records
     .filter(record => !fromNewspapers.includes(record))
     .sort((a, b) => Number(/group/i.test(a.title)) - Number(/group/i.test(b.title)));
-  const named = fromFamily.filter(record => record.identityTags.length > 0 || writtenAbout(record).people);
+  const named = fromFamily.filter(record => writtenAbout(record).people || (namesOf(record) && !severalPeople(record)));
   const unnamed = fromFamily.filter(record => !named.includes(record));
   const hasVersions = records.some(record => record.studies.length > 0);
 
@@ -85,7 +85,8 @@ export default async function GalleryPage() {
       <section className="mt-14 border-t-[3px] border-ink pt-6 sm:mt-20" aria-labelledby="unnamed">
         <h2 id="unnamed" className="headline text-5xl sm:text-7xl">Do you know anyone here?</h2>
         <p className="mt-4 max-w-[38rem]">
-          These came down through the family without names or dates. Nobody has yet said that Saroop Singh is in any of them.
+          These came down through the family without names or dates.{" "}
+          {!fromFamily.some(record => /saroop/i.test(namesOf(record))) && "Nobody has yet said that Saroop Singh is in any of them. "}
           If you recognise a face, please tell us.
         </p>
         {unnamed.length === 0 && <p className="mt-10">There are none waiting for a name at the moment.</p>}
@@ -94,6 +95,7 @@ export default async function GalleryPage() {
             <li key={record.id}>
               <Link href={`/gallery/${record.id}`} className="block"><Photograph record={record} /></Link>
               <h3 className="headline mt-4 text-3xl sm:text-4xl">{headingOf(record)}</h3>
+              {namesOf(record) && <p className="mt-2">Named so far: {namesOf(record)}.</p>}
               <p className="mt-3"><Link className="button button-marker" href={`/remember?photo=${record.id}`}>I know someone here</Link></p>
             </li>
           ))}

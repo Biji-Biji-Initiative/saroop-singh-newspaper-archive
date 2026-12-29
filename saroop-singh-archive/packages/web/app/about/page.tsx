@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Part } from "@/components/part";
 import { getAllArticles } from "@/lib/articles";
 import { listPublicGalleryRecords } from "@/lib/public-gallery";
 
@@ -17,9 +18,9 @@ export default async function AboutPage() {
   return (
     <main className="page pb-20 pt-6 sm:pt-10">
       <h1 className="headline text-6xl sm:text-8xl">About this archive</h1>
-      <div className="mt-6 max-w-[40rem] space-y-12">
-        <section className="space-y-4">
-          <p className="text-xl">
+      <div className="mt-6 space-y-12">
+        <div className="max-w-[46rem] space-y-4 text-xl">
+          <p>
             Saroop Singh ran for Selangor in the 1930s. His family keeps this archive: {count} newspaper clippings that name him,
             and a handful of family photographs.
           </p>
@@ -27,10 +28,9 @@ export default async function AboutPage() {
             Everything said about him here comes from a clipping, and links to it. Where the clippings disagree, or stop, the
             page says so.
           </p>
-        </section>
+        </div>
 
-        <section className="space-y-4" aria-labelledby="reading">
-          <h2 id="reading" className="headline text-4xl sm:text-5xl">How to read a clipping</h2>
+        <Part id="reading" title="How to read a clipping">
           <p>
             The scans were found in NewspaperSG, the newspaper archive of Singapore&rsquo;s National Library. The yellow marks
             are from its search, which colours the words somebody looked for. Each page here gives the newspaper, the date and
@@ -42,10 +42,9 @@ export default async function AboutPage() {
             We write that he &ldquo;won&rdquo; or &ldquo;came third&rdquo; only when a result was printed. Many clippings are
             lists of who was due to run. Those say &ldquo;named&rdquo;, &ldquo;picked&rdquo; or &ldquo;entered&rdquo;.
           </p>
-        </section>
+        </Part>
 
-        <section className="space-y-4" aria-labelledby="same">
-          <h2 id="same" className="headline text-4xl sm:text-5xl">Is it always the same man?</h2>
+        <Part id="same" title="Is it always the same man?">
           <p>
             In 1937, yes. The papers tie the half-mile record, the V.I.O.B.A. vest and the railway sports to one Saroop Singh.
             V.I.O.B.A. was the Victoria Institution Old Boys&rsquo; Association in Kuala Lumpur.
@@ -59,10 +58,9 @@ export default async function AboutPage() {
             After the war we can&rsquo;t be sure. The man who gave a cup in 1949 worked for the Malayan Railway, which fits. The
             Christmas tour that year and the hockey goals of 1953 and 1954 give only a name.
           </p>
-        </section>
+        </Part>
 
-        <section className="space-y-4" aria-labelledby="wrong">
-          <h2 id="wrong" className="headline text-4xl sm:text-5xl">What we got wrong</h2>
+        <Part id="wrong" title="What we got wrong">
           <p>In December 2026 every scan was read again, and earlier versions of this site turned out to be wrong in places:</p>
           <ul className="list-[square] space-y-3 pl-5">
             <li>They said he won a St. John Ambulance contest in 1940. The Brigade only paraded. The cup was for the railway sports.</li>
@@ -70,16 +68,15 @@ export default async function AboutPage() {
             <li>They gave the 1936 mile a place and a meeting. The clipping shows neither.</li>
             <li>They counted some clippings two or three times. Old links to a duplicate now lead to the best copy.</li>
           </ul>
-        </section>
+        </Part>
 
         {hasVersions && (
-          <section className="space-y-4" aria-labelledby="ai">
-            <h2 id="ai" className="headline text-4xl sm:text-5xl">Pictures made with AI</h2>
+          <Part id="ai" title="Pictures made with AI">
             <p>
               Some family photographs also have versions made with AI. They are guesses. They are kept on{" "}
               <Link className="link" href="/gallery/ai-versions">one page of their own</Link>, and nothing in the story uses them.
             </p>
-          </section>
+          </Part>
         )}
 
         <p className="flex flex-wrap items-center gap-x-7 gap-y-3">

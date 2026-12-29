@@ -5,7 +5,7 @@ import { Cutting, SourceLinks } from "@/components/clipping";
 import { PictureViewer } from "@/components/picture-viewer";
 import { cropBySlug } from "@/data/knowledge/chapters";
 import { getArticleBySlug } from "@/lib/articles";
-import { PHOTOGRAPH_WIDTH, clippingOf, displaySizes, headingOf, whichIsHe, writtenAbout } from "@/lib/photograph-display";
+import { PHOTOGRAPH_WIDTH, clippingOf, displaySizes, headingOf, namesOf, severalPeople, whichIsHe, writtenAbout } from "@/lib/photograph-display";
 import { getPublicGalleryRecord, listPublicGalleryRecords } from "@/lib/public-gallery";
 
 export const revalidate = 3600;
@@ -35,7 +35,8 @@ export default async function PhotographPage({ params }: Props) {
   const caption = slug ? cropBySlug[slug] : undefined;
   const who = whichIsHe(record.original.sha256);
   const written = writtenAbout(record);
-  const people = record.identityTags.map(tag => tag.name).join(", ") || written.people;
+  const people = (written.people || namesOf(record)).replace(/\.$/, "");
+  const someStillUnnamed = severalPeople(record) && !written.people;
   const rights = /not yet determined/i.test(record.rights) ? "" : /permission required/i.test(record.rights) ? "Ask the family before using it." : record.rights;
 
   return (
@@ -65,7 +66,8 @@ export default async function PhotographPage({ params }: Props) {
             {record.identityTags.map(tag => tag.anchorX !== null && tag.anchorY !== null && (
               <span
                 key={tag.id}
-                className="gothic pointer-events-none absolute -translate-x-1/2 bg-marker px-1.5 text-lg"
+                // Under the face that was tapped, not over it.
+                className="gothic pointer-events-none absolute mt-5 -translate-x-1/2 whitespace-nowrap bg-marker px-1.5 text-base leading-tight sm:mt-9 sm:text-lg"
                 style={{ left: `${tag.anchorX / 100}%`, top: `${tag.anchorY / 100}%` }}
               >
                 {tag.name}
@@ -85,9 +87,10 @@ export default async function PhotographPage({ params }: Props) {
             <p>{record.description}</p>
           ) : people || written.date || written.story ? (
             <div className="space-y-4">
-              {people && <p>Named by the family: {people.replace(/\.$/, "")}.</p>}
+              {people && <p>{someStillUnnamed ? "Named so far" : "Named by the family"}: {people}.{someStillUnnamed && " Do you know anybody else here?"}</p>}
               {written.date && <p>When it was taken: {written.date.replace(/\.$/, "")}.</p>}
               {written.story && <p className="whitespace-pre-line">{written.story}</p>}
+              {!written.date && !written.story && <p>Nobody has written down where it was taken or when. We don&rsquo;t know who has the print.</p>}
             </div>
           ) : (
             <p>Nobody has written down who is in it, where it was taken or when. We don&rsquo;t know who has the print.</p>
