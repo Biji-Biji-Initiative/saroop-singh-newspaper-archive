@@ -49,7 +49,7 @@ test("the public gallery keeps general prompt records scoped while the shared wo
   assert.match(familyStudies, /Cache-Control": "private, no-store"/);
 });
 
-test("the gallery opens direct source-only image-making without a link, account, or Studio sign-in", () => {
+test("making AI versions is off unless the owner turns it on, and nothing public invites it", () => {
   const gallery = read("app/gallery/page.tsx");
   const detail = read("app/gallery/[id]/page.tsx");
   const maker = read("components/family-study-maker.tsx");
@@ -59,12 +59,10 @@ test("the gallery opens direct source-only image-making without a link, account,
   const contract = read("lib/restoration-contract.ts");
 
   assert.equal(existsSync(join(root, "app/family/route.ts")), false);
-  assert.match(gallery, /FamilyStudyMaker/);
-  assert.match(gallery, /\/api\/family\/studies/);
-  assert.doesNotMatch(gallery, /familyAccess|shared family link/);
-  assert.ok(gallery.indexOf("<FamilyStudyMaker") < gallery.indexOf('aria-label="Family choices for this image version"'));
-  assert.match(detail, /Make a family image version/);
-  assert.match(detail, /\/gallery\?image=/);
+  assert.doesNotMatch(gallery, /<FamilyStudyMaker|familyAccess|shared family link/);
+  assert.doesNotMatch(detail, /Make a family image version/);
+  assert.match(workspace, /FAMILY_GENERATION_ENABLED\?\.trim\(\)\.toLowerCase\(\) === "on"/);
+  assert.match(studiesRoute, /if \(!familyImageMakingEnabled\(\)\)/);
   assert.match(maker, /Make a new version/);
   assert.doesNotMatch(maker, /Paste family link|family invitation/);
   assert.match(maker, /Make a clean version/);
@@ -85,7 +83,6 @@ test("the gallery opens direct source-only image-making without a link, account,
   assert.match(studiesRoute, /STUDY_IN_PROGRESS/);
   assert.match(maker, /Your new version is on its way/);
   assert.match(maker, /Check now/);
-  assert.match(gallery, /setInterval/);
   assert.doesNotMatch(studiesRoute, /requireArchiveAdmin/);
   assert.match(service, /bucket\(\)\.get\(image\.originalKey\)/);
   assert.match(service, /buildRestorationPrompt\(recipe, notes \|\| "", modelConfig\.apiModel\)/);

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { displayUrl } from "@/lib/photograph-display";
 import { listPublicGalleryRecords } from "@/lib/public-gallery";
 
 export const runtime = "nodejs";
@@ -34,6 +35,7 @@ export async function GET(request: NextRequest) {
     tags: record.tags,
     submittedAt: record.submittedAt,
     originalUrl: record.originalImageUrl,
+    displayUrl: displayUrl(record),
     original: record.original,
     sourceProvenance: record.sourceProvenance,
     restorations: record.studies,

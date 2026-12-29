@@ -46,10 +46,18 @@ RUN mkdir -p /data \
   && chown nextjs:nodejs /data \
   && chmod 755 /usr/local/bin/docker-entrypoint.sh
 
+# Last, so a new commit does not invalidate the layers above.
+ARG ARCHIVE_COMMIT=unknown
+ENV ARCHIVE_COMMIT=${ARCHIVE_COMMIT}
+LABEL org.opencontainers.image.source=https://github.com/Biji-Biji-Initiative/saroop-singh-newspaper-archive
+
 EXPOSE 3000
 
-HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
-  CMD ["node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+# The proxy drops the only container when it is marked unhealthy, so a busy
+# moment on the shared server must not count as a failure. curl starts in a
+# fraction of the time a second node process needs.
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=5 \
+  CMD ["curl", "-fsS", "-o", "/dev/null", "--max-time", "9", "http://127.0.0.1:3000/api/health"]
 
 ENTRYPOINT ["docker-entrypoint.sh"]
 CMD ["node", "server.js"]

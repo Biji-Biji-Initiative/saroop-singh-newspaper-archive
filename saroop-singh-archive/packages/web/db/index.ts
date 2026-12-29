@@ -54,6 +54,11 @@ export function getDb(): ArchiveDatabase {
   return databaseState().database;
 }
 
+export function checkDatabaseReadable(): boolean {
+  databaseState().sqlite.prepare("SELECT 1").get();
+  return true;
+}
+
 export function verifyDatabaseWritable(): boolean {
   const sqlite = databaseState().sqlite;
   const marker = `health-${crypto.randomUUID()}`;

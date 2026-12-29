@@ -1,11 +1,8 @@
 name: Deploy production
 
+# Releases go out with scripts/release.sh, which builds the image off the shared app
+# server. This job stays for a manual rebuild and no longer runs after every push.
 on:
-  workflow_run:
-    workflows:
-      - Web CI
-    types:
-      - completed
   workflow_dispatch:
 
 permissions:

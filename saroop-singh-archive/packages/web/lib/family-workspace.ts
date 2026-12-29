@@ -20,6 +20,15 @@ export function familyWorkspaceConfigured(): boolean {
   return familyWorkspaceId() !== null;
 }
 
+/**
+ * Making AI versions of family photographs, and arranging or hiding published
+ * ones, needs no login here, so both stay off unless the owner turns them on
+ * with FAMILY_GENERATION_ENABLED=on. Reading published versions is unaffected.
+ */
+export function familyImageMakingEnabled(): boolean {
+  return process.env.FAMILY_GENERATION_ENABLED?.trim().toLowerCase() === "on";
+}
+
 export function getFamilyWorkspace(): FamilyWorkspace | null {
   const workspaceId = familyWorkspaceId();
   if (!workspaceId) return null;

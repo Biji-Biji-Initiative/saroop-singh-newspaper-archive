@@ -1,7 +1,7 @@
 import { and, count, eq, gte, inArray, isNotNull, like, or } from "drizzle-orm";
 import { getDb } from "@/db";
 import { archiveImages, restorationRuns } from "@/db/schema";
-import { getFamilyWorkspace, familyWorkspaceConfigured } from "@/lib/family-workspace";
+import { getFamilyWorkspace, familyImageMakingEnabled, familyWorkspaceConfigured } from "@/lib/family-workspace";
 import { publicStudyLabel } from "@/lib/public-gallery";
 import { hasTrustedArchiveOrigin } from "@/lib/request-origin";
 import { configuredDailyLimit, dailyRequestSourceHash } from "@/lib/request-source";
@@ -99,6 +99,9 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   if (!hasTrustedArchiveOrigin(request)) {
     return familyJson({ error: { code: "UNTRUSTED_ORIGIN", message: "Untrusted request origin." } }, 403);
+  }
+  if (!familyImageMakingEnabled()) {
+    return familyJson({ error: { code: "FAMILY_IMAGE_MAKING_OFF", message: "Making new versions of these photographs is turned off. The original photographs are all here." } }, 403);
   }
   if (!familyWorkspaceConfigured()) return familyWorkspaceUnavailable();
   const workspace = getFamilyWorkspace();

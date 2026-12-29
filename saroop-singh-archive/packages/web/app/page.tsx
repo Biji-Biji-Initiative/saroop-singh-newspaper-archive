@@ -10,8 +10,9 @@ import { Suspense } from 'react';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, BookOpen, Clock, FileText, ImagePlus, Images, ShieldCheck } from 'lucide-react';
 import { listPublicGalleryRecords } from '@/lib/public-gallery';
+import { displayUrl } from "@/lib/photograph-display";
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: { absolute: 'Saroop Singh Archive | Runner in Pre-war Malaya' },
@@ -52,7 +53,7 @@ export default async function HomePage() {
             </div>
             {portrait && <figure className="order-1 lg:order-2">
               <div className="relative mx-auto aspect-[4/5] max-h-[72vh] overflow-hidden rounded-[2rem] border border-white/15 bg-black shadow-2xl shadow-black/30 sm:rounded-[2.5rem]">
-                <Image src={portrait.originalImageUrl} alt={portrait.title} fill priority unoptimized sizes="(max-width: 1024px) 92vw, 45vw" className="object-contain object-center grayscale contrast-110" />
+                <Image src={displayUrl(portrait)} alt={portrait.title} fill priority unoptimized sizes="(max-width: 1024px) 92vw, 45vw" className="object-contain object-center grayscale contrast-110" />
                 <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent p-5 pt-20 sm:p-7 sm:pt-24"><p className="text-xs font-semibold uppercase tracking-[.18em] text-amber-300">Published source image</p><figcaption className="mt-2 font-serif text-xl text-white sm:text-2xl">{portrait.title}{portrait.date ? ` · ${portrait.date}` : ""}</figcaption></div>
               </div>
             </figure>}
@@ -213,5 +214,3 @@ export default async function HomePage() {
     </main>
   );
 }
-
-export const revalidate = 1800; // Revalidate every 30 minutes

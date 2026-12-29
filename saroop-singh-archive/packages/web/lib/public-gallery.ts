@@ -1,6 +1,9 @@
 import { and, asc, desc, eq, inArray, isNotNull } from "drizzle-orm";
 import { getDb } from "@/db";
+import { revalidatePath } from "next/cache";
 import { archiveImages, restorationRuns } from "@/db/schema";
+import bundledPhotographs from "@/content/photographs.json";
+import { displaySizes, type DisplaySize } from "@/lib/photograph-display";
 import {
   loadPublishedIdentityTags,
   publicPeopleLabel,
@@ -45,7 +48,23 @@ export type PublicGalleryRecord = {
   studies: PublicGalleryStudy[];
   identityTags: PublicIdentityTag[];
   hasIiifManifest: boolean;
+  display: DisplaySize[] | null;
 };
+
+/**
+ * Pages are prepared while the image is built, where the archive volume does not
+ * exist. The photographs already published are listed in the repository so those
+ * pages are complete from the first visit; the running site refreshes them from
+ * the database.
+ */
+function bundledRecords(): PublicGalleryRecord[] {
+  return bundledPhotographs.map(photograph => ({
+    ...photograph,
+    studies: [],
+    identityTags: [],
+    hasIiifManifest: true,
+  }));
+}
 
 function mediaUrl(key: string) {
   return `/api/media/${encodeURIComponent(key)}`;
@@ -87,7 +106,17 @@ export function publicStudyLabel(recipe: string, provenance: PublicGalleryStudy[
  * historical variations have their own explicit state: they are visible for
  * comparison, but never represented as reviewed modern restorations.
  */
+/**
+ * Reading pages are prepared in advance. Every change to what the public may see
+ * drops them at once, so a withdrawn photograph or name is gone on the next visit
+ * rather than when the hour is up.
+ */
+export function refreshPublicPages(): void {
+  revalidatePath("/", "layout");
+}
+
 export async function listPublicGalleryRecords(): Promise<PublicGalleryRecord[]> {
+  if (process.env.NEXT_PHASE === "phase-production-build") return bundledRecords();
   const db = getDb();
   const images = await db
     .select()
@@ -178,6 +207,7 @@ export async function listPublicGalleryRecords(): Promise<PublicGalleryRecord[]>
       studies,
       identityTags: identityTagsForImage,
       hasIiifManifest: image.originalWidth !== null && image.originalHeight !== null,
+      display: displaySizes(image.originalSha256),
     };
   });
 }

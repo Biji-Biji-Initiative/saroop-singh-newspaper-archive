@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowUp, Columns2, Download, ExternalLink, Eye, EyeOff, Images, MessageCircleHeart, Search, ShieldCheck, Star, UserRoundPlus, X } from 'lucide-react';
-import { FamilyStudyMaker, type FamilyStudy } from '@/components/family-study-maker';
+import { Columns2, Download, ExternalLink, Images, MessageCircleHeart, Search, ShieldCheck, UserRoundPlus, X } from 'lucide-react';
+import type { FamilyStudy } from '@/components/family-study-maker';
 import { useModalFocus } from '@/hooks/useModalFocus';
 import { RestorationCompare } from '@/components/restoration-compare';
 import { fetchAllPublicGallery } from '@/lib/fetch-public-gallery';
@@ -39,6 +39,7 @@ interface GalleryItem {
   familyMember?: string;
   tags: string[];
   originalUrl: string;
+  displayUrl?: string;
   restorations: GalleryRestoration[];
   original: { filename: string; mimeType: string; bytes: number; sha256?: string | null };
   sourceProvenance: string;
@@ -53,7 +54,7 @@ function sourceAsset(item: GalleryItem): GalleryAsset {
   return {
     id: `source-${item.id}`,
     label: 'Preserved source',
-    url: item.originalUrl,
+    url: item.displayUrl || item.originalUrl,
     kind: 'source',
   };
 }
@@ -67,8 +68,7 @@ function generationAsset(restoration: GalleryRestoration, index: number): Galler
 }
 
 function defaultViewerAsset(item: GalleryItem): GalleryAsset {
-  const featuredVariation = item.restorations[0];
-  return featuredVariation ? generationAsset(featuredVariation, 0) : sourceAsset(item);
+  return sourceAsset(item);
 }
 
 function familyStudyAsset(study: FamilyStudy): GalleryAsset {
@@ -97,11 +97,30 @@ export default function GalleryPage() {
   const [selectedAsset, setSelectedAsset] = useState<GalleryAsset | null>(null);
   const [showComparison, setShowComparison] = useState(false);
   const [familyStudies, setFamilyStudies] = useState<Record<string, FamilyStudy>>({});
-  const [curationError, setCurationError] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const openedFromUrl = useRef(false);
-  const closeViewer = useCallback(() => { setSelected(null); setSelectedAsset(null); setShowComparison(false); setFamilyStudies({}); setCurationError(''); }, []);
+  const clearViewer = useCallback(() => { setSelected(null); setSelectedAsset(null); setShowComparison(false); setFamilyStudies({}); }, []);
+  const openPhotograph = useCallback((item: GalleryItem) => {
+    setSelected(item);
+    setSelectedAsset(defaultViewerAsset(item));
+    setShowComparison(false);
+  }, []);
+  // Opening a photograph adds a history entry, so the phone's Back button closes it.
+  const closeViewer = useCallback(() => {
+    if (window.history.state?.photograph) window.history.back();
+    else { window.history.replaceState(null, '', '/gallery'); clearViewer(); }
+  }, [clearViewer]);
+  useEffect(() => {
+    const syncWithAddress = () => {
+      const id = new URLSearchParams(window.location.search).get('image');
+      const item = id ? items.find(candidate => candidate.id === id) : undefined;
+      if (item) openPhotograph(item);
+      else clearViewer();
+    };
+    window.addEventListener('popstate', syncWithAddress);
+    return () => window.removeEventListener('popstate', syncWithAddress);
+  }, [clearViewer, items, openPhotograph]);
   const viewerRef = useModalFocus<HTMLDivElement>(Boolean(selected), closeViewer);
 
   const requestGallery = useCallback(() => fetchAllPublicGallery<GalleryItem>(), []);
@@ -188,47 +207,6 @@ export default function GalleryPage() {
     return [sourceAsset(selected), ...visibleRestorations.map(generationAsset), ...workspaceStudies];
   }, [familyStudies, selected]);
   const selectedStudy = selectedAsset?.kind === 'generation' ? familyStudies[selectedAsset.id] : undefined;
-  const activeFamilyStudy = useMemo(
-    () => Object.values(familyStudies).find(study => study.workspaceOnly && study.status === 'processing') || null,
-    [familyStudies],
-  );
-  useEffect(() => {
-    if (!selected || !activeFamilyStudy) return;
-    const interval = window.setInterval(() => { loadFamilyStudies(selected.id).catch(() => {}); }, 5_000);
-    return () => window.clearInterval(interval);
-  }, [activeFamilyStudy, loadFamilyStudies, selected]);
-  const onFamilyStudyCreated = useCallback((study: FamilyStudy) => {
-    const asset = familyStudyAsset(study);
-    setFamilyStudies(current => ({ ...current, [study.id]: study }));
-    setSelectedAsset(asset);
-    setShowComparison(true);
-  }, []);
-  const onFamilyStudyInProgress = useCallback((study: FamilyStudy) => {
-    setFamilyStudies(current => ({ ...current, [study.id]: study }));
-  }, []);
-  const updateFamilyStudy = useCallback(async (id: string, changes: { rating?: number | null; rank?: number; visibility?: 'visible' | 'hidden' }) => {
-    setCurationError('');
-    try {
-      const response = await fetch(`/api/family/studies/${encodeURIComponent(id)}`, {
-        method: 'PATCH',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(changes),
-      });
-      const result = await response.json() as { data?: Pick<FamilyStudy, 'id' | 'familyRating' | 'galleryRank' | 'galleryVisibility'>; error?: { message?: string } };
-      if (!response.ok || !result.data) {
-        setCurationError(result.error?.message || 'That family choice could not be saved. Please try again.');
-        return;
-      }
-      setFamilyStudies(current => current[id] ? { ...current, [id]: { ...current[id], ...result.data } } : current);
-      if (changes.visibility === 'hidden' && selectedAsset?.id === id && selected) {
-        setSelectedAsset(sourceAsset(selected));
-        setShowComparison(false);
-      }
-    } catch {
-      setCurationError('The connection dropped before that family choice was saved. Please try again.');
-    }
-  }, [selected, selectedAsset]);
-
   return (
     <main className="min-h-screen bg-[#f6f1e8] text-neutral-900">
       <section className="border-b border-amber-900/10 bg-[#1f2a24] text-[#f7f0df]">
@@ -264,15 +242,13 @@ export default function GalleryPage() {
               key={item.id}
               type="button"
               onClick={() => {
-                const initialAsset = defaultViewerAsset(item);
-                setSelected(item);
-                setSelectedAsset(initialAsset);
-                setShowComparison(initialAsset.kind === 'generation');
+                window.history.pushState({ photograph: item.id }, '', `/gallery?image=${encodeURIComponent(item.id)}`);
+                openPhotograph(item);
               }}
               className="group overflow-hidden rounded-2xl border border-amber-900/10 bg-white text-left shadow-sm transition hover:-translate-y-1 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-amber-700"
             >
               <div className="relative aspect-[4/3] overflow-hidden bg-[#e9e1d4]">
-                <Image src={item.originalUrl} alt={item.title} fill unoptimized sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw" className="object-cover transition duration-500 group-hover:scale-[1.03]" />
+                <Image src={item.displayUrl || item.originalUrl} alt={item.title} fill unoptimized sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw" className="object-cover transition duration-500 group-hover:scale-[1.03]" />
               </div>
               <div className="p-4">
                 <p className="mb-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[.14em] text-emerald-800"><ShieldCheck className="h-4 w-4" /> Preserved source{item.restorationCount > 0 ? ` + ${item.restorationCount} ${item.restorationCount === 1 ? 'labelled variation' : 'labelled variations'}` : ''}</p>
@@ -314,8 +290,6 @@ export default function GalleryPage() {
               <h2 className="mt-2 break-words font-serif text-3xl leading-tight">{selected.title}</h2>
               <p className="mt-3 text-sm leading-6 text-neutral-600">{selected.familyMember || 'Saroop Singh family collection'}</p>
 
-              <div className="mt-5"><FamilyStudyMaker image={{ id: selected.id, title: selected.title }} activeStudy={activeFamilyStudy} onCreated={onFamilyStudyCreated} onStudyInProgress={onFamilyStudyInProgress} onRefresh={() => { loadFamilyStudies(selected.id).catch(() => {}); }} /></div>
-
               <section aria-label="Selected image details" className="mt-4 rounded-2xl border border-amber-900/10 bg-white p-4 shadow-sm">
                 <p className="text-xs font-semibold uppercase tracking-[.14em] text-emerald-800">Now viewing</p>
                 <h3 className="mt-2 font-serif text-2xl leading-tight">{selectedAsset?.label || 'Preserved source'}</h3>
@@ -341,26 +315,6 @@ export default function GalleryPage() {
                 )}
                 {selectedStudy?.workspaceOnly && <p className="mt-4 rounded-xl bg-emerald-50 p-3 text-xs leading-5 text-emerald-950"><strong>Shared family workspace version.</strong> It remains out of the published archive record until it is deliberately reviewed.</p>}
               </section>
-
-              {selectedAsset?.kind === 'generation' && selectedStudy && (
-                <section aria-label="Family choices for this image version" className="mt-4 rounded-2xl border border-amber-900/10 bg-[#fffaf1] p-4">
-                  <p className="text-xs font-semibold uppercase tracking-[.14em] text-amber-800">Family choice</p>
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                      <p className="text-sm font-semibold">How good is this version?</p>
-                      <div className="mt-2 flex gap-1" aria-label="Family rating">
-                        {[1, 2, 3, 4, 5].map(value => <button key={value} type="button" aria-label={`${value} out of 5`} aria-pressed={selectedStudy.familyRating === value} onClick={() => updateFamilyStudy(selectedStudy.id, { rating: selectedStudy.familyRating === value ? null : value })} className="flex h-10 w-10 items-center justify-center rounded-full border border-amber-900/15 bg-white text-amber-800 transition hover:bg-amber-100 focus:outline-none focus:ring-4 focus:ring-amber-300"><Star className={`h-5 w-5 ${Number(selectedStudy.familyRating || 0) >= value ? 'fill-current' : ''}`} /></button>)}
-                      </div>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      <button type="button" onClick={() => updateFamilyStudy(selectedStudy.id, { rank: 1, visibility: 'visible' })} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-amber-900/20 bg-white px-3 text-sm font-semibold transition hover:bg-amber-50"><ArrowUp className="h-4 w-4" /> Make top pick</button>
-                      <button type="button" onClick={() => updateFamilyStudy(selectedStudy.id, { visibility: selectedStudy.galleryVisibility === 'hidden' ? 'visible' : 'hidden' })} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-amber-900/20 bg-white px-3 text-sm font-semibold transition hover:bg-amber-50">{selectedStudy.galleryVisibility === 'hidden' ? <><Eye className="h-4 w-4" /> Show again</> : <><EyeOff className="h-4 w-4" /> Hide</>}</button>
-                    </div>
-                  </div>
-                  <p className="mt-3 text-xs leading-5 text-neutral-600">{selectedStudy.galleryVisibility === 'hidden' ? 'Hidden from the public image rail, but kept in the family record.' : selectedStudy.galleryRank === 1 ? 'This is the family’s top pick for this photograph.' : 'Stars help the family decide; “Make top pick” puts it first in the image rail.'}</p>
-                  {curationError && <p role="alert" className="mt-3 rounded-xl bg-red-50 p-3 text-sm leading-5 text-red-800">{curationError}</p>}
-                </section>
-              )}
 
               <section aria-label="Add family knowledge to this photograph" className="mt-4 rounded-2xl border border-amber-900/10 bg-white p-4">
                 <p className="text-xs font-semibold uppercase tracking-[.14em] text-amber-800">Family memory</p>

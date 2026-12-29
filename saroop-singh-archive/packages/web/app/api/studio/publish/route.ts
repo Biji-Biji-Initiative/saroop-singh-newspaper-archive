@@ -3,6 +3,7 @@ import { getDb } from "@/db";
 import { archiveEvents, archiveImages, restorationRuns } from "@/db/schema";
 import { requireArchiveAdmin } from "@/lib/archive-auth";
 import { getImage, getRun } from "@/lib/archive-server";
+import { refreshPublicPages } from "@/lib/public-gallery";
 import { hasTrustedArchiveOrigin } from "@/lib/request-origin";
 
 export async function POST(request: Request) {
@@ -18,6 +19,7 @@ export async function POST(request: Request) {
     if (image.status !== "published") return Response.json({ error: "Only a published photograph can be withdrawn." }, { status: 409 });
     await getDb().update(archiveImages).set({ status: "private", publishedKey: null, publishedAt: null }).where(eq(archiveImages.id, image.id));
     await getDb().insert(archiveEvents).values({ id: crypto.randomUUID(), imageId: image.id, eventType: "publication:withdrawn", actor: user.email, detail: "{}" });
+    refreshPublicPages();
     return Response.json({ status: "private" });
   }
   if (image.status === "submitted" || image.status === "rejected") {
@@ -34,5 +36,6 @@ export async function POST(request: Request) {
   if (run) await getDb().update(restorationRuns).set({ reviewStatus: "approved", reviewedBy: user.email, reviewedAt: new Date().toISOString(), publishedAt: new Date().toISOString() }).where(eq(restorationRuns.id, run.id));
   await getDb().update(archiveImages).set({ status: "published", publishedKey, publishedAt: new Date().toISOString() }).where(eq(archiveImages.id, image.id));
   await getDb().insert(archiveEvents).values({ id: crypto.randomUUID(), imageId: image.id, eventType: run ? "restoration:approved-and-published" : "original:published", actor: user.email, detail: JSON.stringify({ runId: run?.id || null, publishedKey, publicationConfirmed: true, comparisonConfirmed: run ? true : null, rightsStatement: image.rights }) });
+  refreshPublicPages();
   return Response.json({ status: "published" });
 }

@@ -1,7 +1,8 @@
 import { and, eq, inArray } from "drizzle-orm";
 import { archiveEvents, restorationRuns } from "@/db/schema";
 import { getDb } from "@/db";
-import { getFamilyWorkspace } from "@/lib/family-workspace";
+import { familyImageMakingEnabled, getFamilyWorkspace } from "@/lib/family-workspace";
+import { refreshPublicPages } from "@/lib/public-gallery";
 import { hasTrustedArchiveOrigin } from "@/lib/request-origin";
 
 const VISIBILITY = new Set(["visible", "hidden"]);
@@ -47,6 +48,9 @@ function familyJson(body: unknown, status = 200) {
 export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
   if (!hasTrustedArchiveOrigin(request)) {
     return familyJson({ error: { code: "UNTRUSTED_ORIGIN", message: "Untrusted request origin." } }, 403);
+  }
+  if (!familyImageMakingEnabled()) {
+    return familyJson({ error: { code: "FAMILY_IMAGE_MAKING_OFF", message: "Making new versions of these photographs is turned off. The original photographs are all here." } }, 403);
   }
   const workspace = getFamilyWorkspace();
   if (!workspace) return familyWorkspaceUnavailable();
@@ -121,5 +125,6 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   });
 
   if ("error" in result) return familyJson({ error: { code: "CURATION_REJECTED", message: result.error } }, result.status);
+  refreshPublicPages();
   return familyJson({ data: result.run });
 }

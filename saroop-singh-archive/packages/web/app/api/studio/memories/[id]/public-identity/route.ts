@@ -7,6 +7,7 @@ import {
   publicIdentityTags,
 } from "@/db/schema";
 import { requireArchiveAdmin } from "@/lib/archive-auth";
+import { refreshPublicPages } from "@/lib/public-gallery";
 import { hasTrustedArchiveOrigin } from "@/lib/request-origin";
 
 const eligibleReviewStates = new Set(["corroborated", "approved"]);
@@ -130,6 +131,7 @@ export async function POST(
     return { tag, changed: true };
   });
 
+  refreshPublicPages();
   return Response.json({
     applied: applied.changed,
     publicIdentity: {
@@ -196,5 +198,6 @@ export async function DELETE(
   if (!removed) {
     return Response.json({ error: "This identification is not public." }, { status: 409 });
   }
+  refreshPublicPages();
   return Response.json({ removed: true });
 }

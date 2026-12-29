@@ -1,0 +1,285 @@
+[
+  {
+    "id": "0b82b090-67fe-4971-998c-391fc4cdce26",
+    "title": "Cropped portrait of an unidentified Sikh couple",
+    "date": "Date unknown",
+    "familyMember": "Identities not yet confirmed",
+    "description": "A derived crop of the formal family group portrait. The identities, date, and crop relationship require family review.",
+    "rights": "Copyright status and reuse rights are not yet determined.",
+    "sourceProvenance": "derived crop of the formal family group portrait; not an independent source photograph",
+    "originalImageUrl": "/api/media/originals%2Fsha256%2Fef2137829f18a931ce2f036e1b29b151430429879e1e4f5510e8395e75a2f985.jpg",
+    "original": {
+      "filename": "gemini-sikh-couple-portrait-1980s-family-photo-original.jpg",
+      "bytes": 78400,
+      "mimeType": "image/jpeg",
+      "sha256": "ef2137829f18a931ce2f036e1b29b151430429879e1e4f5510e8395e75a2f985",
+      "width": 622,
+      "height": 960
+    },
+    "dateConfidence": "unknown",
+    "tags": [
+      "Portrait",
+      "Family",
+      "Derived crop"
+    ],
+    "submittedAt": "2025-08-31T11:03:23.361Z",
+    "display": [
+      {
+        "src": "/photographs/0b82b090-480.webp",
+        "width": 480,
+        "height": 741
+      },
+      {
+        "src": "/photographs/0b82b090-622.webp",
+        "width": 622,
+        "height": 960
+      }
+    ]
+  },
+  {
+    "id": "403133f1-a5fc-4f99-8316-27a25b1680ae",
+    "title": "Saroop Singh — half-mile winner portrait",
+    "date": "19 July 1937",
+    "familyMember": "Saroop Singh",
+    "description": "A source crop from The Straits Times of 19 July 1937 identifying Saroop Singh as the half-mile winner in state-record time.",
+    "rights": "Copyright status and reuse rights are not yet determined.",
+    "sourceProvenance": "screenshot crop from The Straits Times, page 15; not a family-print scan",
+    "originalImageUrl": "/api/media/originals%2Fsha256%2F1bcaf30c73efe883095356e97b1c35eb6eb6862f799f8b02ae65e32bac3f4670.png",
+    "original": {
+      "filename": "saroop-singh-running2.png",
+      "bytes": 658451,
+      "mimeType": "image/png",
+      "sha256": "1bcaf30c73efe883095356e97b1c35eb6eb6862f799f8b02ae65e32bac3f4670",
+      "width": 706,
+      "height": 894
+    },
+    "dateConfidence": "confirmed publication date",
+    "tags": [
+      "Saroop Singh",
+      "Athletics",
+      "Sports",
+      "Newspaper crop"
+    ],
+    "submittedAt": "2025-08-31T11:03:23.334Z",
+    "display": [
+      {
+        "src": "/photographs/403133f1-480.webp",
+        "width": 480,
+        "height": 608
+      },
+      {
+        "src": "/photographs/403133f1-706.webp",
+        "width": 706,
+        "height": 894
+      }
+    ]
+  },
+  {
+    "id": "2b11ef96-33b6-487a-b5fa-0d27fdd09890",
+    "title": "M. Thomas and Saroop Singh after a mile race",
+    "date": "Publication date not visible",
+    "familyMember": "M. Thomas and Saroop Singh",
+    "description": "A newspaper crop captioned as M. Thomas and Saroop Singh, second and first respectively in a mile race at Kuala Lumpur. The publication date is not visible in the crop.",
+    "rights": "Copyright status and reuse rights are not yet determined.",
+    "sourceProvenance": "newspaper photograph crop from a Tribune page; not a family-print scan",
+    "originalImageUrl": "/api/media/originals%2Fsha256%2Fd21b39f23c5a3b33449154f8ab79cf590447cc79bc5553dcce603b122f43871e.jpg",
+    "original": {
+      "filename": "gemini-saroop-singh-running1-original.jpg",
+      "bytes": 116939,
+      "mimeType": "image/jpeg",
+      "sha256": "d21b39f23c5a3b33449154f8ab79cf590447cc79bc5553dcce603b122f43871e",
+      "width": 670,
+      "height": 874
+    },
+    "dateConfidence": "unknown",
+    "tags": [
+      "Saroop Singh",
+      "Athletics",
+      "Sports",
+      "Newspaper crop"
+    ],
+    "submittedAt": "2025-08-31T11:03:23.312Z",
+    "display": [
+      {
+        "src": "/photographs/2b11ef96-480.webp",
+        "width": 480,
+        "height": 626
+      },
+      {
+        "src": "/photographs/2b11ef96-670.webp",
+        "width": 670,
+        "height": 874
+      }
+    ]
+  },
+  {
+    "id": "b9c8894f-d427-4bad-aa4e-3e3d85e28c0c",
+    "title": "Portrait of an unidentified Sikh couple",
+    "date": "Date unknown",
+    "familyMember": "Identities not yet confirmed",
+    "description": "A recovered couple portrait. Identities, date, location, physical custodian and digitisation history remain unknown.",
+    "rights": "Copyright status and reuse rights are not yet determined.",
+    "sourceProvenance": "recovered family-photo JPEG; physical print and digitisation history unknown",
+    "originalImageUrl": "/api/media/originals%2Fsha256%2Ffe14eb4943e2f36ce411746e7b6cb9afd4ca6057ddcfce8cd903618f3b9c1181.jpg",
+    "original": {
+      "filename": "gemini-sardar-and-sardarni-india-1950s-portrait-original.jpg",
+      "bytes": 102128,
+      "mimeType": "image/jpeg",
+      "sha256": "fe14eb4943e2f36ce411746e7b6cb9afd4ca6057ddcfce8cd903618f3b9c1181",
+      "width": 1080,
+      "height": 1073
+    },
+    "dateConfidence": "unknown",
+    "tags": [
+      "Portrait",
+      "Identity research"
+    ],
+    "submittedAt": "2025-08-31T11:03:23.284Z",
+    "display": [
+      {
+        "src": "/photographs/b9c8894f-480.webp",
+        "width": 480,
+        "height": 477
+      },
+      {
+        "src": "/photographs/b9c8894f-960.webp",
+        "width": 960,
+        "height": 954
+      },
+      {
+        "src": "/photographs/b9c8894f-1080.webp",
+        "width": 1080,
+        "height": 1073
+      }
+    ]
+  },
+  {
+    "id": "164c301b-5499-48d3-9acf-58b1a3ea3d20",
+    "title": "Portrait of an unidentified young Sikh man",
+    "date": "Date unknown",
+    "familyMember": "Identity not yet confirmed",
+    "description": "A recovered studio portrait. The person, date, location, physical custodian and digitisation history remain unknown.",
+    "rights": "Copyright status and reuse rights are not yet determined.",
+    "sourceProvenance": "recovered family-photo JPEG; physical print and digitisation history unknown",
+    "originalImageUrl": "/api/media/originals%2Fsha256%2F0dcfa89fa93e8e484edba2c57b71bab644c744fc4982c68e5a67dd138f97f154.jpg",
+    "original": {
+      "filename": "gemini-portrait-of-a-young-man-in-a-turban-vintage-monochrome-original.jpg",
+      "bytes": 431690,
+      "mimeType": "image/jpeg",
+      "sha256": "0dcfa89fa93e8e484edba2c57b71bab644c744fc4982c68e5a67dd138f97f154",
+      "width": 1536,
+      "height": 2048
+    },
+    "dateConfidence": "unknown",
+    "tags": [
+      "Portrait",
+      "Vintage",
+      "Black & White",
+      "Identity research"
+    ],
+    "submittedAt": "2025-08-31T11:03:23.262Z",
+    "display": [
+      {
+        "src": "/photographs/164c301b-480.webp",
+        "width": 480,
+        "height": 640
+      },
+      {
+        "src": "/photographs/164c301b-960.webp",
+        "width": 960,
+        "height": 1280
+      },
+      {
+        "src": "/photographs/164c301b-1400.webp",
+        "width": 1400,
+        "height": 1867
+      }
+    ]
+  },
+  {
+    "id": "f53d8ac4-b5fd-408d-9881-8c355d99fa9f",
+    "title": "Formal family group portrait",
+    "date": "Date unknown",
+    "familyMember": "People not yet identified",
+    "description": "A recovered formal group portrait. Identities, date, location, physical custodian and digitisation history remain unknown.",
+    "rights": "Copyright status and reuse rights are not yet determined.",
+    "sourceProvenance": "recovered family-photo JPEG; physical print and digitisation history unknown",
+    "originalImageUrl": "/api/media/originals%2Fsha256%2F8a88efa082c87d8f399ca83ae6c15cd2a61440e0da14a2374eaf97138fbfda47.jpg",
+    "original": {
+      "filename": "gemini-extended-indian-family-group-portrait-1970s-formal-original.jpg",
+      "bytes": 83385,
+      "mimeType": "image/jpeg",
+      "sha256": "8a88efa082c87d8f399ca83ae6c15cd2a61440e0da14a2374eaf97138fbfda47",
+      "width": 1080,
+      "height": 709
+    },
+    "dateConfidence": "unknown",
+    "tags": [
+      "Portrait",
+      "Family",
+      "Group Photo",
+      "Identity research"
+    ],
+    "submittedAt": "2025-08-31T11:03:23.258Z",
+    "display": [
+      {
+        "src": "/photographs/f53d8ac4-480.webp",
+        "width": 480,
+        "height": 315
+      },
+      {
+        "src": "/photographs/f53d8ac4-960.webp",
+        "width": 960,
+        "height": 630
+      },
+      {
+        "src": "/photographs/f53d8ac4-1080.webp",
+        "width": 1080,
+        "height": 709
+      }
+    ]
+  },
+  {
+    "id": "b527f5e7-9f05-43ac-8b52-31a239103339",
+    "title": "Extended family group portrait",
+    "date": "Date unknown",
+    "familyMember": "People not yet identified",
+    "description": "A recovered group portrait. Identities, date, location, physical custodian and digitisation history remain unknown.",
+    "rights": "Copyright status and reuse rights are not yet determined.",
+    "sourceProvenance": "recovered family-photo JPEG; physical print and digitisation history unknown",
+    "originalImageUrl": "/api/media/originals%2Fsha256%2Fbb21470c4b9375e8f6d1e47088e4447753842d7f27e236691044c00d2457198d.jpg",
+    "original": {
+      "filename": "gemini-extended-family-portrait-1970s-group-original.jpg",
+      "bytes": 362164,
+      "mimeType": "image/jpeg",
+      "sha256": "bb21470c4b9375e8f6d1e47088e4447753842d7f27e236691044c00d2457198d",
+      "width": 1280,
+      "height": 956
+    },
+    "dateConfidence": "unknown",
+    "tags": [
+      "Portrait",
+      "Family",
+      "Group Photo",
+      "Identity research"
+    ],
+    "submittedAt": "2025-08-31T11:03:23.233Z",
+    "display": [
+      {
+        "src": "/photographs/b527f5e7-480.webp",
+        "width": 480,
+        "height": 358
+      },
+      {
+        "src": "/photographs/b527f5e7-960.webp",
+        "width": 960,
+        "height": 717
+      },
+      {
+        "src": "/photographs/b527f5e7-1280.webp",
+        "width": 1280,
+        "height": 956
+      }
+    ]
+  }
+]

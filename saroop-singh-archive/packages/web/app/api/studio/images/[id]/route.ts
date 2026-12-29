@@ -3,6 +3,7 @@ import { requireArchiveAdmin } from "@/lib/archive-auth";
 import { getDb } from "@/db";
 import { archiveEvents, archiveImages, restorationRuns } from "@/db/schema";
 import { FAMILY_AI_CONSENT_VERSION, getImage } from "@/lib/archive-server";
+import { refreshPublicPages } from "@/lib/public-gallery";
 import { hasTrustedArchiveOrigin } from "@/lib/request-origin";
 
 const ALLOWED_STATUSES = new Set(["submitted", "private", "rejected"]);
@@ -95,5 +96,6 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     }
     writeEvent(transaction).run();
   });
+  refreshPublicPages();
   return Response.json({ saved: true, status });
 }

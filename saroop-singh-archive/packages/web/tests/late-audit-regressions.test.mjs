@@ -28,13 +28,13 @@ test("photograph browse cards stay compact and keep previews legible", () => {
   assert.match(gallery, /object-cover/);
 });
 
-test("gallery viewer gives details a stable rail and opens a selected variation in split comparison", () => {
+test("gallery viewer opens the original photograph and compares a variation only when one is chosen", () => {
   const gallery = read("app/gallery/page.tsx");
 
   assert.match(gallery, /lg:grid-cols-\[minmax\(0,1fr\)_minmax\(29rem,34rem\)\]/);
-  assert.match(gallery, /function defaultViewerAsset\(item: GalleryItem\)/);
-  assert.match(gallery, /const initialAsset = defaultViewerAsset\(item\)/);
-  assert.match(gallery, /setShowComparison\(initialAsset\.kind === 'generation'\)/);
+  assert.match(gallery, /function defaultViewerAsset\(item: GalleryItem\): GalleryAsset \{\s*return sourceAsset\(item\);/);
+  assert.match(gallery, /window\.history\.pushState/);
+  assert.match(gallery, /addEventListener\('popstate'/);
   assert.match(gallery, /setShowComparison\(asset\.kind === 'generation'\)/);
   assert.match(gallery, /aria-label="Compare source and selected variation"/);
   assert.match(gallery, /aria-label="Show selected variation only"/);
@@ -42,17 +42,12 @@ test("gallery viewer gives details a stable rail and opens a selected variation 
   assert.doesNotMatch(gallery, /Back to featured variation|Open split slider/);
 });
 
-test("gallery keeps direct family image-making beside the compared variation", () => {
+test("the public gallery offers no way to make, rate or hide AI versions", () => {
   const gallery = read("app/gallery/page.tsx");
-  const maker = read("components/family-study-maker.tsx");
   const familyCuration = read("app/api/family/studies/[id]/route.ts");
 
-  assert.match(gallery, /FamilyStudyMaker/);
-  assert.match(maker, /Make a new version/);
-  assert.match(maker, /Starts with \$\{selectedModel\.label\}\. The original remains untouched/);
-  assert.match(maker, /Choose the engine/);
-  assert.match(maker, /This can take up to two minutes/);
-  assert.match(maker, /useState<RestorationModel>\("gpt-image-2"\)/);
+  assert.doesNotMatch(gallery, /<FamilyStudyMaker|updateFamilyStudy|Make top pick/);
+  assert.match(familyCuration, /familyImageMakingEnabled\(\)/);
   assert.match(familyCuration, /restoration:family-curation-updated/);
   assert.match(familyCuration, /family-workspace/);
 });

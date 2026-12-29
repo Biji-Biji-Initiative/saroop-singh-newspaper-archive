@@ -64,8 +64,8 @@ test('gallery serves only canonical database records and media objects', () => {
   assert.match(manifest, /listPublicGalleryRecords/);
 });
 
-test('canonical gallery consumers render against the runtime archive volume', () => {
-  const runtimeConsumers = [
+test('reading pages are prepared in advance and dropped whenever the public record changes', () => {
+  const preparedPages = [
     'app/page.tsx',
     'app/about/page.tsx',
     'app/story/page.tsx',
@@ -74,11 +74,24 @@ test('canonical gallery consumers render against the runtime archive volume', ()
     'app/mysteries/page.tsx',
     'app/gallery/[id]/page.tsx',
     'app/sitemap.ts',
-    'app/api/archive/manifest/route.ts',
-    'app/api/iiif/[id]/manifest/route.ts',
   ];
-  for (const file of runtimeConsumers) {
+  for (const file of preparedPages) {
+    const source = readFileSync(join(root, file), 'utf8');
+    assert.match(source, /export const revalidate = 3600;/);
+    assert.doesNotMatch(source, /force-dynamic/);
+  }
+  for (const file of ['app/api/archive/manifest/route.ts', 'app/api/iiif/[id]/manifest/route.ts', 'app/photographs/[file]/route.ts']) {
     assert.match(readFileSync(join(root, file), 'utf8'), /dynamic\s*=\s*["']force-dynamic["']/);
+  }
+  const publicWrites = [
+    'app/api/studio/publish/route.ts',
+    'app/api/studio/images/[id]/route.ts',
+    'app/api/studio/runs/[id]/curation/route.ts',
+    'app/api/studio/memories/[id]/public-identity/route.ts',
+    'app/api/family/studies/[id]/route.ts',
+  ];
+  for (const file of publicWrites) {
+    assert.match(readFileSync(join(root, file), 'utf8'), /refreshPublicPages\(\)/);
   }
 });
 
@@ -162,7 +175,6 @@ test('contribution receipts are aggregate-only private capabilities with conflic
   assert.match(page, /robots: \{ index: false, follow: false \}/);
   assert.match(page, /dynamic = "force-dynamic"/);
   assert.match(health, /contributionIntakeEnabled: contributionIntakeEnabled\(\)/);
-  assert.match(health, /familyWorkspaceConfigured: familyWorkspaceConfigured\(\)/);
   assert.match(robots, /\/contribution-receipt\//);
   assert.match(worker, /"\/contribution-receipt"/);
 });

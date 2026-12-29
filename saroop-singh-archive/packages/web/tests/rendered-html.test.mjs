@@ -403,6 +403,45 @@ test("persists private family workflows behind signed Studio and AI consent gate
   });
   assert.equal(publishSource.status, 200);
 
+  // A withdrawn photograph must leave the prepared pages at once, not an hour later.
+  const setPublished = publish =>
+    fetch(`${origin}/api/studio/publish`, {
+      method: "POST",
+      headers: { ...automationHeaders, origin: publicOrigin, "content-type": "application/json" },
+      body: JSON.stringify({ imageId: publishedSourceId, publish, publicationConfirmed: true }),
+    });
+  const detailStatus = async () => (await fetch(`${origin}/gallery/${publishedSourceId}`)).status;
+  assert.equal(await detailStatus(), 200);
+  assert.equal((await setPublished(false)).status, 200);
+  assert.equal(await detailStatus(), 404);
+  assert.doesNotMatch(await (await fetch(`${origin}/sitemap.xml`)).text(), new RegExp(publishedSourceId));
+  assert.equal((await setPublished(true)).status, 200);
+  assert.equal(await detailStatus(), 200);
+
+  // Missing pages say so with their status, not only in their text.
+  assert.equal((await fetch(`${origin}/gallery/no-such-photograph`)).status, 404);
+  assert.equal((await fetch(`${origin}/people/no-such-person`)).status, 404);
+
+  // No photograph from the repository list is published in this empty archive, so no web copy is served.
+  assert.equal((await fetch(`${origin}/photographs/403133f1-480.webp`)).status, 404);
+  assert.equal((await fetch(`${origin}/photographs/..%2Fphotographs.json`)).status, 404);
+
+  // Anyone could reach the AI image maker before; it now refuses without calling a provider.
+  const refusedStudy = await fetch(`${origin}/api/family/studies`, {
+    method: "POST",
+    headers: { origin: publicOrigin, "content-type": "application/json" },
+    body: JSON.stringify({ imageId: publishedSourceId, recipe: "conservative", model: "gpt-image-2" }),
+  });
+  assert.equal(refusedStudy.status, 403);
+  assert.equal((await refusedStudy.json()).error.code, "FAMILY_IMAGE_MAKING_OFF");
+
+  const version = await fetch(`${origin}/version.json`);
+  assert.equal(version.status, 200);
+  assert.equal((await version.json()).app, "saroop-singh-archive");
+  const deepHealth = await (await fetch(`${origin}/api/health?deep=1`)).json();
+  assert.equal(deepHealth.checks.databaseWritable, true);
+  assert.equal(deepHealth.checks.objectStorageWritable, true);
+
   const studioResponse = await fetch(`${origin}/api/studio/images`, {
     headers: automationHeaders,
   });

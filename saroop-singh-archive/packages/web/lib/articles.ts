@@ -43,8 +43,11 @@ export function getWithdrawnCanonicalSlug(slug: string): string | null {
     : null;
 }
 
-// Helper function to read articles from file system
+let parsedArticles: Article[] | null = null;
+
+// The corpus ships inside the image, so it is parsed once per process.
 function readArticlesFromFileSystem(): Article[] {
+  if (parsedArticles) return parsedArticles;
   try {
     const articles = Object.entries(articleFiles)
       .filter(([filePath]) => !filePath.endsWith('/README.md'))
@@ -76,7 +79,8 @@ function readArticlesFromFileSystem(): Article[] {
       };
       });
 
-    return articles.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    parsedArticles = articles.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    return parsedArticles;
   } catch (error) {
     console.error('Error reading bundled articles:', error);
     return [];

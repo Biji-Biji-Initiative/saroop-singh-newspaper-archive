@@ -2,6 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { archiveEvents, restorationRuns } from "@/db/schema";
 import { requireArchiveAdmin } from "@/lib/archive-auth";
+import { refreshPublicPages } from "@/lib/public-gallery";
 import { hasTrustedArchiveOrigin } from "@/lib/request-origin";
 
 const VISIBILITY = new Set(["visible", "hidden"]);
@@ -135,5 +136,6 @@ export async function PATCH(
   });
 
   if ("error" in result) return Response.json({ error: result.error }, { status: result.status });
+  refreshPublicPages();
   return Response.json({ curated: true, run: result.run });
 }
