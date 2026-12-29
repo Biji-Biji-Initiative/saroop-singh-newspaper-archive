@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SourceLinks, Cutting, unbroken, withFifths } from "@/components/clipping";
+import { Fragment } from "react";
+import { SourceLinks, Cutting, citation, unbroken, withFifths } from "@/components/clipping";
 import { Memories } from "@/components/memories";
 import { PlacesMap } from "@/components/places-map";
 import { ShareLink } from "@/components/share-family";
@@ -27,17 +28,18 @@ export const metadata: Metadata = { alternates: { canonical: "/" } };
 /** How many memories the front page shows before it sends people to the rest. */
 const MEMORIES_HERE = 4;
 
-/** A place on a team list: when, where, and the clipping. */
+/** A place on a team list: one short paragraph that ends with its clippings. */
 function BriefStop({ event, articles }: { event: LifeEvent; articles: Map<string, Article> }) {
   const sources = event.sources.map(slug => articles.get(slug)).filter((article): article is Article => Boolean(article));
   return (
-    <li id={event.id} className="stop stop-brief scroll-mt-24">
-      <div>
-        <p className="gothic text-xl">{event.when}{event.place ? `, ${event.place}` : ""}</p>
-        <h3 className="headline mt-1 text-3xl sm:text-4xl">{unbroken(event.headline)}</h3>
-        <p className="mt-2">{typeset(event.text)}</p>
-      </div>
-      <div className="mt-1"><SourceLinks articles={sources} /></div>
+    <li id={event.id} className="stop-brief scroll-mt-24">
+      <p className="gothic text-xl">{event.when}{event.place ? `, ${event.place}` : ""}</p>
+      <p className="mt-1 max-w-[38rem]">{typeset(event.text)}</p>
+      <p className="gothic mt-1 max-w-[38rem] text-lg leading-loose">
+        {sources.map((article, index) => (
+          <Fragment key={article.slug}>{index > 0 && ", "}<Link className="link" href={`/articles/${article.slug}`}>{citation(article)}</Link></Fragment>
+        ))}
+      </p>
     </li>
   );
 }
@@ -75,28 +77,29 @@ export default async function HomePage() {
 
   return (
     <main data-front>
-      <section className="page grid gap-x-14 gap-y-7 pb-14 pt-5 min-[900px]:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] min-[900px]:items-end min-[900px]:pb-20 min-[900px]:pt-10">
-        <div>
-          <h1 className="headline text-[clamp(7.5rem,38vw,11rem)] uppercase leading-[0.8] min-[900px]:text-[clamp(11rem,20vw,19rem)]">
-            Saroop <span className="marked marked-now">Singh</span>
-          </h1>
-          <p className="mt-6 max-w-[34rem] text-xl leading-normal sm:text-2xl sm:leading-normal">
-            He ran for Selangor, the state around Kuala Lumpur, in the 1930s. In 1937 he broke its half-mile record by one
-            second, in {withFifths("2 min 6 4/5 sec")}. His family keeps his story here, told from the newspapers that
-            printed his name.
+      <section className="page grid grid-cols-[minmax(0,1.62fr)_minmax(0,1fr)] gap-x-4 gap-y-6 pb-14 pt-6 min-[900px]:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] min-[900px]:grid-rows-[1fr_auto] min-[900px]:gap-x-14 min-[900px]:pb-20 min-[900px]:pt-10">
+        <h1 className="headline text-[clamp(4.5rem,24vw,11rem)] uppercase leading-[0.8] min-[900px]:self-end min-[900px]:text-[clamp(11rem,20vw,19rem)]">
+          Saroop <span className="marked marked-now">Singh</span>
+        </h1>
+        {/* His face stands beside his name on a phone too, so it is on the first screen. */}
+        <Link href={`/articles/${portraitSlug}`} className="block min-[900px]:row-span-2 min-[900px]:self-end">
+          {/* The first picture on the page: fetched at once. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="halftone" src={portrait.src} width={portrait.width} height={portrait.height} alt={portrait.reads} fetchPriority="high" />
+          <span className="hidden bg-sheet p-3 min-[900px]:block"><Cutting crop={portraitCaption} /></span>
+          <span className="gothic mt-2 block text-base leading-tight text-lead min-[900px]:text-lg">The Straits Times, 19 July 1937<span className="hidden min-[900px]:inline">, page 15</span></span>
+        </Link>
+        <div className="col-span-2 min-[900px]:col-span-1">
+          <p className="max-w-[34rem] text-xl leading-normal sm:text-2xl sm:leading-normal">
+            He ran for Selangor, the state around Kuala Lumpur, in the 1930s. In 1937 he broke its record for the half-mile,
+            about 800 metres, by one second. His time was {withFifths("2 min 6 4/5 sec")}. His family keeps his story here,
+            told from the newspapers that printed his name.
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-3">
             <Link href="/half-mile#run" className="button button-marker">Run the race</Link>
             <a href="#life" className="gothic inline-flex min-h-11 items-center text-2xl"><span className="link">Read his story</span></a>
           </div>
         </div>
-        <Link href={`/articles/${portraitSlug}`} className="block max-w-[32rem] min-[900px]:max-w-none">
-          {/* The first picture on the page: fetched at once. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="halftone" src={portrait.src} width={portrait.width} height={portrait.height} alt={portrait.reads} fetchPriority="high" />
-          <span className="block bg-sheet p-3"><Cutting crop={portraitCaption} eager /></span>
-          <span className="gothic mt-2 block text-lg text-lead">The Straits Times, 19 July 1937, page 15</span>
-        </Link>
       </section>
 
       <section id="life" className="page scroll-mt-4 border-t-[3px] border-ink pt-8" aria-labelledby="life-heading">
@@ -188,10 +191,10 @@ export default async function HomePage() {
       </section>
 
       <section className="page border-t-[3px] border-ink py-12 sm:py-20" aria-labelledby="map-heading">
-        <h2 id="map-heading" className="headline text-5xl sm:text-7xl">Where the papers place him</h2>
+        <h2 id="map-heading" className="headline text-5xl sm:text-7xl">The places in his story</h2>
         <p className="mb-8 mt-4 max-w-[38rem]">
-          Every result that names a place was in Kuala Lumpur. He was also picked for races at Seremban and Ipoh. The
-          Singapore tour of 1949 may have been another man. Tap a place to see what the papers say.
+          When a result says where he ran, it was in Kuala Lumpur. He was also picked for races at Seremban and Ipoh. The
+          Singapore tour of 1949 may have been another man. Tap a place to see what happened there.
         </p>
         <PlacesMap />
       </section>
@@ -199,7 +202,7 @@ export default async function HomePage() {
       {memories.length > 0 && (
         <section className="page border-t-[3px] border-ink py-12 sm:py-20" aria-labelledby="remembered-heading">
           <h2 id="remembered-heading" className="headline text-5xl sm:text-7xl">What people remember</h2>
-          <p className="mt-4 max-w-[38rem]">Sent to the family, in each person&rsquo;s own words. No clipping backs these up.</p>
+          <p className="mt-4 max-w-[38rem]">These are memories, sent to the family in each person&rsquo;s own words.</p>
           <Memories memories={memories.slice(0, MEMORIES_HERE)} short />
           <p className="mt-9"><Link className="button" href="/remember#remembered">{memories.length > MEMORIES_HERE ? `Read all ${memories.length} memories` : "Read them in full"}</Link></p>
         </section>

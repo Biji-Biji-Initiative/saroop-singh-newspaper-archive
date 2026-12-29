@@ -14,9 +14,9 @@ export function readableDate(iso?: string) {
 export function citation(article: Pick<Article, "publication" | "date" | "page" | "placed">) {
   const known = article.publication && !/unknown|not visible/i.test(article.publication);
   const date = readableDate(article.date);
-  if (!known && !date) return article.placed ? `Newspaper not shown, ${readableDate(article.placed).replace(/^\d+ /, "")}` : "Newspaper and date not shown";
+  if (!known && !date) return article.placed ? `A newspaper we can’t name, ${readableDate(article.placed).replace(/^\d+ /, "")}` : "No newspaper or date on the clipping";
   return [
-    known ? article.publication : "Newspaper not known",
+    known ? article.publication : "A newspaper we can’t name",
     date || "date not known",
     article.page ? `page ${article.page}` : "",
   ].filter(Boolean).join(", ");

@@ -60,17 +60,17 @@ secrets:
     monthly_cap_usd: 10
   - name: GEMINI_API_KEY
     vault: prod:/apps/saroop-singh-archive
-    used_for: The same, as a second choice
+    used_for: Nothing a page offers. Two signed-in family addresses in the code can still use it.
 
 services:
   - name: Amazon SES
     if_down: The memory is already saved. The email is tried three times and then skipped; the memory waits on the review page.
   - name: OpenAI
     models: [gpt-image-2.6-sunburst]
-    if_down: Nothing changes for a visitor. The family's private studio says the version could not be made.
+    if_down: Nothing changes for a visitor. The family's photographs page says the version could not be made.
   - name: Google Gemini
     models: [gemini-3.1-flash-image, gemini-3-pro-image]
-    if_down: Nothing changes for a visitor. It is a second choice inside the private studio.
+    if_down: Nothing changes for anybody. No page offers it since December 2026.
 
 commands:                            # run in saroop-singh-archive/packages/web
   install: npm ci --ignore-scripts

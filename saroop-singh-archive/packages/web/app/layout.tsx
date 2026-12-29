@@ -4,6 +4,7 @@ import "./globals.css";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { OfflineRegister } from "@/components/offline-register";
+import { InPageJumps } from "@/components/in-page-jumps";
 import { SITE_ORIGIN } from "@/lib/site";
 
 // League Gothic revives a 1903 newspaper headline face; Caslon was the ordinary book and news text of the time.
@@ -42,9 +43,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={`${gothic.variable} ${caslon.variable}`}>
+    <html lang="en" className={`${gothic.variable} ${caslon.variable}`}>
       <body>
         <a href="#main-content" className="skip-link">Skip to the page</a>
+        <InPageJumps />
         <OfflineRegister />
         <div className="flex min-h-dvh flex-col">
           <Header />

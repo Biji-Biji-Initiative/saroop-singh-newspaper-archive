@@ -59,7 +59,7 @@ export default async function GalleryPage() {
                 <Link href={`/gallery/${record.id}`} className="block self-end"><Photograph record={record} paired /></Link>
                 <div><h3 className="headline mt-3 text-2xl sm:text-4xl">{headingOf(record)}</h3>
                 {whichIsHe(record.original.sha256) && <p className="mt-1 text-base">{whichIsHe(record.original.sha256)}</p>}
-                <p className="mt-1 text-base text-lead">{record.date === "Publication date not visible" ? "No date on the clipping" : record.date}</p></div>
+                <p className="mt-1 text-base text-lead">{record.date === "Publication date not visible" ? "No date on the clipping" : `Printed ${record.date}`}</p></div>
               </li>
             ))}
           </ul>

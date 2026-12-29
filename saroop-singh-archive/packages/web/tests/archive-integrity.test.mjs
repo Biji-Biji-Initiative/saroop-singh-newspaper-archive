@@ -263,6 +263,15 @@ test('public discovery and keyboard access are first-class', () => {
   assert.ok(shareImage && existsSync(join(root, 'public', shareImage)), 'the picture shown when the link is shared must exist');
 });
 
+test('Back returns to the story after a jump within a page', () => {
+  // Next.js ignores the history entry a plain "#" link makes, so Back would leave the wrong page on the screen.
+  const jumps = readFileSync(join(root, 'components/in-page-jumps.tsx'), 'utf8');
+  assert.match(readFileSync(join(root, 'app/layout.tsx'), 'utf8'), /<InPageJumps \/>/);
+  assert.match(jumps, /history\.state === null\) window\.history\.replaceState\(before, ""\)/);
+  // Smooth scrolling everywhere would also slide the page down from the top on Back.
+  assert.doesNotMatch(readFileSync(join(root, 'app/globals.css'), 'utf8'), /html \{\s*scroll-behavior: smooth/);
+});
+
 test('family photographs of unnamed people are kept out of search engines', () => {
   for (const file of ['app/gallery/page.tsx', 'app/gallery/[id]/page.tsx', 'app/gallery/ai-versions/page.tsx']) {
     assert.match(readFileSync(join(root, file), 'utf8'), /robots: \{ index: false/);

@@ -24,12 +24,13 @@ people:
   - Saroop Singh
   - Fusilier Heron
   - Lim Thye Hee
-image: /images/unknown-date_unknown-newspaper_malaya-tokyo-olympics-saroop-singh-mention.jpg
+image: /images/1938-07-24_unknown-newspaper_malayan-aaa-council-olympic-games.jpg
+second_image: /images/unknown-date_unknown-newspaper_malaya-tokyo-olympics-saroop-singh-mention.jpg
+second_note: That scan stops at "Saroop Singh who broke". The headline and the last lines are on this second one, which was saved in the middle of being put together.
 tags: [clipping]
 summary: The writer says Saroop Singh broke the Selangor half-mile record "last Saturday" and will be a strong opponent for the holder of the Malayan record.
 doubts:
   - The clipping does not show the newspaper or the date. It speaks of a meeting still to come on Saturday, July 24, and of Saroop Singh's record "last Saturday", which was 17 July 1937.
-  - The picture is made of several cuttings placed side by side. A second, sharper copy of most of the article was used to check the words.
   - The first sentence, under the headline, is too blurred to read in full.
   - The time is printed as "6 4.5" seconds. Other reports of the race give 2 min. 6 4/5 sec.
 ---

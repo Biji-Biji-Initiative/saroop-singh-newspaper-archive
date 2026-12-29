@@ -78,6 +78,8 @@ function readArticlesFromFileSystem(): Article[] {
         date_text: data.date_text || data.date || '',
         content: content,
         image: data.image || '',
+        second_image: data.second_image || '',
+        second_note: typeset(data.second_note || ''),
         publication: data.publication || data.source || '',
         location: data.location || '',
         source: data.source || '',

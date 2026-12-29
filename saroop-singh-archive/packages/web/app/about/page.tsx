@@ -36,6 +36,7 @@ export default async function AboutPage() {
             are from its search, which colours the words somebody looked for. Each page here gives the newspaper, the date and
             the page number, so you can look it up there yourself.
           </p>
+          <p>We don&rsquo;t yet know who owns the copyright in the scans and the family&rsquo;s photographs.</p>
           <p>The words of each scan are typed out too. If the two disagree, trust the scan, and <Link className="link" href="/remember">tell us</Link>.</p>
           <p>
             We write that he &ldquo;won&rdquo; or &ldquo;came third&rdquo; only when a result was printed. Many clippings are

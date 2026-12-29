@@ -20,7 +20,7 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
   const clipping = (!practice && clippings.find(item => item.slug === about)) || null;
   const [anchor, setAnchor] = useState<{ x: number; y: number } | null>(null);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [problem, setProblem] = useState<{ text: string; at?: string } | null>(null);
   const [sent, setSent] = useState<{ name: string; receiptUrl: string | null } | null>(null);
 
   const [speaking, setSpeaking] = useState(false);
@@ -37,6 +37,14 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
   useEffect(() => () => { recorder.current?.stream.getTracks().forEach(track => track.stop()); }, []);
   useEffect(() => { if (sent) thanks.current?.focus(); }, [sent]);
 
+  // What is wrong is said right above the box it is about, and both are brought into view.
+  useEffect(() => {
+    if (!problem) return;
+    const box = problem.at ? form.current?.elements.namedItem(problem.at) : null;
+    if (box instanceof HTMLElement) box.focus({ preventScroll: true });
+    document.getElementById("problem")?.scrollIntoView({ block: "center" });
+  }, [problem]);
+
   useEffect(() => {
     if (!recording) return;
     const timer = window.setInterval(() => setSeconds(value => {
@@ -47,7 +55,7 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
   }, [recording]);
 
   async function record() {
-    setError("");
+    setProblem(null);
     if (recording) {
       recorder.current?.stop();
       return;
@@ -68,14 +76,14 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
       media.start();
       setRecording(true);
     } catch {
-      setError("The microphone didn't open. Allow it in your browser, or type your memory instead.");
+      setProblem({ text: "The microphone didn't open. Allow it in your browser, or type your memory instead.", at: "voice" });
     }
   }
 
   function startPractice() {
     setPractice(true);
     setSpeaking(false);
-    setError("");
+    setProblem(null);
     const fields = form.current?.elements;
     if (!fields) return;
     window.setTimeout(() => {
@@ -87,16 +95,16 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
     });
   }
 
-  function complain(message: string, field?: string) {
-    setError(message);
-    const target = field ? form.current?.elements.namedItem(field) : null;
-    if (target instanceof HTMLElement) target.focus();
-  }
+  const complain = (text: string, at?: string) => setProblem({ text, at });
+  const problemAt = (at?: string) => problem && problem.at === at && (
+    <p id="problem" role="alert" className="my-2 border-l-[6px] border-ink bg-marker p-4">{problem.text}</p>
+  );
+  const wrong = (at: string) => (problem?.at === at ? { "aria-invalid": true, "aria-describedby": "problem" } : {});
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
-    setError("");
+    setProblem(null);
     const typed = new FormData(event.currentTarget);
     const text = (name: string) => String(typed.get(name) || "").trim();
     const name = text("claimantName");
@@ -106,7 +114,7 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
       if (!person && !text("story")) return complain("Type the person's name, or what you remember about the photograph.", "proposedName");
       if (person && !anchor && !text("positionDescription")) return complain("Tap that person in the photograph, or say where they are standing.", "positionDescription");
     } else if (speaking ? !voice : !text("story")) {
-      return complain(speaking ? "Record your memory first, or type it instead." : "Write what you remember. One line is enough.", "story");
+      return speaking ? complain("Record your memory first, or type it instead.", "voice") : complain("Write what you remember. One line is enough.", "story");
     }
     if (!name) return complain("Add your name, so the family knows who it is from.", "claimantName");
 
@@ -192,7 +200,7 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
           </>
         )}
         <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-3">
-          <button type="button" className="button button-marker" onClick={startAgain}>{practice ? "Write a real one" : "Add another"}</button>
+          <button type="button" className="button button-marker" onClick={startAgain}>{practice ? "Write a real one" : photo ? "Name someone else" : "Add another"}</button>
           <Link href="/" className="gothic inline-flex min-h-11 items-center text-2xl"><span className="link">Back to his story</span></Link>
         </div>
       </section>
@@ -230,18 +238,20 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
             {anchor && (
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute size-14 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-marker shadow-[0_0_0_2px_#141414]"
+                className="pointer-events-none absolute size-10 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-marker shadow-[0_0_0_2px_#141414]"
                 style={{ left: `${anchor.x * 100}%`, top: `${anchor.y * 100}%` }}
               />
             )}
           </button>
           <div>
             <label className="gothic block text-2xl" htmlFor="proposedName">Their name</label>
-            <input id="proposedName" name="proposedName" className="field mt-1" autoComplete="off" />
+            {problemAt("proposedName")}
+            <input id="proposedName" name="proposedName" className="field mt-1" autoComplete="off" {...wrong("proposedName")} />
           </div>
           <div>
             <label className="gothic block text-2xl" htmlFor="positionDescription">Where they are, if tapping doesn&rsquo;t work</label>
-            <input id="positionDescription" name="positionDescription" className="field mt-1" autoComplete="off" />
+            {problemAt("positionDescription")}
+            <input id="positionDescription" name="positionDescription" className="field mt-1" autoComplete="off" {...wrong("positionDescription")} />
             <p className="mt-1 text-base text-lead">For example: back row, second from the left.</p>
           </div>
         </fieldset>
@@ -250,6 +260,7 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
       {speaking ? (
         <div>
           <p className="gothic text-2xl">Say what you remember, in any language</p>
+          {problemAt("voice")}
           <div className="mt-2 flex flex-wrap items-center gap-4">
             <button type="button" className="button button-marker min-w-44" onClick={record}>
               {recording ? "Stop" : voice ? "Record again" : "Start recording"}
@@ -269,7 +280,8 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
           <label className="gothic block text-2xl" htmlFor="story">
             {clipping ? "What should be added or put right?" : photo ? "Anything else you remember (optional)" : "What do you remember?"}
           </label>
-          <textarea id="story" name="story" rows={photo ? 3 : 6} maxLength={8000} className="field mt-1" />
+          {problemAt("story")}
+          <textarea id="story" name="story" rows={photo ? 3 : 6} maxLength={8000} className="field mt-1" {...wrong("story")} />
           {!photo && !clipping && (
             <button type="button" className="mt-1 min-h-11 cursor-pointer" onClick={() => setSpeaking(true)}>
               <span className="link">Record your voice instead</span>
@@ -287,7 +299,8 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
 
       <div>
         <label className="gothic block text-2xl" htmlFor="claimantName">Your name</label>
-        <input id="claimantName" name="claimantName" className="field mt-1" autoComplete="name" maxLength={120} />
+        {problemAt("claimantName")}
+        <input id="claimantName" name="claimantName" className="field mt-1" autoComplete="name" maxLength={120} {...wrong("claimantName")} />
       </div>
       <div>
         <label className="gothic block text-2xl" htmlFor="relationship">How you know him or the family (optional)</label>
@@ -317,7 +330,7 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
         <label>Leave this empty<input name="website" tabIndex={-1} autoComplete="off" /></label>
       </div>
 
-      {error && <p role="alert" className="border-l-[6px] border-ink bg-marker p-4">{error}</p>}
+      {problemAt()}
 
       <div>
         <button type="submit" className="button w-full sm:w-auto" disabled={busy || recording}>
@@ -327,7 +340,7 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
           By sending it you agree that the family may keep it and read it. Nothing appears on this site until they have
           reviewed it. <Link className="link" href="/privacy">How we look after it</Link>.
         </p>
-        {!practice && (
+        {!practice && !photo && (
           <p className="mt-6">
             Not sure? <button type="button" className="cursor-pointer" onClick={startPractice}><span className="link">Try it with a made-up memory</span></button>{" "}
             <span className="block text-base text-lead">Nothing is sent.</span>

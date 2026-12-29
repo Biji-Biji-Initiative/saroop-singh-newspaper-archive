@@ -105,7 +105,10 @@ test("the memory form says what is missing instead of refusing silently", () => 
   assert.match(room, /Add your name, so the family knows who it is from/);
   assert.match(room, /Write what you remember\. One line is enough/);
   assert.match(room, /Your words are still here/);
-  assert.match(room, /target\.focus\(\)/);
+  assert.match(room, /box\.focus\(/);
+  for (const field of ["story", "claimantName", "proposedName", "positionDescription", "voice"]) {
+    assert.ok(room.includes(`{problemAt("${field}")}`), `what is wrong with ${field} is said beside it`);
+  }
   assert.match(room, /role="alert"/);
 });
 
@@ -160,9 +163,9 @@ test("the clipping viewer finds his name and works without a pinch", () => {
   assert.match(viewer, /onKeyDown/);
   for (const [file, scan] of Object.entries(scans)) {
     assert.ok(scan.width > 0 && scan.height > 0, `${file} needs its size`);
-    if (!scan.name) continue;
-    const [left, top, right, bottom] = scan.name;
-    assert.ok(left < right && top < bottom && right <= scan.width && bottom <= scan.height, `${file} marks a place outside the scan`);
+    for (const [left, top, right, bottom] of scan.names || (scan.name ? [scan.name] : [])) {
+      assert.ok(left < right && top < bottom && right <= scan.width && bottom <= scan.height, `${file} marks a place outside the scan`);
+    }
   }
 });
 

@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { life } from "@/data/knowledge/chapters";
 
 // Coastline: Natural Earth 1:10m land, public domain, cut to the peninsula and simplified.
@@ -49,11 +50,14 @@ export function PlacesMap() {
         {[...places].sort((a, b) => Number(b.name === "Kuala Lumpur") - Number(a.name === "Kuala Lumpur")).map(place => (
           <div key={place.name} id={anchor(place.name)} className="place-entry">
             <dt className="headline text-4xl"><span>{place.name}</span></dt>
-            {life.filter(event => event.place === place.name).map(event => (
-              <dd key={event.id} className="mt-1">
-                <a href={`#${event.id}`} className="link">{event.headline.replace(/[“”]/g, "")}</a>, {event.when.replace(/^\w+day /, "")}{event.maybe && " (maybe him)"}
-              </dd>
-            ))}
+            <dd className="mt-1 leading-loose">
+              {life.filter(event => event.place === place.name).map((event, index) => (
+                <Fragment key={event.id}>
+                  {index > 0 && ", "}
+                  <a href={`#${event.id}`} className="link">{event.year}: {event.headline.replace(/[“”?]/g, "")}</a>{event.maybe && " (maybe him)"}
+                </Fragment>
+              ))}
+            </dd>
           </div>
         ))}
       </dl>

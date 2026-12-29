@@ -14,6 +14,10 @@ export interface Article {
   category?: string
   tags?: string[]
   image?: string
+  /** A second scan, when the first one does not hold the whole article. */
+  second_image?: string
+  /** What the second scan adds, in one or two sentences. */
+  second_note?: string
   content: string
   layout?: string
   permalink?: string

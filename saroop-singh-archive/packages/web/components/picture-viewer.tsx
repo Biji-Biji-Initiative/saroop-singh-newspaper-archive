@@ -12,8 +12,8 @@ type Props = {
   width: number;
   height: number;
   alt: string;
-  /** Where his name is on a clipping, in the picture's own pixels. */
-  name?: NameBox;
+  /** Every place his name is on a clipping, in the picture's own pixels. */
+  names?: NameBox[];
   openLabel: string;
 };
 
@@ -23,7 +23,7 @@ type Point = { x: number; y: number };
 const between = (low: number, value: number, high: number) => Math.min(high, Math.max(low, value));
 
 /** A picture that opens to fill the screen. There you can pinch it, drag it, tap it twice, or use the buttons. */
-export function PictureViewer({ children, src, width, height, alt, name, openLabel }: Props) {
+export function PictureViewer({ children, src, width, height, alt, names, openLabel }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const picture = useRef<HTMLImageElement>(null);
@@ -32,7 +32,8 @@ export function PictureViewer({ children, src, width, height, alt, name, openLab
   const fingers = useRef(new Map<number, Point>());
   const gesture = useRef({ moved: 0, at: 0, tap: { x: 0, y: 0, at: 0 } });
   const [opened, setOpened] = useState<"whole" | "name" | null>(null);
-  const [marked, setMarked] = useState(false);
+  const [which, setWhich] = useState(0);
+  const name = names?.[which];
   const [preview, setPreview] = useState("");
   const onPage = useRef<HTMLButtonElement>(null);
 
@@ -47,7 +48,8 @@ export function PictureViewer({ children, src, width, height, alt, name, openLab
   const show = useCallback((next: View, glide = false) => {
     const { w, h, whole, closest } = frame();
     const size = between(whole, next.size, closest);
-    const place = (offset: number, room: number, length: number) => (length <= room ? (room - length) / 2 : between(room - length, offset, 0));
+    // A little room past the edge, so a word on the first or last line is not jammed against it.
+    const place = (offset: number, room: number, length: number) => (length <= room ? (room - length) / 2 : between(room - length - 20, offset, 20));
     const x = place(next.x, w, width * size);
     const y = place(next.y, h, height * size);
     view.current = { size, x, y };
@@ -85,13 +87,13 @@ export function PictureViewer({ children, src, width, height, alt, name, openLab
     if (!name) return;
     const { w, h, whole, closest } = frame();
     // Close enough to read, with room beside the marked word for the rest of the line.
-    const size = between(whole, (w * 0.22) / (name[2] - name[0]), closest);
+    const size = between(whole, (Math.min(w, 700) * 0.3) / (name[2] - name[0]), closest);
     show({ size, x: w / 2 - (name[0] + (name[2] - name[0]) * 0.9) * size, y: h / 2 - ((name[1] + name[3]) / 2) * size }, glide);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [name, show]);
 
   const open = (at: "whole" | "name") => {
-    setMarked(at === "name");
+    setWhich(0);
     setOpened(at);
     // The copy already on the page stands in while the large one arrives.
     setPreview(onPage.current?.querySelector("img")?.currentSrc || "");
@@ -100,13 +102,22 @@ export function PictureViewer({ children, src, width, height, alt, name, openLab
   };
   const close = () => window.history.back();
 
+  /** Goes to his name, and from there to the next place it is printed. */
+  const find = () => {
+    if (!names) return;
+    if (opened !== "name") setOpened("name");
+    else if (names.length > 1) setWhich((which + 1) % names.length);
+    else aimAtName(true);
+  };
+
   useEffect(() => {
     if (!opened) return;
     const box = dialog.current;
     const area = stage.current;
     if (!box || !area) return;
-    if (!box.open) box.showModal();
-    if (opened === "name") aimAtName(false);
+    const already = box.open;
+    if (!already) box.showModal();
+    if (opened === "name") aimAtName(already);
     else show({ size: 0, x: 0, y: 0 });
 
     const shut = () => {
@@ -188,7 +199,7 @@ export function PictureViewer({ children, src, width, height, alt, name, openLab
         {children}
       </button>
       <div className="no-print mt-3 flex flex-wrap gap-2">
-        {name && <button type="button" className="button button-marker" onClick={() => open("name")}>Find his name</button>}
+        {names && <button type="button" className="button button-marker" onClick={() => open("name")}>Find his name</button>}
         <button type="button" className="button" onClick={() => open("whole")}>{openLabel}</button>
       </div>
 
@@ -204,10 +215,14 @@ export function PictureViewer({ children, src, width, height, alt, name, openLab
             <div ref={stage} className="viewer-stage" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img ref={picture} src={src} width={width} height={height} alt={alt} draggable={false} style={{ width, height, backgroundImage: preview ? `url("${preview}")` : undefined }} />
-              {name && <span ref={mark} className="viewer-mark" hidden={!marked} aria-hidden="true" />}
+              {names && <span ref={mark} className="viewer-mark" hidden={opened !== "name"} aria-hidden="true" />}
             </div>
             <div className="viewer-bar">
-              {name && <button type="button" className="button button-marker" onClick={() => { setMarked(true); aimAtName(true); }}>Find his name</button>}
+              {names && (
+                <button type="button" className="button button-marker" onClick={find}>
+                  {opened === "name" && names.length > 1 ? `Next (${which + 1} of ${names.length})` : "Find his name"}
+                </button>
+              )}
               <button type="button" className="button" aria-label="Closer" onClick={() => step(1.6)}>+</button>
               <button type="button" className="button" aria-label="Further out" onClick={() => step(1 / 1.6)}>&minus;</button>
               <button type="button" className="button ml-auto" onClick={close}>Close</button>

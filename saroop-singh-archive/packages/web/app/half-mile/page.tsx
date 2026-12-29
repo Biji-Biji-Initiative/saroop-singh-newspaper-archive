@@ -25,7 +25,10 @@ export default async function HalfMilePage() {
     <main>
       <section className="on-ink bg-ink text-sheet">
         <div className="page grid gap-x-14 gap-y-7 pb-12 pt-6 min-[900px]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] min-[900px]:grid-rows-[auto_auto_1fr] min-[900px]:pb-16 min-[900px]:pt-12">
-          <h1 className="headline text-5xl sm:text-8xl">The half-mile, 17 July 1937</h1>
+          <div>
+            <h1 className="headline text-5xl sm:text-8xl">Saroop Singh against the old record</h1>
+            <p className="gothic mt-2 text-xl sm:text-3xl">The half-mile, about 800 metres. 17 July 1937</p>
+          </div>
           {/* On a phone the race comes straight after the title, so its button is on the first screen. */}
           <Race />
           <p className="max-w-[34rem] min-[900px]:col-start-1 min-[900px]:row-start-2">

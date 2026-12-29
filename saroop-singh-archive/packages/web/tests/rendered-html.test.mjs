@@ -94,7 +94,7 @@ test("renders the archive homepage from the production Next server", async () =>
   assert.equal(response.headers.get("referrer-policy"), "same-origin", "no-referrer makes browsers send Origin: null, which locks the family out");
   assert.match(html, /<title>Saroop Singh, runner\. Kuala Lumpur, 1937<\/title>/);
   assert.match(html, /property="og:image" content="https:\/\/archive\.example\.test\/share\/saroop-singh\.jpg"/);
-  assert.match(html, /he broke its half-mile record/);
+  assert.match(html, /he broke its record for the half-mile/);
   assert.match(html, /href="\/half-mile#run"/);
   assert.ok((html.match(/href="\/articles\//g) || []).length >= 14, "every stop in his life must link to its clipping");
   assert.doesNotMatch(html, /Restore Photos|AI Photo Restoration|ai-versions/i);

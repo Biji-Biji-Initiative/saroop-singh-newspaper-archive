@@ -36,7 +36,7 @@ export default async function PhotographPage({ params }: Props) {
   const who = whichIsHe(record.original.sha256);
   const written = writtenAbout(record);
   const people = record.identityTags.map(tag => tag.name).join(", ") || written.people;
-  const rights = /not yet determined/i.test(record.rights) ? "We don’t yet know who owns the copyright." : /permission required/i.test(record.rights) ? "Ask the family before using it." : record.rights;
+  const rights = /not yet determined/i.test(record.rights) ? "" : /permission required/i.test(record.rights) ? "Ask the family before using it." : record.rights;
 
   return (
     <main className="page pb-20 pt-6 sm:pt-10">
@@ -95,7 +95,7 @@ export default async function PhotographPage({ params }: Props) {
           <p className="mt-5">
             <Link className="button button-marker" href={`/remember?photo=${record.id}`}>{printed ? "Add what you know" : "I know someone here"}</Link>
           </p>
-          <p className="mt-6 text-base text-lead">{rights}</p>
+          {rights && <p className="mt-6 text-base text-lead">{rights}</p>}
           <p className="mt-1 text-base">
             <a className="inline-flex min-h-11 items-center" href={record.originalImageUrl} download><span className="link">Download the original file</span></a>, {Math.max(1, Math.round(record.original.bytes / 1024))} KB
           </p>

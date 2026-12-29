@@ -37,9 +37,9 @@
     text-size-adjust: 100%;
   }
 
-  /* A jump along his life is seen as a run down the lane. */
+  /* A jump along his life is seen as a run down the lane. Back returns at once. */
   @media (prefers-reduced-motion: no-preference) {
-    html {
+    html.jumping {
       scroll-behavior: smooth;
     }
   }
@@ -470,6 +470,7 @@
   .viewer-bar .button {
     min-width: 3.25rem;
     padding-inline: 1rem;
+    white-space: nowrap;
   }
 
   .viewer-bar .button:not(.button-marker) {

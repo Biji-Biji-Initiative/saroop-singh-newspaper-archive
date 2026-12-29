@@ -56,7 +56,8 @@ The values are in the vault at `prod:/apps/saroop-singh-archive` and are copied 
 | `MEMORY_NOTICE_TO` | Optional. Who gets that email. Otherwise `ARCHIVE_ADMIN_EMAILS`. |
 | `MEMORY_DAILY_GLOBAL_LIMIT`, `CONTRIBUTION_DAILY_GLOBAL_LIMIT` | Most memories and photographs accepted in a day |
 | `CONTRIBUTIONS_ENABLED` | `off` closes the photograph upload API |
-| `OPENAI_API_KEY`, `GEMINI_API_KEY` | AI versions, made only by a signed-in family member |
+| `OPENAI_API_KEY` | AI versions, made only by a signed-in family member. Without it that part of the page is closed. |
+| `GEMINI_API_KEY` | No page uses it now. Older AI versions were made with it. |
 | `FAMILY_GENERATION_ENABLED` | Leave unset. `on` would let any visitor make AI versions. |
 | `FAMILY_WORKSPACE_ID` | Groups older AI versions |
 | `ARCHIVE_REVALIDATE_SECRET` | Optional. Lets a script refresh the public pages. |

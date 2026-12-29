@@ -5,12 +5,23 @@ import { Children, type ReactNode } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import { Cutting, citation } from "@/components/clipping";
 import scans from "@/content/scans.json";
-import { cropBySlug, portrait, portraitSlug, wholePageSlug } from "@/data/knowledge/chapters";
+import type { NameBox } from "@/components/picture-viewer";
+import { cropAfter, cropBySlug, portrait, portraitSlug, recordSlug, wholePageSlug } from "@/data/knowledge/chapters";
 import { getAllArticles, getArticleBySlug, getWithdrawnArticles, getWithdrawnCanonicalSlug } from "@/lib/articles";
 import { ScanViewer } from "./evidence-lens";
 
 type Props = { params: Promise<{ slug: string }> };
-type Scan = { width: number; height: number; name?: number[] };
+type Scan = { width: number; height: number; name?: number[]; names?: number[][] };
+
+/** More notes than this are folded away, so the ones that matter most are read. */
+const NOTES_SHOWN = 3;
+
+const scanOf = (image?: string) => (scans as Record<string, Scan>)[image?.split("/").pop() || ""];
+const namesOn = (scan: Scan) => (scan.names || (scan.name ? [scan.name] : undefined)) as NameBox[] | undefined;
+
+function Notes({ notes }: { notes: string[] }) {
+  return <ul className="space-y-3">{notes.map(note => <li key={note} className="doubt">{note}</li>)}</ul>;
+}
 
 /** Marks his name wherever it is typed, as the library's search marks it on the scan. */
 function markName(children: ReactNode): ReactNode {
@@ -69,7 +80,9 @@ export default async function ArticlePage({ params }: Props) {
   const earlier = index > 0 ? all[index - 1] : null;
   const later = index >= 0 ? all[index + 1] : null;
   const passage = aboutHim(article.content);
-  const scan = (scans as Record<string, Scan>)[article.image?.split("/").pop() || ""];
+  const scan = scanOf(article.image);
+  const second = scanOf(article.second_image);
+  const notes = article.doubts || [];
   // Above the whole-page scan a cutting would only show the same picture twice.
   const crop = slug === portraitSlug ? portrait : slug === wholePageSlug ? undefined : cropBySlug[slug];
 
@@ -80,11 +93,15 @@ export default async function ArticlePage({ params }: Props) {
           <p className="gothic text-xl">{citation(article)}</p>
           <h1 className="headline mt-2 text-5xl sm:text-7xl">{article.title}</h1>
           {article.summary && article.summary !== article.title && <p className="mt-4 max-w-[38rem] text-xl">{article.summary}</p>}
+          <p className="mt-3 max-w-[38rem] text-base text-lead">
+            Saroop Singh set the Selangor half-mile record in 1937. <Link className="link" href="/">Read his story</Link>.
+          </p>
         </header>
 
         {crop && (
           <div className="cutting mt-7 max-w-2xl">
             <Cutting crop={crop} eager />
+            {cropAfter[slug] && <div className="mt-3"><Cutting crop={cropAfter[slug]} eager /></div>}
           </div>
         )}
 
@@ -96,11 +113,30 @@ export default async function ArticlePage({ params }: Props) {
                 image={article.image}
                 width={scan.width}
                 height={scan.height}
-                name={scan.name as [number, number, number, number] | undefined}
+                names={namesOn(scan)}
                 alt={`Scan of the clipping. ${article.headline ? `Headline: ${article.headline}.` : ""} Its words are typed out on this page.`}
               />
             ) : (
               <p>There is no scan of this one.</p>
+            )}
+            <p className="mt-4 max-w-[38rem] text-base text-lead">
+              Any yellow is from the newspaper library&rsquo;s website. It colours the words somebody searched for, so other
+              names are marked too.
+            </p>
+            {slug === wholePageSlug && (
+              <p className="mt-4"><Link className="link" href={`/articles/${recordSlug}`}>Read the report about him in a clearer scan</Link></p>
+            )}
+            {second && article.second_image && (
+              <div className="mt-9">
+                <p className="mb-4 max-w-[38rem]">{article.second_note}</p>
+                <ScanViewer
+                  image={article.second_image}
+                  width={second.width}
+                  height={second.height}
+                  names={namesOn(second)}
+                  alt="A second scan of the same clipping. Its words are typed out on this page."
+                />
+              </div>
             )}
           </section>
 
@@ -122,12 +158,16 @@ export default async function ArticlePage({ params }: Props) {
               )}
               <p className="mt-5 text-base text-lead">Typed out from the scan. If the two disagree, trust the scan.</p>
             </section>
-            {article.doubts && article.doubts.length > 0 && (
+            {notes.length > 0 && (
               <section aria-labelledby="doubts">
                 <h2 id="doubts" className="headline mb-4 text-4xl">What we can&rsquo;t tell from it</h2>
-                <ul className="space-y-3">
-                  {article.doubts.map(doubt => <li key={doubt} className="doubt">{doubt}</li>)}
-                </ul>
+                <Notes notes={notes.slice(0, NOTES_SHOWN)} />
+                {notes.length > NOTES_SHOWN && (
+                  <details className="mt-4">
+                    <summary className="min-h-11 cursor-pointer py-2"><span className="link">Smaller notes on the typing</span></summary>
+                    <div className="mt-3"><Notes notes={notes.slice(NOTES_SHOWN)} /></div>
+                  </details>
+                )}
               </section>
             )}
             <p className="no-print">

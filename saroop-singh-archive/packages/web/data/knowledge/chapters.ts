@@ -97,7 +97,7 @@ export const life: LifeEvent[] = [
     headline: "“A strong opponent”",
     text: "The Malayan championships were next. A columnist signing himself Achilles matched him against Private Clubb, who held the Malayan half-mile record of 2 min 2 sec.",
     doubt: "The archive has no report of that race, so we don't know how he did, or whether he ran.",
-    crop: crop("olympics-1937", 233, 47, "Pte. Clubb will meet a strong opponent in the Sikh runner, Saroop Singh."),
+    crop: crop("achilles-1937", 380, 88, "Pte. Clubb, holder of the Malayan record 2 min. 2 sec. for the half mile will meet a strong opponent in the Sikh runner, Saroop Singh who broke"),
     sources: ["unknown-date_unknown-newspaper_malaya-tokyo-olympics-saroop-singh-mention"],
   },
   {
@@ -122,7 +122,7 @@ export const life: LifeEvent[] = [
     brief: true,
     place: "Seremban",
     headline: "Picked to run for Selangor",
-    text: "He is the first name in Selangor's medley relay team against Negri Sembilan.",
+    text: "Picked for Selangor's medley relay team against Negri Sembilan. His is the first name.",
     crop: crop("relay-1938", 320, 82, "Medley relay mile: Selangor, Saroop Singh, Thon Gohn Yen, F. De Jong and Mohamed Idris."),
     sources: ["1938-06-17_singapore-free-press_athletic-sports-at-seremban"],
   },
@@ -133,7 +133,7 @@ export const life: LifeEvent[] = [
     kind: "named",
     brief: true,
     headline: "Entered for three races",
-    text: "The quarter-mile, the half-mile and the mile, all at the Selangor championships, a year after his record.",
+    text: "Entered for the quarter-mile, the half-mile and the mile at the Selangor championships, a year after his record.",
     crop: crop("entries-1938", 257, 63, "One Mile: A. Amafugi, T. E. de Silva, Fauja Singh, Jalal Din, H. Jan, Lum Weng, M. Rhienus, Saroop Singh, A. Theaivendiram, M. Thomas, Wong Fook San."),
     sources: ["1938-06-30_malaya-tribune_saaa-meeting"],
   },
@@ -144,7 +144,7 @@ export const life: LifeEvent[] = [
     kind: "named",
     brief: true,
     headline: "Number 6, five miles",
-    text: "Selangor Harriers against the Police Depot, starting and ending at Sulaiman Bridge. The Straits Times called it the first inter-club cross-country run to be held in Malaya.",
+    text: "Number 6 for the Selangor Harriers, over five miles against the Police Depot. The Straits Times called it the first inter-club cross-country run to be held in Malaya.",
     crop: crop("cross-country-1939", 268, 101, "Selangor Harriers: 1, M. Thomas 2, R. Henderson, 3, W. E. L. Fletcher, 4, Chia Kim, 5, M. Baharun, 6, Saroop Singh."),
     sources: ["1939-02-03_straits-times_inter-club-cross-country-race"],
   },
@@ -155,7 +155,7 @@ export const life: LifeEvent[] = [
     kind: "named",
     brief: true,
     headline: "“Well-known distance runners”",
-    text: "The Harriers were due to meet the Police Depot again, over about six miles. The Pinang Gazette put his name first among Selangor's distance men.",
+    text: "The Harriers were due to meet the Police Depot again, over about six miles. The Pinang Gazette put his name first among their “well-known distance runners”.",
     crop: crop("trial-1940", 355, 111, "The Selangor Harriers, however, have a good number of well-known distance runners in Saroop Singh, M. Thomas and Thivenandiram."),
     sources: ["1940-01-27_pinang-gazette-straits-chronicle_six-miles-trial-in-selangor"],
   },
@@ -167,7 +167,7 @@ export const life: LifeEvent[] = [
     brief: true,
     place: "Ipoh",
     headline: "Named for the all-Malayan cross-country",
-    text: "Four reports in six days list him for the Selangor Harriers. The race was to leave Ipoh Town Hall at six in the morning.",
+    text: "Four reports in six days list him for the all-Malayan cross-country. It was to leave Ipoh Town Hall at six in the morning.",
     crop: crop("harriers-1940", 329, 48, "Edgar de Silva, and Saroop Singh, budding long distance runners who are well known in athletic circles."),
     sources: [
       "1940-02-02_straits-times_selangor-harriers-to-compete-at-ipoh",
@@ -235,6 +235,11 @@ export const withThomas = [
   { race: "The half-mile", when: "17 July 1937", his: 1, thomas: 3, source: recordSlug },
   { race: "The mile", when: "No date on the clipping", his: 1, thomas: 2, source: milePhotographSlug },
 ];
+
+/** The next lines of a cutting that breaks off in the middle of a sentence. */
+export const cropAfter: Record<string, Crop> = {
+  "unknown-date_unknown-newspaper_malaya-tokyo-olympics-saroop-singh-mention": crop("achilles-1937-end", 285, 77, "the Selangor record with 2 min. 6 4.5 sec. last Saturday. He is reputed to have a beautifully easy action and an effortless stride with plenty of reserve at the finish."),
+};
 
 /** Crops for clippings that are not a stop in the story, so their pages open on his name too. */
 export const cropBySlug: Record<string, Crop> = {
