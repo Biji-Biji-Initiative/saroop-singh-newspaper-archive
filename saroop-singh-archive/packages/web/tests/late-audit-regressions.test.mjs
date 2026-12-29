@@ -97,6 +97,8 @@ test("a practice run sends nothing, and a name is shown only when its owner asks
   assert.match(room, /defaultChecked=\{value === "private"\}/);
   assert.match(room, /if \(showing !== "private"\) memory\.set\("mayPublish", "yes"\);/);
   assert.match(room, /This is an example, not a real memory/);
+  // Safari left the thanks above the screen when only the focus moved to it.
+  assert.match(room, /thanks\.current\?\.closest\("section"\)\?\.scrollIntoView\(\);/);
 });
 
 test("the memory form says what is missing instead of refusing silently", () => {

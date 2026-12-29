@@ -38,7 +38,12 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
 
   useEffect(() => () => { if (voiceUrl) URL.revokeObjectURL(voiceUrl); }, [voiceUrl]);
   useEffect(() => () => { recorder.current?.stream.getTracks().forEach(track => track.stop()); }, []);
-  useEffect(() => { if (sent) thanks.current?.focus(); }, [sent]);
+  useEffect(() => {
+    if (!sent) return;
+    // Safari stays at the foot of the page when the form gives way to the thanks, so this can't be left to the focus.
+    thanks.current?.focus({ preventScroll: true });
+    thanks.current?.closest("section")?.scrollIntoView();
+  }, [sent]);
 
   // Puts back what was there before the reader looked at another page, or tried the practice one.
   useEffect(() => {
@@ -225,7 +230,7 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
 
   if (sent) {
     return (
-      <section className="mt-8 max-w-2xl bg-sheet p-6 sm:p-9">
+      <section className="mt-8 max-w-2xl scroll-mt-4 bg-sheet p-6 sm:p-9">
         <h2 ref={thanks} tabIndex={-1} className="headline text-5xl outline-none">
           {practice ? "That was a practice run" : `Thank you, ${sent.name}`}
         </h2>
