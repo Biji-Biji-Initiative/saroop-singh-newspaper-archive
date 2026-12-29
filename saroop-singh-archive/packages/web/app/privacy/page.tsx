@@ -18,6 +18,10 @@ export default function PrivacyPage() {
             We keep your words, your name, and anything else you choose to add: a photograph, a recording, how you know the
             family, a phone number or email. Your contact details are never shown on the site.
           </p>
+          <p>
+            The family gets an email saying that you sent something and what kind of thing it is. What you wrote isn&rsquo;t in
+            that email.
+          </p>
         </section>
         <section className="space-y-4">
           <h2 className="headline text-4xl sm:text-5xl">If the family wants to publish it</h2>

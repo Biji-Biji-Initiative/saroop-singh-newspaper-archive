@@ -1,158 +1,77 @@
-# Saroop Singh Archive — Coolify deployment guide
+# Releasing the Saroop Singh archive
 
-## Production target
+The site is one container on Coolify, app `xyj2isfzcr7s3127on7jyxoa` on `deploy-apps-01`, at https://saroop.mereka.dev.
+That server is shared and slow to build on, so the image is built somewhere else and the server only pulls it.
 
-The archive is deployed as a single Dockerized Next.js service on Coolify.
-Its intended public domain is `https://saroop.mereka.dev`.
+## Release
 
-Vercel is not part of the supported deployment path. The repository-root
-`Dockerfile` builds the active `packages/web` application together with the
-published archive content; Coolify should use that Dockerfile with port `3000`.
-
-## Before the first deploy
-
-1. Run the web build from the checked-out commit:
+1. Land the change on `main`.
+2. On a machine with Docker, with `gh` signed in and `COOLIFY_API_URL` and `COOLIFY_API_TOKEN` set (vault `prod:/platform/coolify`):
 
    ```bash
-   cd packages/web
-   npm ci
-   npm run build
+   scripts/release.sh <commit>
    ```
 
-2. Create a Coolify application from the public Git repository. Use the
-   repository root as build context and `Dockerfile` as the build pack input.
-3. Set the internal port to `3000`. Do not add a second proxy, custom Nginx
-   configuration, or a separate restoration service.
-4. Attach one persistent volume at `/data`. This volume owns restoration
-   sessions and gallery submissions; it must survive redeploys and rollbacks.
-5. Add `saroop.mereka.dev` in Coolify, then create a DNS-only `A` record for
-   that hostname pointing at the active Coolify ingress. Wait for Coolify’s
-   TLS certificate to become active before treating the domain as live.
+   It builds the image from what is committed, publishes it under the full commit hash, points Coolify at that commit, waits, and
+   then checks that the live site reports it.
+3. Look at the site on a phone.
 
-## Runtime variables
+Pushing to `main` does not release anything.
 
-Set these values through Infisical and Coolify’s runtime-environment UI. Never
-commit them to the repository or configure them as build-time variables.
+**Going back** is the same command with an older commit that has `Dockerfile.release` (32249eb or later). It never touches `/data`.
 
-| Variable                         | Setting                                                  |
-| -------------------------------- | -------------------------------------------------------- |
-| `NODE_ENV`                       | `production`                                             |
-| `ARCHIVE_DATA_DIR`               | `/data`                                                  |
-| `ARCHIVE_PUBLIC_ORIGIN`          | `https://saroop.mereka.dev`; used for trusted browser-origin checks behind TLS |
-| `NEXT_PUBLIC_SITE_ORIGIN`        | `https://saroop.mereka.dev`; canonical public URL        |
-| `ARCHIVE_ADMIN_EMAILS`           | Required comma-separated Studio owner allowlist          |
-| `ARCHIVE_ADMIN_PASSWORD`         | Required long Studio sign-in passphrase                  |
-| `ARCHIVE_SESSION_SECRET`         | Required 32+ character session-signing secret            |
-| `ARCHIVE_SOURCE_HASH_SECRET`     | Separate pepper for daily abuse-limit hashes             |
-| `ADMIN_API_TOKEN`                | Required high-entropy Studio automation token            |
-| `ARCHIVE_REVALIDATE_SECRET`      | Optional bearer credential for `/api/revalidate`         |
-| `FAMILY_WORKSPACE_INVITE_SECRET` | 32+ character private family-link capability; rotate this to revoke old links |
-| `FAMILY_WORKSPACE_ID`            | Separate stable 32+ character workspace identity; do not rotate with the invite |
-| `FAMILY_GENERATION_DAILY_NETWORK_LIMIT` | Optional per-network family image-making cap; defaults to `12`/day, max `40` |
-| `FAMILY_GENERATION_DAILY_GLOBAL_LIMIT` | Optional global family image-making cap; defaults to `100`/day, max `500` |
-| `OPENAI_API_KEY`                 | Dedicated server-side GPT Image credential               |
-| `GEMINI_API_KEY`                 | Dedicated server-side Gemini credential                  |
-| `GEMINI_ANALYSIS_MODEL`          | Optional private face-observation model override         |
-| `CONTRIBUTION_DAILY_GLOBAL_LIMIT`| Optional global private-photo cap; defaults to `500`/day |
-| `MEMORY_DAILY_GLOBAL_LIMIT`      | Optional global private-memory cap; defaults to `1000`/day |
-| `CONTRIBUTIONS_ENABLED`          | Set `false`, `0`, or `off` to close public photo intake immediately |
+## Coolify settings that matter
 
-There is no automatic retention timer or off-host backup in the application.
-Treat private-upload retention and backup destinations as an explicit archive
-policy, then prove recovery before relying on either. The contribution switch
-closes photo intake only; Memory Room submissions remain separately available.
+| Setting | Value | Why |
+|---|---|---|
+| Dockerfile | `/Dockerfile.release` | Pulls the published image instead of building |
+| `include_source_commit_in_build` | on | Without it the build does not know which image to pull |
+| `health_check_host` | `127.0.0.1` | `localhost` can mean IPv6, where the app does not listen |
+| Health check | `/api/health`, port 3000, 5 retries | The proxy drops the only container when it is marked unhealthy |
+| Secrets | runtime only | A value passed to a build stays in the image's history. It happened on 29 December 2026, and the email key was replaced. |
+| Volume | `/data` | Everything people have sent. Never remove it or mount over it. |
 
-The Docker image ships the validated source-controlled articles from
-`packages/web/content/articles/published/`. There is no runtime content-path
-override: changes to published articles are reviewed and deployed through Git.
-
-## Continuous delivery
-
-`Deploy production` runs after a successful `Web CI` push to `main`. It checks
-that the proven SHA is still the current `main`, triggers Coolify through its
-scoped API, polls the deployment, and requires Coolify to report that exact
-commit before it succeeds. The repository Action secrets `COOLIFY_API_URL` and
-`COOLIFY_API_TOKEN` are copied from the Infisical `/platform/coolify` scope;
-they are never committed. A manual workflow dispatch is available for a
-controlled replay, but normal deployments should flow through verified `main`.
-
-## Deployment verification
-
-After Coolify reports a successful rollout:
-
-1. Open `https://saroop.mereka.dev` and confirm that the archive shell loads.
-2. Request `GET /api/articles` and confirm that it returns real articles, not
-   an empty array.
-3. Request `GET /api/gallery` and confirm it exposes only published entries.
-4. Upload one small, non-sensitive test image through `/restore`. Confirm a
-   Gemini result is returned and that the original plus output remain available
-   after a container restart.
-5. Submit one small, non-sensitive image through `/contribute`. Confirm the
-   original remains private, the contributor details appear only in the private
-   review queue, and no AI provider was used.
-6. Confirm both contribution types stay pending until explicit archive review.
-7. Check the Coolify deployment logs for startup, storage-permission, and
-   Gemini errors before directing traffic to the new domain.
-8. Open the private family link once in a clean browser, make one non-sensitive
-   test study, verify its split comparison, model and exact prompt, then remove
-   that test study from the family image rail if it is not wanted.
-
-## Moderating a contribution
-
-Contributions are private pending records. An administrator can approve or
-reject one with the runtime-only `ADMIN_API_TOKEN`; publishing copies only the
-selected restoration into a separate public-gallery location and does not
-expose the original upload or its private session URL.
+## Check a release
 
 ```bash
-curl 'https://saroop.mereka.dev/api/gallery/moderation?status=pending' \
-  -H "Authorization: Bearer $ADMIN_API_TOKEN"
-
-curl -X PATCH 'https://saroop.mereka.dev/api/gallery?id=GALLERY_ID' \
-  -H "Authorization: Bearer $ADMIN_API_TOKEN" \
-  -H 'Content-Type: application/json' \
-  --data '{"status":"published"}'
+curl -s https://saroop.mereka.dev/version.json          # the commit
+curl -s 'https://saroop.mereka.dev/api/health?deep=1'   # also writes to the database and to storage
 ```
 
-Use `{"status":"rejected"}` to keep the record private. Delete a record with
-the same bearer token and `DELETE /api/gallery?id=GALLERY_ID`.
+`memoryNoticeConfigured` should be `true`; otherwise nobody is emailed when a memory arrives. Test email only with
+`MEMORY_NOTICE_TO=success@simulator.amazonses.com`, never with a person's address.
 
-## Content updates
+## Settings the app reads
 
-Article Markdown and source scans are source-controlled. A normal content
-change is deployed with its Git commit. If immediate cache refresh is required,
-use the protected endpoint:
+The values are in the vault at `prod:/apps/saroop-singh-archive` and are copied into Coolify by hand.
 
-```text
-POST /api/revalidate
-Authorization: Bearer $REVALIDATE_SECRET
-```
+| Name | What it does |
+|---|---|
+| `ARCHIVE_DATA_DIR` | `/data` |
+| `ARCHIVE_PUBLIC_ORIGIN`, `NEXT_PUBLIC_SITE_ORIGIN` | `https://saroop.mereka.dev` |
+| `ARCHIVE_ADMIN_EMAILS`, `ARCHIVE_ADMIN_PASSWORD`, `ARCHIVE_SESSION_SECRET` | The family's sign-in. Without them nobody can sign in. |
+| `ADMIN_API_TOKEN` | The same access for scripts |
+| `ARCHIVE_SOURCE_HASH_SECRET` | Counts how much one connection sends in a day without storing its address |
+| `SES_ACCESS_KEY_ID`, `SES_SECRET_ACCESS_KEY` | Email to the family when a memory arrives |
+| `MEMORY_NOTICE_TO` | Optional. Who gets that email. Otherwise `ARCHIVE_ADMIN_EMAILS`. |
+| `MEMORY_DAILY_GLOBAL_LIMIT`, `CONTRIBUTION_DAILY_GLOBAL_LIMIT` | Most memories and photographs accepted in a day |
+| `CONTRIBUTIONS_ENABLED` | `off` closes the photograph upload API |
+| `OPENAI_API_KEY`, `GEMINI_API_KEY` | AI versions, made only by a signed-in family member |
+| `FAMILY_GENERATION_ENABLED` | Leave unset. `on` would let any visitor make AI versions. |
+| `FAMILY_WORKSPACE_ID` | Groups older AI versions |
+| `ARCHIVE_REVALIDATE_SECRET` | Optional. Lets a script refresh the public pages. |
 
-Only `path=/`, `path=/articles`, and `tag=articles` are accepted; the default
-refreshes archive article routes. Do not put revalidation secrets in a URL,
-shell history, or proxy log.
+## Backups
 
-## Rollback and recovery
-
-To roll back application code, redeploy a previously verified Git commit from
-Coolify. Do not delete, recreate, or mount over `/data` during that rollback.
-Back up the persistent volume before any storage migration and prove a restore
-with a test session after recovery.
-
-For a Docker-managed Coolify volume, run the backup from the Coolify worker
-after substituting the actual volume name shown by `docker volume ls`:
+`/data` is backed up every day at 20:30 UTC, encrypted, to B2 for 30 days. Each run restores a copy and checks it. In
+`deploy.mereka.io`:
 
 ```bash
-docker run --rm -v VOLUME_NAME:/data:ro -v /var/backups/saroop:/backup \
-  alpine tar -C /data -czf /backup/saroop-data-YYYYMMDD.tgz .
-sha256sum /var/backups/saroop/saroop-data-YYYYMMDD.tgz
+scripts/coolify-volume-backup-status.sh saroop-singh-archive    # is the last one good
 ```
 
-Prove recovery into a disposable volume before relying on a backup:
+To get a copy back, run `scripts/coolify-volume-backup-restore-proof.sh saroop-singh-archive` there; its first lines explain how. It
+unpacks into a scratch folder and never writes to the live volume. On 29 December 2026 the app was started on a restored copy: 7
+photographs, 36 AI versions and 50 events were there, and the database passed its check.
 
-```bash
-docker volume create saroop-restore-proof
-docker run --rm -v saroop-restore-proof:/data -v /var/backups/saroop:/backup:ro \
-  alpine sh -c 'tar -C /data -xzf /backup/saroop-data-YYYYMMDD.tgz && find /data -type f | sort'
-docker volume rm saroop-restore-proof
-```
+The database updates itself when the app starts. Take a backup before releasing a change to `db/schema.ts`.

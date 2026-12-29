@@ -1,68 +1,45 @@
-# Saroop Singh Archive
+# Saroop Singh archive
 
-[Visit the live archive](https://saroop.mereka.dev) · [Share a family memory](https://saroop.mereka.dev/contribute) · [Contribution guide](CONTRIBUTING.md)
+Saroop Singh ran the half-mile in 2 minutes 6 4/5 seconds in Kuala Lumpur on 17 July 1937. It was a new Selangor record.
+This is the website his family keeps about him: **[saroop.mereka.dev](https://saroop.mereka.dev)**.
 
-This is a living family archive for Saroop Singh, a pioneering Sikh athlete in
-Malayan and Malaysian sports. It brings together carefully transcribed
-newspaper clippings, family photographs, contextual stories, and conservative
-AI-assisted restorations.
+- **[His story](https://saroop.mereka.dev)**, year by year, from the newspapers that printed his name
+- **[The record half-mile](https://saroop.mereka.dev/half-mile)**, run again against the old record
+- **[The clippings](https://saroop.mereka.dev/articles)**, each with its scan, its words typed out and what we can't tell from it
+- **[The photographs](https://saroop.mereka.dev/gallery)**, most of them of people nobody has named yet
+- **[Add a memory](https://saroop.mereka.dev/remember)**, with no account. One line is enough.
 
-## What makes this archive trustworthy
+## How we keep it true
 
-- Original clippings and family materials remain the evidence; restorations are
-  clearly review aids, never replacements for the source.
-- Photo contributions remain private until an archive administrator approves
-  them.
-- Family context—title, date when known, people, and story—is collected with
-  each submission.
-- Published Markdown is validated in every pull request, so malformed content
-  cannot silently drop out of the archive.
+- Every fact about him comes from a clipping and links to it. Where the papers disagree or say nothing, the page says so.
+- Photographs are shown as they are. Versions made with AI are on [a page of their own](https://saroop.mereka.dev/gallery/ai-versions),
+  headed "These are not photographs", and his story uses none of them.
+- A memory goes to the family first. Nothing appears on the site until they have reviewed it.
 
-## For family contributors
+To correct something or add a clipping, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-The simplest path is the [family contribution page](https://saroop.mereka.dev/contribute):
-preserve up to 12 photographs and their stories privately. Each successful batch
-ends at an unguessable private receipt that shows safe review totals only; it is
-not an account or an upload link. Every item waits for family review before
-publication.
+## Run it on your computer
 
-By default, contribution files remain inside the private archive and are not
-sent to an AI provider. An optional, explicit private-study consent allows an
-archive administrator to request a working-copy study after family review; the
-source is never replaced and nothing is published automatically. Leaving it
-unticked means no contribution copy is sent to an AI provider.
-
-The private shared family link opens a passwordless workspace for making and
-comparing source-locked restoration versions of published family photographs.
-Each version shows its model and exact prompt, and the family can rate, order,
-or hide weaker versions. New versions remain private until a deliberate archive
-publication decision. The public contribution path always preserves the
-original without sending it to an AI provider.
-
-For article corrections, new clippings, or a local development workflow, start
-with [CONTRIBUTING.md](CONTRIBUTING.md). It contains the actual content path,
-frontmatter shape, review standards, and validation commands.
-
-## Repository layout
-
-```text
-saroop-singh-archive/
-├── saroop-singh-archive/
-│   └── packages/web/                # Live Next.js archive and canonical article corpus
-│       └── content/articles/published/
-├── CONTRIBUTING.md                  # Family-friendly contribution workflow
-└── .github/workflows/               # Content and production web checks
-```
-
-## Local development
+You need Node.js 24 or newer; the live site runs on Node.js 26.
 
 ```bash
 cd saroop-singh-archive/packages/web
-npm ci --workspaces=false
-npm run validate:content
+npm ci --ignore-scripts
 npm run dev
 ```
 
-The live application runs from `main` and is independently health-checked at
-`/api/health`. Pull requests must pass the published-content validator, lint,
-type-check, production build, and production dependency audit before merge.
+It opens at http://localhost:3000 and keeps its data in `archive-data/` in that folder. It needs no keys: without them, memories are
+saved but nobody is emailed, and the family's private studio is closed.
+
+`npm test` builds the site, starts it and checks it.
+
+## Where things are
+
+| | |
+|---|---|
+| `saroop-singh-archive/packages/web/` | The website (Next.js), with [notes for developers](saroop-singh-archive/packages/web/README.md) |
+| `saroop-singh-archive/packages/web/content/articles/published/` | The clippings, one text file each |
+| `saroop-singh-archive/packages/web/data/knowledge/chapters.ts` | His story, each part tied to its clipping |
+| `saroop-singh-archive/content/` | Raw scans kept as evidence. The website does not read them. |
+| [`saroop-singh-archive/DEPLOYMENT-GUIDE.md`](saroop-singh-archive/DEPLOYMENT-GUIDE.md) | Releasing, going back, backups |
+| [`project.yml`](project.yml) | Addresses, hosting, data, and where each secret is kept |

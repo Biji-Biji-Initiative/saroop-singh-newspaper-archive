@@ -1,0 +1,84 @@
+# What this project is and where every part of it lives.
+# Secrets are named here by vault path. Values never appear in this file.
+id: saroop-singh-archive
+name: Saroop Singh archive
+summary: The story of Saroop Singh, who set the Selangor half-mile record in Kuala Lumpur in 1937, told from the newspapers that printed his name.
+audience: His family, and anyone who knew him or heard about him.
+owner: gurpreet
+status: live
+visibility: public
+
+repo:
+  github: Biji-Biji-Initiative/saroop-singh-newspaper-archive
+  branch: main
+  checkout: /data/projects/saroop-singh-newspaper-archive
+
+urls:
+  live: https://saroop.mereka.dev
+  demo: https://saroop.mereka.dev/half-mile        # the 1937 race, one tap, no account
+  version: https://saroop.mereka.dev/version.json
+  health: https://saroop.mereka.dev/api/health     # ?deep=1 also writes to the database and to storage
+  old:
+    - https://saroop-singh-archive.mereka.dev is the same app and sends people to the same page on the live address.
+    - https://saroop-singh-archive.vercel.app is an earlier copy, to be retired by its owner.
+    - https://saroop-singh-archive.lifeofgurpreet.chatgpt.site is an earlier copy, to be retired by its owner.
+
+hosting:
+  platform: coolify
+  id: xyj2isfzcr7s3127on7jyxoa
+  server: deploy-apps-01
+  build: Dockerfile, built off the server and published to ghcr.io/biji-biji-initiative/saroop-singh-archive:<commit>. Coolify pulls it through /Dockerfile.release.
+  dns: cloudflare zone mereka.dev, DNS only (not proxied)
+  settings:                          # the deployment fails, or the site drops out, without these
+    include_source_commit_in_build: true
+    health_check_host: 127.0.0.1
+    health_check_retries: 5
+    secrets: runtime only, because values passed to a build stay in the image's history
+
+deploy:
+  how: Land on main, then run scripts/release.sh <commit> on a machine with Docker. Steps in saroop-singh-archive/DEPLOYMENT-GUIDE.md.
+  rollback: scripts/release.sh <older commit that has Dockerfile.release>. The /data volume is not touched.
+
+data:
+  - what: Memories people send, original photographs, voice recordings, AI versions and the record of what is public
+    where: volume xyj2isfzcr7s3127on7jyxoa-saroop-archive-data on deploy-apps-01, mounted at /data (SQLite and files)
+    backup: Daily 20:30 UTC, encrypted, to B2 paperclip-factory/saroop-singh-archive for 30 days. Each run restores a copy and checks it. On 29 Dec 2026 the app was started on a restored copy.
+  - what: The clippings, their typed words and the story
+    where: this repository, saroop-singh-archive/packages/web/content and data
+    backup: git
+
+secrets:
+  - name: ARCHIVE_ADMIN_EMAILS, ARCHIVE_ADMIN_PASSWORD, ARCHIVE_SESSION_SECRET, ARCHIVE_SOURCE_HASH_SECRET, ADMIN_API_TOKEN, ARCHIVE_REVALIDATE_SECRET, FAMILY_WORKSPACE_ID
+    vault: prod:/apps/saroop-singh-archive
+    used_for: The family's sign-in, and limits on how much can be sent in a day
+  - name: SES_ACCESS_KEY_ID, SES_SECRET_ACCESS_KEY
+    vault: prod:/apps/saroop-singh-archive
+    used_for: Emailing the family when a memory arrives. The key can only send from alerts@mereka.io.
+  - name: OPENAI_API_KEY
+    vault: prod:/shared/ai/providers/openai/orgs/mereka-academy/apps/saroop-singh-archive
+    used_for: AI versions of photographs, made only by a signed-in family member. The copy the app reads is in prod:/apps/saroop-singh-archive.
+    monthly_cap_usd: 10
+  - name: GEMINI_API_KEY
+    vault: prod:/apps/saroop-singh-archive
+    used_for: The same, as a second choice
+
+services:
+  - name: Amazon SES
+    if_down: The memory is already saved. The email is tried three times and then skipped; the memory waits on the review page.
+  - name: OpenAI
+    models: [gpt-image-2.6-sunburst]
+    if_down: Nothing changes for a visitor. The family's private studio says the version could not be made.
+  - name: Google Gemini
+    models: [gemini-3.1-flash-image, gemini-3-pro-image]
+    if_down: Nothing changes for a visitor. It is a second choice inside the private studio.
+
+commands:                            # run in saroop-singh-archive/packages/web
+  install: npm ci --ignore-scripts
+  dev: npm run dev
+  test: npm test
+
+# The last release checked on the live address before this file was saved. A file can't name its own commit.
+verified:
+  at: 2026-12-29T07:53:00Z
+  commit: 25ad93e5ded0c18f775e26d5b0a4a6838bdb4f48
+  by: BlueFern
