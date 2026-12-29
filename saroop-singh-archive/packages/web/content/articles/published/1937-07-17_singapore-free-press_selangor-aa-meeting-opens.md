@@ -19,7 +19,7 @@ people:
   - Saroop Singh
 image: /images/1937-07-17_singapore-free-press_selangor-aa-meeting-opens.jpg
 tags: [clipping]
-summary: Saroop Singh won the mile in 4 min. 46 4/5 sec. on 16 July 1937, the first day of the Selangor Amateur Athletic Association's meeting.
+summary: Saroop Singh won the mile in 4 min 46 4/5 sec on 16 July 1937, the first day of the Selangor Amateur Athletic Association's meeting.
 doubts:
   - How Kim Sing and Chow Kim Sin may be one man, whom The Straits Times calls Chow Kim Sing.
   - The time printed for the quarter-mile relay, 5 min. 2/5 sec., is far too slow and is probably a misprint.

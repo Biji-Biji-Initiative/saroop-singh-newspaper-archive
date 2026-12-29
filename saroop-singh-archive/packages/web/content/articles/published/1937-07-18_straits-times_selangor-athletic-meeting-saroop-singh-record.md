@@ -22,7 +22,7 @@ people:
   - Mrs. W. A. Ward
 image: /images/1937-07-18_straits-times_selangor-athletic-meeting-saroop-singh-record.jpg
 tags: [clipping]
-summary: Saroop Singh won the 880 yards, which is half a mile, in 2 min. 6 4/5 sec. on 17 July 1937, a new Selangor record.
+summary: Saroop Singh won the 880 yards, which is half a mile, in 2 min 6 4/5 sec on 17 July 1937, a new Selangor record.
 ---
 
 (From Our Own Correspondent.)

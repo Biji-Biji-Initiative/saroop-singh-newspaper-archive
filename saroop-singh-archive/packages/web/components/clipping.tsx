@@ -22,12 +22,12 @@ export function citation(article: Pick<Article, "publication" | "date" | "page" 
   ].filter(Boolean).join(", ");
 }
 
-/** Sets "6 4/5" the way a 1937 results column did. */
+/** Sets "6 4/5" the way a 1937 results column did, and keeps "2 min 6 4/5 sec" on one line. */
 export function withFifths(text: string): ReactNode {
-  return text.split(/(\d+ [1-4]\/5)/).map((part, index) => {
+  return text.split(/((?:\d+ min )?\d+ [1-4]\/5(?: sec)?)/).map((part, index) => {
     if (index % 2 === 0) return part;
-    const [whole, fifths] = part.split(" ");
-    return <span key={index} className="whitespace-nowrap">{whole}<span className="fifths">{fifths}</span></span>;
+    const [before, fifths, after] = part.split(/ ([1-4]\/5)/);
+    return <span key={index} className="whitespace-nowrap">{before}<span className="fifths">{fifths}</span>{after}</span>;
   });
 }
 

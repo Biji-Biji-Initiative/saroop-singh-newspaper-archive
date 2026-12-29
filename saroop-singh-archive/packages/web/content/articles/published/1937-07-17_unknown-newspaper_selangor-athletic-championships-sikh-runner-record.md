@@ -35,7 +35,7 @@ people:
   - Miss Liu Pei Mi
 image: /images/1937-07-17_unknown-newspaper_selangor-athletic-championships-sikh-runner-record.jpg
 tags: [clipping]
-summary: Saroop Singh won the half mile in 2 min. 6 4/5 sec. on 17 July 1937, one second faster than Fauja Singh's Selangor record, and the paper praises his "beautifully easy action".
+summary: Saroop Singh won the half-mile in 2 min 6 4/5 sec on 17 July 1937, one second faster than Fauja Singh's Selangor record, and the paper praises his "beautifully easy action".
 doubts:
   - This picture shows no date except "July 17", the day the report was sent. The whole page, dated Monday, 19 July 1937, is kept as a separate record.
   - Some names are spelled differently in The Straits Times of the day before, which has Chow Kim Sing, C. H. Auwardt, Wong Fook Hoi and Miss Marn Yoke Lin.

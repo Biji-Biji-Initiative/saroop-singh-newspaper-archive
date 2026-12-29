@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Fragment } from "react";
-import { SourceLinks, Cutting, citation, unbroken, withFifths } from "@/components/clipping";
+import { SourceLinks, Cutting, unbroken, withFifths } from "@/components/clipping";
 import { Memories } from "@/components/memories";
 import { PlacesMap } from "@/components/places-map";
 import { ShareLink } from "@/components/share-family";
@@ -35,11 +34,7 @@ function BriefStop({ event, articles }: { event: LifeEvent; articles: Map<string
     <li id={event.id} className="stop-brief scroll-mt-24">
       <p className="gothic text-xl">{event.when}{event.place ? `, ${event.place}` : ""}</p>
       <p className="mt-1 max-w-[38rem]">{typeset(event.text)}</p>
-      <p className="gothic mt-1 max-w-[38rem] text-lg leading-loose">
-        {sources.map((article, index) => (
-          <Fragment key={article.slug}>{index > 0 && ", "}<Link className="link" href={`/articles/${article.slug}`}>{citation(article)}</Link></Fragment>
-        ))}
-      </p>
+      <SourceLinks articles={sources} />
     </li>
   );
 }

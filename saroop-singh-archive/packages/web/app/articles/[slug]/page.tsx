@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Children, type ReactNode } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
-import { Cutting, citation } from "@/components/clipping";
+import { Cutting, citation, withFifths } from "@/components/clipping";
 import scans from "@/content/scans.json";
 import type { NameBox } from "@/components/picture-viewer";
 import { cropAfter, cropBySlug, portrait, portraitSlug, recordSlug, wholePageSlug } from "@/data/knowledge/chapters";
@@ -92,7 +92,7 @@ export default async function ArticlePage({ params }: Props) {
         <header className="max-w-4xl">
           <p className="gothic text-xl">{citation(article)}</p>
           <h1 className="headline mt-2 text-5xl sm:text-7xl">{article.title}</h1>
-          {article.summary && article.summary !== article.title && <p className="mt-4 max-w-[38rem] text-xl">{article.summary}</p>}
+          {article.summary && article.summary !== article.title && <p className="mt-4 max-w-[38rem] text-xl">{withFifths(article.summary)}</p>}
           <p className="mt-3 max-w-[38rem] text-base text-lead">
             Saroop Singh set the Selangor half-mile record in 1937. <Link className="link" href="/">Read his story</Link>.
           </p>
