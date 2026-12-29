@@ -20,26 +20,22 @@ test("media authorization resolves the complete object key instead of assuming a
   assert.doesNotMatch(route, /\bgetImage\s*\(/);
 });
 
-test("photograph browse cards stay compact and keep previews legible", () => {
-  const gallery = read("app/gallery/page.tsx");
-
-  assert.match(gallery, /sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4/);
-  assert.match(gallery, /aspect-\[4\/3\]/);
-  assert.match(gallery, /object-cover/);
+test("photographs are shown whole, in light copies, with their size reserved", () => {
+  for (const file of ["app/gallery/page.tsx", "app/gallery/[id]/page.tsx"]) {
+    const page = read(file);
+    assert.match(page, /srcSet=\{sizes\?\.map/);
+    assert.match(page, /className="block h-auto w-full"/);
+    assert.match(page, /height=\{largest\?\.height/);
+    assert.doesNotMatch(page, /object-cover/);
+  }
 });
 
-test("gallery viewer opens the original photograph and compares a variation only when one is chosen", () => {
-  const gallery = read("app/gallery/page.tsx");
-
-  assert.match(gallery, /lg:grid-cols-\[minmax\(0,1fr\)_minmax\(29rem,34rem\)\]/);
-  assert.match(gallery, /function defaultViewerAsset\(item: GalleryItem\): GalleryAsset \{\s*return sourceAsset\(item\);/);
-  assert.match(gallery, /window\.history\.pushState/);
-  assert.match(gallery, /addEventListener\('popstate'/);
-  assert.match(gallery, /setShowComparison\(asset\.kind === 'generation'\)/);
-  assert.match(gallery, /aria-label="Compare source and selected variation"/);
-  assert.match(gallery, /aria-label="Show selected variation only"/);
-  assert.match(gallery, /<Columns2 className="h-5 w-5"/);
-  assert.doesNotMatch(gallery, /Back to featured variation|Open split slider/);
+test("a photograph page shows the original and says plainly that AI versions are guesses", () => {
+  const photograph = read("app/gallery/[id]/page.tsx");
+  assert.match(photograph, /src=\{largest\?\.src \|\| record\.originalImageUrl\}/);
+  assert.match(photograph, /Download the original file/);
+  assert.match(photograph, /They are guesses, not photographs/);
+  assert.match(photograph, /\/remember\?photo=\$\{record\.id\}/);
 });
 
 test("the public gallery offers no way to make, rate or hide AI versions", () => {
@@ -73,69 +69,33 @@ test("family curation persists a rating, gallery rank, and visibility without ex
   assert.match(studio, /Family rating/);
 });
 
-test("stories only attach a photograph the contributor explicitly chose", () => {
+test("a memory is attached only to what the reader opened the form from", () => {
   const room = read("app/remember/memory-room.tsx");
-  const start = room.indexOf("const shouldAttachSubject");
-  const end = room.indexOf("if (anchor)", start);
-  assert.ok(start >= 0 && end > start, "subject attachment guard must exist in submit()");
-  const attachment = room.slice(start, end);
-  const galleryStart = room.indexOf("const acceptGallery");
-  const galleryEnd = room.indexOf("const requestGallery", galleryStart);
-  assert.ok(galleryStart >= 0 && galleryEnd > galleryStart, "gallery selection must be explicit");
-  const gallerySelection = room.slice(galleryStart, galleryEnd);
-
-  assert.match(
-    attachment,
-    /\["identify", "correction"\]\.includes\(kind\)\s*\|\|\s*Boolean\(initialSubject\)\s*\|\|\s*\(kind === "story" && Boolean\(subject\)\)/,
-  );
-  assert.match(
-    attachment,
-    /if \(shouldAttachSubject && subject\) form\.set\("subjectId", subject\.id\)/,
-  );
-  assert.match(
-    attachment,
-    /else if \(shouldAttachSubject && initialSubject\)\s*form\.set\("subjectId", initialSubject\)/,
-  );
-  assert.match(attachment, /kind === "reverse" && reverseSubjectId/);
-  assert.doesNotMatch(attachment, /\["identify", "story", "correction"\]/);
-  assert.doesNotMatch(gallerySelection, /loaded\[0\]/);
-  assert.equal(
-    (room.match(/form\.set\("subjectId"/g) || []).length,
-    3,
-    "subject assignment is limited to required record actions, an explicit story link, and an explicit reverse-scan link",
-  );
+  assert.match(room, /photos\.find\(item => item\.id === about\)/);
+  assert.match(room, /clippings\.find\(item => item\.slug === about\)/);
+  assert.match(room, /if \(photo\) memory\.set\("subjectId", photo\.id\);\s*else if \(clipping\) memory\.set\("subjectId", clipping\.slug\);/);
+  assert.equal((room.match(/"subjectId"/g) || []).length, 2, "nothing else may choose a subject");
+  assert.doesNotMatch(room, /photos\[0\]|clippings\[0\]/);
 });
 
-test("memory room gallery remains inside its narrow-screen grid column", () => {
+test("a practice run sends nothing, and a name is shown only when its owner asks", () => {
   const room = read("app/remember/memory-room.tsx");
-
-  assert.match(
-    room,
-    /lg:grid-cols-\[minmax\(0,1\.05fr\)_minmax\(0,\.95fr\)\]/,
-  );
-  assert.equal(
-    (room.match(/<div className="min-w-0">/g) || []).length >= 2,
-    true,
-    "both form columns must be allowed to shrink",
-  );
-  assert.match(room, /mt-4 flex min-w-0 gap-3 overflow-x-auto pb-3/);
-  assert.match(room, /text-sm leading-6 text-neutral-600/);
+  const practice = room.indexOf("if (practice) {");
+  const sending = room.indexOf('fetch("/api/memories"');
+  assert.ok(practice > 0 && practice < sending, "the practice run must finish before anything is sent");
+  assert.match(room.slice(practice, sending), /setSent\(\{ name, receiptUrl: null \}\);\s*return;/);
+  assert.match(room, /typed\.get\("showName"\) \? "named" : "anonymous"/);
+  assert.match(room, /This is an example, not a real memory/);
 });
 
-test("photo-bound Memory Room actions explain why submission is disabled", () => {
+test("the memory form says what is missing instead of refusing silently", () => {
   const room = read("app/remember/memory-room.tsx");
-
-  assert.match(
-    room,
-    /const subjectRequired =\s*\["identify", "correction"\]\.includes\(kind\) && !hasSubject/,
-  );
-  assert.match(room, /id="memory-subject-required"/);
-  assert.match(room, /role="status"/);
-  assert.match(
-    room,
-    /aria-describedby=\{subjectRequired \? "memory-subject-required" : undefined\}/,
-  );
-  assert.match(room, /subjectRequired \|\|/);
+  assert.match(room, /disabled=\{busy \|\| recording\}/);
+  assert.match(room, /Add your name, so the family knows who it is from/);
+  assert.match(room, /Write what you remember\. One line is enough/);
+  assert.match(room, /Your words are still here/);
+  assert.match(room, /target\.focus\(\)/);
+  assert.match(room, /role="alert"/);
 });
 
 test("identifications require a subject, a name, and either an anchor or position description", () => {
@@ -143,10 +103,7 @@ test("identifications require a subject, a name, and either an anchor or positio
   const route = read("app/api/memories/route.ts");
 
   assert.match(room, /name="positionDescription"/);
-  assert.match(
-    room,
-    /kind === "identify" && !anchor && !positionDescription\.trim\(\)/,
-  );
+  assert.match(room, /if \(person && !anchor && !text\("positionDescription"\)\) return complain/);
   assert.match(route, /normalizedAnchorX < 0 \|\| normalizedAnchorX > 1/);
   assert.match(route, /normalizedAnchorY < 0 \|\| normalizedAnchorY > 1/);
   assert.match(route, /kind === "identify" && !subjectId/);
@@ -160,19 +117,8 @@ test("identifications require a subject, a name, and either an anchor or positio
   assert.match(route, /\["story", "correction"\]\.includes\(kind\) && !submittedStory\.trim\(\)/);
 });
 
-test("each contributed photograph carries its own metadata and AI remains opt-in", () => {
-  const form = read("app/contribute/contribution-form.tsx");
+test("a contributed photograph never opts itself in to AI", () => {
   const route = read("app/api/contribute/route.ts");
-
-  assert.match(form, /const \[allowAiStudy, setAllowAiStudy\] = useState\(false\)/);
-  assert.match(form, /const \[fileMetadata, setFileMetadata\]/);
-  assert.match(form, /type ContributionFile = \{[\s\S]*?id: string;[\s\S]*?file: File;/);
-  assert.match(form, /const \{ file, id: clientItemId \} = item/);
-  assert.match(form, /const metadata = fileMetadata\[clientItemId\]/);
-  assert.match(form, /form\.set\("clientItemId", clientItemId\)/);
-  assert.doesNotMatch(form, /fileKey/);
-  assert.match(form, /name="aiProcessingConsent"/);
-  assert.match(form, /checked=\{allowAiStudy\}/);
   assert.match(route, /const aiConsentGranted = form\.get\("aiProcessingConsent"\) === "yes"/);
   assert.match(
     route,
@@ -183,34 +129,27 @@ test("each contributed photograph carries its own metadata and AI remains opt-in
 
 test("memory totals exclude rejected and withdrawn claims and fail explicitly", () => {
   const route = read("app/api/memories/stats/route.ts");
-  const display = read("app/premiere/premiere-stats.tsx");
-
   assert.match(
     route,
     /notInArray\(memorySubmissions\.status, \["rejected", "withdrawn"\]\)/,
   );
   assert.match(route, /status: 503/);
   assert.match(route, /Contribution totals are temporarily unavailable/);
-  assert.match(display, /const \[stats, setStats\] = useState<Stats>\(\)/);
-  assert.match(display, /if \(!response\.ok\) throw new Error/);
-  assert.match(display, /item\.value \?\? "—"/);
-  assert.match(display, /no zeroes have been invented/);
-  assert.doesNotMatch(display, /useState<Stats>\(\{[\s\S]*?total:\s*0/);
 });
 
-test("photograph viewers fit complete images and keep mobile details independently scrollable", () => {
-  const gallery = read("app/gallery/page.tsx");
-  const dialog = read("components/ui/dialog.tsx");
-
-  assert.match(gallery, /grid-rows-\[minmax\(20rem,56dvh\)_minmax\(0,1fr\)\]/);
-  assert.match(gallery, /object-contain p-2 sm:p-4/);
-  assert.match(gallery, /Fit to screen · complete source/);
-  assert.match(gallery, /min-h-0 min-w-0 overflow-y-auto overscroll-contain/);
-  assert.match(gallery, /safe-area-inset-top/);
-  assert.match(gallery, /safe-area-inset-right/);
-  assert.match(gallery, /safe-area-inset-bottom/);
-  assert.match(dialog, /max-h-\[calc\(100dvh-1rem\)\]/);
-  assert.match(dialog, /overflow-y-auto overscroll-contain/);
+test("the clipping viewer finds his name and works without a pinch", () => {
+  const viewer = read("app/articles/[slug]/evidence-lens.tsx");
+  const scans = JSON.parse(read("content/scans.json"));
+  assert.match(viewer, /Find his name/);
+  assert.match(viewer, />Closer</);
+  assert.match(viewer, />Back</);
+  assert.match(viewer, /role="group"/);
+  for (const [file, scan] of Object.entries(scans)) {
+    assert.ok(scan.width > 0 && scan.height > 0, `${file} needs its size`);
+    if (!scan.name) continue;
+    const [left, top, right, bottom] = scan.name;
+    assert.ok(left < right && top < bottom && right <= scan.width && bottom <= scan.height, `${file} marks a place outside the scan`);
+  }
 });
 
 test("the fabricated 1957 record stays withdrawn and redirects to its 1937 canonical source", () => {
@@ -233,8 +172,6 @@ test("the fabricated 1957 record stays withdrawn and redirects to its 1937 canon
   assert.match(page, /const canonicalSlug = getWithdrawnCanonicalSlug\(slug\)/);
   assert.match(page, /if \(canonicalSlug\) permanentRedirect\(`\/articles\/\$\{canonicalSlug\}`\)/);
   assert.match(loader, /data\.status === 'withdrawn' && typeof data\.canonical_of === 'string'/);
-  assert.ok(
-    page.indexOf("getWithdrawnCanonicalSlug(slug)") < page.indexOf("getArticleBySlug(slug); if (!article) notFound()"),
-    "the redirect must run before the withdrawn record reaches notFound()",
-  );
+  const redirects = page.indexOf("permanentRedirect(`/articles/");
+  assert.ok(redirects > 0 && redirects < page.indexOf("if (!article) notFound()"), "the redirect must run before the withdrawn record reaches notFound()");
 });

@@ -82,9 +82,12 @@ test("renders the archive homepage from the production Next server", async () =>
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
   const html = await response.text();
-  assert.match(html, /<title>[^<]*Saroop Singh Archive/i);
-  assert.match(html, /Family-led digital archive/i);
-  assert.doesNotMatch(html, /Restore Photos|AI Photo Restoration/i);
+  assert.match(html, /<title>Saroop Singh, runner\. Kuala Lumpur, 1937<\/title>/);
+  assert.match(html, /property="og:image" content="https:\/\/archive\.example\.test\/share\/saroop-singh\.jpg"/);
+  assert.match(html, /new Selangor\s+record/);
+  assert.match(html, /href="\/half-mile#run"/);
+  assert.ok((html.match(/href="\/articles\//g) || []).length >= 14, "every stop in his life must link to its clipping");
+  assert.doesNotMatch(html, /Restore Photos|AI Photo Restoration|ai-versions/i);
 
   const stylesheetUrls = [...html.matchAll(/<link\b[^>]*>/gi)]
     .map(match => match[0])
@@ -103,7 +106,7 @@ test("renders the archive homepage from the production Next server", async () =>
   const htmlOpeningTag = html.match(/<html\b[^>]*>/i)?.[0] ?? "";
   const bodyOpeningTag = html.match(/<body\b[^>]*>/i)?.[0] ?? "";
 
-  for (const variable of ["font-geist-sans", "font-geist-mono", "font-archive-serif"]) {
+  for (const variable of ["font-gothic", "font-caslon"]) {
     const variableClass = css.match(
       new RegExp(`\\.([A-Za-z0-9_-]+)\\s*\\{\\s*--${variable}:`),
     )?.[1];
@@ -117,9 +120,47 @@ test("renders the archive homepage from the production Next server", async () =>
       `--${variable} must not be scoped below the :root Tailwind theme`,
     );
   }
-  assert.match(css, /--font-sans:\s*var\(--font-geist-sans\)/);
-  assert.match(css, /--font-serif:\s*var\(--font-archive-serif\)/);
-  assert.match(css, /--font-mono:\s*var\(--font-geist-mono\)/);
+});
+
+test("old addresses lead somewhere useful and unknown ones say so", async () => {
+  const visit = path => fetch(`${origin}${path}`, { redirect: "manual" });
+  const moved = {
+    "/story": "/#life",
+    "/timeline": "/#life",
+    "/premiere": "/",
+    "/mysteries": "/gallery",
+    "/methodology": "/about",
+    "/people": "/articles",
+    "/people/saroop-singh": "/",
+    "/people/m-thomas": "/articles?find=M.%20Thomas",
+    "/family-day": "/remember",
+    "/contribute": "/remember",
+    "/articles/1957-07-15_straits-times_sikh-runners-state-record-half-mile":
+      "/articles/1937-07-19_straits-times_selangor-athletic-championships-full-page",
+  };
+  for (const [from, to] of Object.entries(moved)) {
+    const response = await visit(from);
+    assert.equal(response.status, 308, `${from} must redirect`);
+    assert.equal(response.headers.get("location"), to);
+  }
+  for (const path of ["/nothing-here", "/articles/nothing-here", "/gallery/nothing-here", "/people/nobody"]) {
+    const response = await visit(path);
+    assert.equal(response.status, 404, `${path} must be a real 404`);
+    assert.match(await response.text(), /<title>/);
+  }
+});
+
+test("every page a reader can open answers, and none of them leaks an address or links out", async () => {
+  const sitemapText = await (await fetch(`${origin}/sitemap.xml`)).text();
+  const pages = [...sitemapText.matchAll(/<loc>https:\/\/archive\.example\.test([^<]*)<\/loc>/g)].map(match => match[1] || "/");
+  assert.equal(pages.length, 30, "six pages and 24 clippings");
+  for (const path of [...pages, "/gallery", "/gallery/ai-versions"]) {
+    const response = await fetch(`${origin}${path}`);
+    assert.equal(response.status, 200, `${path} must open`);
+    const html = (await response.text()).replace(/<script[\s\S]*?<\/script>/g, "");
+    assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, `${path} needs one main heading`);
+    assert.doesNotMatch(html, /mailto:|<a [^>]*href="https?:/, `${path} must not publish an email address or link out`);
+  }
 });
 
 test("serves public discovery metadata from the production Next server", async () => {
@@ -133,8 +174,8 @@ test("serves public discovery metadata from the production Next server", async (
   assert.equal(sitemap.status, 200);
   const sitemapText = await sitemap.text();
   assert.match(sitemapText, /\/articles\//);
-  assert.match(sitemapText, /<loc>https:\/\/[^<]+\/gallery<\/loc>/);
-  assert.match(sitemapText, /\/people\/saroop-singh/);
+  assert.match(sitemapText, /<loc>https:\/\/[^<]+\/half-mile<\/loc>/);
+  assert.doesNotMatch(sitemapText, /\/gallery/);
 
   const manifest = await fetch(`${origin}/manifest.webmanifest`);
   assert.equal(manifest.status, 200);

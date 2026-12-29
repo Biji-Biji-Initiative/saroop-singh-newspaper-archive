@@ -1,15 +1,18 @@
 ---
 layout: article
 permalink: /articles/1940-02-01_unknown-newspaper_selangor-harriers-expected-strongest-team/
-title: Selangor Harriers Expected Strongest Team
-date_text: 1 Feb 1940
+title: Saroop Singh is on the list to run for the Selangor Harriers at Ipoh
+publication: The Straits Times
+page: 15
+date_text: 2 February 1940
 date: 1940-02-02
-source: (newspaper not visible), Page (not visible)
+source: The Straits Times, Page 15
 location: Kuala Lumpur
 people:
-  - A. Theivendiram
+  - A. Theivendiran
   - Henderson
   - Woodrow
+  - R. S. Duabia
   - Edgar de Silva
   - Saroop Singh
   - A. Thomas
@@ -20,13 +23,10 @@ people:
   - Rajoo
 image: /images/1940-02-01_unknown-newspaper_selangor-harriers-expected-strongest-team.jpg
 tags: [clipping]
+status: withdrawn
 canonical_of: 1940-02-02_straits-times_selangor-harriers-to-compete-at-ipoh
+withdrawn_reason: This is another picture of the Straits Times article of 2 February 1940, without its headline. The date 1 February is the day the report was sent from Kuala Lumpur.
+summary: This is a second picture of the article that lists Saroop Singh among the runners for Ipoh.
 ---
-![[../../raw-files/1940-02-01_unknown-newspaper_selangor-harriers-expected-strongest-team.jpg]]
 
-(From Our Own Correspondent)
-Kuala Lumpur, Feb. 1.
-
-THE Selangor Harriers, who are expected to be the strongest civilian team to compete in the forthcoming inter-team cross-country race competition in Ipoh, will be represented by eight to be selected from the following, among whom are some excellent runners.
-
-A. Theivendiram, perhaps the best civilian long distance runner in Malaya to-day: Messrs. Henderson and Woodrow, both from well known Harriers' Clubs in England; Edgar de Silva, a promising youngster, who in his first competition lost only to the best man; Thomas and Saroop Singh, and budding long distance runners who are well known in M. F. athletic circles; and A. Thomas, Bahrun, M. Thomas, Thavaraja, Katar Singh, and Rajoo.
+This record is kept only so that old links still work. Its picture shows the same article, word for word, as the Straits Times clipping of 2 February 1940, where the full text can be read. The headline is not in this picture, and part of a car advertisement is.

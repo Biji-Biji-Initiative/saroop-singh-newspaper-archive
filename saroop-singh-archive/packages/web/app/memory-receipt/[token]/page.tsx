@@ -1,7 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CheckCircle2, LockKeyhole } from "lucide-react";
 import { ReceiptStatus } from "./receipt-status";
 
-export const metadata: Metadata = { title: "Private Memory Receipt", robots: { index: false, follow: false } };
-export default async function MemoryReceipt({ params }: { params: Promise<{ token: string }> }) { const { token } = await params; return <main className="flex min-h-[75vh] items-center bg-[#f6f1e8] px-5 py-16 text-[#17241d]"><section className="mx-auto max-w-xl rounded-[2rem] border border-amber-950/10 bg-white p-7 text-center shadow-xl sm:p-10"><CheckCircle2 className="mx-auto h-12 w-12 text-emerald-700" /><p className="mt-5 text-xs font-semibold uppercase tracking-[.18em] text-emerald-800">Private archive receipt</p><h1 className="mt-3 font-serif text-5xl">Your memory has a place in the review queue.</h1><p className="mt-5 leading-7 text-neutral-600">Keep this unguessable receipt link. It is not a login and should only be shared with people you trust.</p><ReceiptStatus token={token} /><div data-receipt-token={token} className="mt-4 rounded-2xl bg-stone-100 p-4 text-sm"><p className="flex items-center justify-center gap-2 font-semibold"><LockKeyhole className="h-4 w-4" /> Nothing is public automatically</p><p className="mt-2 text-neutral-500">The family archive checks identity, context, consent and rights before publication.</p></div><div className="mt-7 flex flex-col gap-2 sm:flex-row"><Link href="/remember" className="flex min-h-12 flex-1 items-center justify-center rounded-full bg-[#17241d] px-5 font-semibold text-white">Add another memory</Link><Link href="/" className="flex min-h-12 flex-1 items-center justify-center rounded-full border border-amber-950/15 px-5 font-semibold">Return home</Link></div></section></main>; }
+export const metadata: Metadata = { title: "Your memory", robots: { index: false, follow: false } };
+
+export default async function MemoryReceipt({ params }: { params: Promise<{ token: string }> }) {
+  const { token } = await params;
+  return (
+    <main className="page py-10 sm:py-16">
+      <h1 className="headline text-6xl sm:text-8xl">Your memory</h1>
+      <ReceiptStatus token={token} />
+      <p className="mt-6 max-w-[36rem] text-base text-lead">
+        Anyone who has this link can see this page, but it never shows what you wrote or who you are.
+      </p>
+      <p className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-3">
+        <Link className="button" href="/remember">Add another</Link>
+        <Link className="gothic inline-flex min-h-11 items-center text-2xl" href="/"><span className="link">His story</span></Link>
+      </p>
+    </main>
+  );
+}

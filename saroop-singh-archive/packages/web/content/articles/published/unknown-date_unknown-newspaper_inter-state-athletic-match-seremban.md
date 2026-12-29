@@ -1,15 +1,18 @@
 ---
 layout: article
 permalink: /articles/unknown-date_unknown-newspaper_inter-state-athletic-match-seremban/
-title: Inter-State Athletic Match at Seremban
-date_text: June 16
-source: Source not visible
+title: Saroop Singh is picked for Selangor's relay team against Negri Sembilan
+publication: The Singapore Free Press and Mercantile Advertiser
+page: 15
+date: 1938-06-17
+date_text: 17 June 1938
+source: The Singapore Free Press and Mercantile Advertiser, Page 15
 location: Seremban
 people:
   - F. C. Cooke
   - E. Especkerman
   - Hashim
-  - Lee Tin
+  - Lee Fun
   - Shun Guoke Tong
   - Lieut. Morris
   - R.Q.M.S. Mat Noor
@@ -21,44 +24,28 @@ people:
   - Kanagaretnam
   - Navaretnam
   - Abhmat
-  - Frugtnell
+  - Frugtneit
   - Thiravendram
   - Kartar Singh
   - Akbal Singh
   - Thomas
-  - F De Jong
   - Sakara
   - Fletcher
   - Sher Mohamed
-  - Especkerman
   - Pte Omar
   - Sgt. Mat Noor
   - Saroop Singh
   - Thon Gohn Yen
+  - F. De Jong
   - Mohamed Idris
   - Rou Quai Lee
   - Lee Yin Thong
 image: /images/unknown-date_unknown-newspaper_inter-state-athletic-match-seremban.jpg
 tags: [clipping]
+status: withdrawn
+canonical_of: 1938-06-17_singapore-free-press_athletic-sports-at-seremban
+withdrawn_reason: This is another picture of the Singapore Free Press article of 17 June 1938, without its headline.
+summary: This is a second picture of the article that names Saroop Singh in Selangor's relay team.
 ---
 
-![[../../raw-files/unknown-date_unknown-newspaper_inter-state-athletic-match-seremban.jpg]]
-
-(From Our Own Correspondent)
-Seremban, June 16.
-
-FOR the first time F. C. Cooke's Selangor team will meet Negri Sembilan in an inter-State athletic match at Seremban on Saturday. The teams have been chosen as follows:
-
-100 yards: Negri Sembilan, E. Especkerman and Hashim; Selangor, Lee Tin and Shun Guoke Tong.
-
-220 yards: Negri Sembilan, Lieut. Morris and R.Q.M.S. Mat Noor; Selangor, Boswell and Chen Teck Yin.
-
-440 yards: Negri Sembilan, Lieut. Graham and Ismail Babu; Selangor, E. De Jong and Kanagaretnam.
-
-880 yards: Negri Sembilan, Navaretnam and Abhmat; Selangor, Frugtnell and Thiravendram.
-
-One mile: Negri Sembilan, Kartar Singh, Akbal Singh and two men from the Malay regiment; Selangor, Thomas, F De Jong, Sakara and Fletcher.
-
-Medley relay mile: Negri Sembilan, Sher Mohamed, Especkerman, Pte Omar and Sgt. Mat Noor; Selangor, Saroop Singh, Thon Gohn Yen, F De Jong and Mohamed Idris.
-
-Rou Quai Lee and Lee Yin Thong, of Selangor, will give an exhibition of putting the shot and the pole vault respectively.
+This record is kept only so that old links still work. Its picture shows the same article, word for word, as the Singapore Free Press clipping of 17 June 1938, where the full text can be read.

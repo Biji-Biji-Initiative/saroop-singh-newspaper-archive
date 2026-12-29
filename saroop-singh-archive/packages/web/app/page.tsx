@@ -1,216 +1,134 @@
-import { getFeaturedArticles } from '@/lib/articles';
-import Link from 'next/link';
-import Image from 'next/image';
-import type { Metadata } from 'next';
-import { ResponsiveContainer, ContentContainer } from '@/components/layout/responsivecontainer';
-import { GridLayout } from '@/components/layout/gridlayout';
-import { VStack } from '@/components/layout/flexlayout';
-import { MobileArticleCard } from '@/components/mobile/mobilearticlecard';
-import { Suspense } from 'react';
-import { Button } from '@/components/ui/button';
-import { ArrowRight, BookOpen, Clock, FileText, ImagePlus, Images, ShieldCheck } from 'lucide-react';
-import { listPublicGalleryRecords } from '@/lib/public-gallery';
-import { displayUrl } from "@/lib/photograph-display";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { SourceLinks, Cutting, unbroken, withFifths } from "@/components/clipping";
+import { PlacesMap } from "@/components/places-map";
+import {
+  life,
+  milePhotograph,
+  milePhotographCaption,
+  milePhotographSlug,
+  portrait,
+  portraitCaption,
+  portraitSlug,
+  type LifeEvent,
+} from "@/data/knowledge/chapters";
+import { getAllArticles } from "@/lib/articles";
+import type { Article } from "@/types";
 
-export const revalidate = 3600;
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
-export const metadata: Metadata = {
-  title: { absolute: 'Saroop Singh Archive | Runner in Pre-war Malaya' },
-  description: 'A family-led archive of Saroop Singh, a Sikh middle-distance runner documented in athletics in pre-war Malaya.',
-  openGraph: {
-    title: 'Saroop Singh Archive',
-    description: 'A family-led archive of a runner documented in pre-war Malaya',
-    type: 'website',
-    url: '/',
-  },
-  alternates: { canonical: '/' },
-};
+function Stop({ event, articles }: { event: LifeEvent; articles: Map<string, Article> }) {
+  const record = event.id === "half-mile-1937";
+  const sources = event.sources.map(slug => articles.get(slug)).filter((article): article is Article => Boolean(article));
+  return (
+    <li id={event.id} className={`stop scroll-mt-24 ${record ? "stop-record on-ink" : ""}`}>
+      <div>
+        <p className="gothic text-xl">{event.when}{event.place ? `, ${event.place}` : ""}</p>
+        <h3 className={`headline mt-1 ${record ? "text-6xl sm:text-7xl" : "text-4xl sm:text-5xl"}`}>{unbroken(event.headline)}</h3>
+        {event.result && (
+          <p className={`headline mt-2 ${record ? "text-6xl text-marker sm:text-8xl" : "text-4xl"}`}>{withFifths(event.result)}</p>
+        )}
+        <p className="mt-4">{event.text}</p>
+        {event.doubt && <p className="doubt mt-4">{event.doubt}</p>}
+        {record && (
+          <Link href="/half-mile#run" className="button button-marker mt-6">Run the race</Link>
+        )}
+      </div>
+      <div className="mt-5 min-[900px]:mt-1">
+        <Link href={`/articles/${event.sources[0]}`} className="cutting"><Cutting crop={event.crop} /></Link>
+        <div className="mt-2"><SourceLinks articles={sources} /></div>
+      </div>
+    </li>
+  );
+}
 
 export default async function HomePage() {
-  const [featuredArticles, gallery] = await Promise.all([
-    getFeaturedArticles(6),
-    listPublicGalleryRecords(),
-  ]);
-  const portrait = gallery.find(record => record.familyMember?.includes('Saroop Singh'));
+  const articles = new Map((await getAllArticles()).map(article => [article.slug, article]));
+  const years = [...new Set(life.map(event => event.year))];
 
   return (
-    <main className="bg-white min-h-screen">
-      <section className="relative overflow-hidden bg-[#17241d] text-[#f8f1e4]">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_15%,rgba(217,165,76,.18),transparent_34%)]" />
-        <ResponsiveContainer className="relative py-8 sm:py-12 lg:py-16">
-          <div className="grid items-center gap-8 lg:grid-cols-[1.05fr_.95fr] lg:gap-14">
-            <div className="order-2 lg:order-1">
-              <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[.22em] text-amber-300"><ShieldCheck className="h-4 w-4" /> Family-led digital archive</p>
-              <h1 className="mt-5 font-serif text-6xl font-semibold leading-[.88] tracking-[-.03em] sm:text-8xl lg:text-[7.6rem]">Saroop<br />Singh</h1>
-              <p className="mt-6 max-w-xl font-serif text-2xl italic leading-snug text-amber-100/90 sm:text-3xl">A runner in the record. A family memory. A Malayan story returned to view.</p>
-              <p className="mt-6 max-w-xl text-base leading-7 text-stone-300 sm:text-lg">Explore the reviewed newspaper catalogue and best-available photographic sources—keeping source files visibly distinct from AI studies.</p>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                <Link href="/story" className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-amber-300 px-6 font-semibold text-[#17241d] transition hover:bg-amber-200">Begin his story <ArrowRight className="h-5 w-5" /></Link>
-                <Link href="/articles" className="flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/25 px-6 font-semibold text-white hover:bg-white/10">Explore archive</Link>
-                <Link href="/gallery" className="flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/25 px-6 font-semibold text-white hover:bg-white/10"><Images className="h-5 w-5" /> Photographs</Link>
-                <Link href="/remember" className="flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/25 px-6 font-semibold text-white hover:bg-white/10"><ImagePlus className="h-5 w-5" /> Add a memory</Link>
-              </div>
-            </div>
-            {portrait && <figure className="order-1 lg:order-2">
-              <div className="relative mx-auto aspect-[4/5] max-h-[72vh] overflow-hidden rounded-[2rem] border border-white/15 bg-black shadow-2xl shadow-black/30 sm:rounded-[2.5rem]">
-                <Image src={displayUrl(portrait)} alt={portrait.title} fill priority unoptimized sizes="(max-width: 1024px) 92vw, 45vw" className="object-contain object-center grayscale contrast-110" />
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent p-5 pt-20 sm:p-7 sm:pt-24"><p className="text-xs font-semibold uppercase tracking-[.18em] text-amber-300">Published source image</p><figcaption className="mt-2 font-serif text-xl text-white sm:text-2xl">{portrait.title}{portrait.date ? ` · ${portrait.date}` : ""}</figcaption></div>
-              </div>
-            </figure>}
+    <main data-front>
+      <section className="page grid gap-x-14 gap-y-7 pb-14 pt-5 min-[900px]:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] min-[900px]:items-end min-[900px]:pb-20 min-[900px]:pt-10">
+        <div>
+          <h1 className="headline text-[clamp(7.5rem,38vw,11rem)] uppercase leading-[0.8] min-[900px]:text-[clamp(11rem,20vw,19rem)]">
+            Saroop <span className="marked marked-now">Singh</span>
+          </h1>
+          <p className="mt-6 max-w-[34rem] text-xl leading-normal sm:text-2xl sm:leading-normal">
+            He ran the half-mile in {withFifths("2 min 6 4/5 sec")} in Kuala Lumpur on 17 July 1937. It was a new Selangor
+            record. This is his story, from the newspapers that printed his name.
+          </p>
+          <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-3">
+            <Link href="/half-mile#run" className="button button-marker">Run the race</Link>
+            <a href="#life" className="gothic inline-flex min-h-11 items-center text-2xl"><span className="link">Read his story</span></a>
           </div>
-        </ResponsiveContainer>
+        </div>
+        <Link href={`/articles/${portraitSlug}`} className="block max-w-[32rem] min-[900px]:max-w-none">
+          {/* The first picture on the page: fetched at once. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="halftone" src={portrait.src} width={portrait.width} height={portrait.height} alt={portrait.reads} fetchPriority="high" />
+          <span className="block bg-sheet p-3"><Cutting crop={portraitCaption} eager /></span>
+          <span className="gothic mt-2 block text-lg text-lead">The Straits Times, 19 July 1937, page 15</span>
+        </Link>
       </section>
 
-      {/* About Section with Elegant Design */}
-      <section className="py-16 sm:py-20 lg:py-24 bg-gradient-to-b from-white to-neutral-50">
-        <ContentContainer>
-          <VStack gap="xl" className="text-center">
-            <div className="space-y-6 max-w-4xl mx-auto">
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold bg-gradient-to-br from-neutral-900 to-neutral-700 bg-clip-text text-transparent">
-                About Saroop Singh
-              </h2>
-              <p className="text-lg sm:text-xl text-neutral-600 leading-relaxed">
-                Surviving newspaper reports document Saroop Singh as a Sikh middle- and long-distance runner in
-                1930s and 1940s Malaya. This family-led archive preserves catalogue entries and best-available image
-                sources while marking duplicates, transcription uncertainty, and later identity questions openly.
-              </p>
-            </div>
-
-            {/* Feature Cards - Sophisticated Modern Grid */}
-            <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 gap-6">
-              {/* Historical Articles Card */}
-              <div className="group relative bg-white rounded-2xl p-8 shadow-sm border border-neutral-200/60 hover:shadow-xl hover:border-amber-300/60 transition-all duration-300">
-                <div className="absolute inset-0 bg-gradient-to-br from-amber-50/70 to-transparent rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                <div className="relative space-y-4">
-                  <div className="w-14 h-14 bg-[#17241d] rounded-2xl flex items-center justify-center shadow-lg shadow-black/10">
-                    <FileText className="w-7 h-7 text-white" />
-                  </div>
-                  <h3 className="text-xl font-bold text-neutral-900">Historical Articles</h3>
-                  <p className="text-neutral-600 leading-relaxed">
-                    Browse digitised newspaper clippings that document Saroop Singh&apos;s reported races,
-                    results, and sporting activity from the 1930s and 1940s.
-                  </p>
-                  <Link
-                    href="/articles"
-                    className="inline-flex items-center text-amber-900 font-semibold hover:text-amber-950 transition-colors group/link"
-                  >
-                    Explore Articles
-                    <ArrowRight className="w-4 h-4 ml-2 transition-transform group-hover/link:translate-x-1" />
-                  </Link>
-                </div>
-              </div>
-
-              {/* Timeline Card */}
-              <div className="group relative bg-white rounded-2xl p-8 shadow-sm border border-neutral-200/60 hover:shadow-xl hover:border-primary-200/60 transition-all duration-300">
-                <div className="absolute inset-0 bg-gradient-to-br from-emerald-50/50 to-transparent rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                <div className="relative space-y-4">
-                  <div className="w-14 h-14 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-2xl flex items-center justify-center shadow-lg shadow-emerald-500/20">
-                    <Clock className="w-7 h-7 text-white" />
-                  </div>
-                  <h3 className="text-xl font-bold text-neutral-900">Timeline</h3>
-                  <p className="text-neutral-600 leading-relaxed">
-                    Follow the chronological journey of Saroop Singh&apos;s athletic career through key
-                    reported results and appearances in the surviving Malayan newspaper record.
-                  </p>
-                  <Link
-                    href="/timeline"
-                    className="inline-flex items-center text-emerald-600 font-semibold hover:text-emerald-700 transition-colors group/link"
-                  >
-                    View Timeline
-                    <ArrowRight className="w-4 h-4 ml-2 transition-transform group-hover/link:translate-x-1" />
-                  </Link>
-                </div>
-              </div>
-
-              {/* Archive methodology card */}
-              <div className="group relative bg-white rounded-2xl p-8 shadow-sm border border-neutral-200/60 hover:shadow-xl hover:border-accent-200/60 transition-all duration-300">
-                <div className="absolute inset-0 bg-gradient-to-br from-accent-50/50 to-transparent rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                <div className="relative space-y-4">
-                  <div className="w-14 h-14 bg-gradient-to-br from-accent-500 to-accent-600 rounded-2xl flex items-center justify-center shadow-lg shadow-accent-500/20">
-                    <BookOpen className="w-7 h-7 text-white" />
-                  </div>
-                  <h3 className="text-xl font-bold text-neutral-900">Archive Method</h3>
-                  <p className="text-neutral-600 leading-relaxed">
-                    Understand how scans are transcribed, dated, attributed, restored, and distinguished from physical source objects.
-                  </p>
-                  <Link
-                    href="/methodology"
-                    className="inline-flex items-center text-accent-600 font-semibold hover:text-accent-700 transition-colors group/link"
-                  >
-                    Read the Method
-                    <ArrowRight className="w-4 h-4 ml-2 transition-transform group-hover/link:translate-x-1" />
-                  </Link>
-                </div>
-              </div>
-
-              {/* Gallery Card */}
-              <div className="group relative bg-white rounded-2xl p-8 shadow-sm border border-neutral-200/60 hover:shadow-xl hover:border-amber-300/60 transition-all duration-300">
-                <div className="absolute inset-0 bg-gradient-to-br from-amber-50/70 to-transparent rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                <div className="relative space-y-4">
-                  <div className="w-14 h-14 bg-gradient-to-br from-amber-700 to-amber-900 rounded-2xl flex items-center justify-center shadow-lg shadow-amber-900/10">
-                    <Images className="w-7 h-7 text-white" />
-                  </div>
-                  <h3 className="text-xl font-bold text-neutral-900">Restoration Gallery</h3>
-                  <p className="text-neutral-600 leading-relaxed">
-                    Compare best-available family scans and newspaper crops with labelled restoration studies without confusing interpretation for evidence.
-                  </p>
-                  <Link
-                    href="/gallery"
-                    className="inline-flex items-center text-amber-900 font-semibold hover:text-amber-950 transition-colors group/link"
-                  >
-                    View Gallery
-                    <ArrowRight className="w-4 h-4 ml-2 transition-transform group-hover/link:translate-x-1" />
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </VStack>
-        </ContentContainer>
+      <section id="life" className="page scroll-mt-4 border-t-[3px] border-ink pt-8" aria-labelledby="life-heading">
+        <h2 id="life-heading" className="headline max-w-4xl text-5xl sm:text-7xl">Every time the papers named him</h2>
+        <p className="mt-4 max-w-[38rem]">
+          The yellow marks are the newspaper library&rsquo;s. They show where a search for his name landed. Tap any cutting to
+          read the whole clipping.
+        </p>
+        <div className="life mt-8">
+          <div className="lane" aria-hidden="true"><span className="runner" /></div>
+          <ol className="life-years">
+            {years.map(year => (
+              <li key={year}>
+                <h3 className="year-label">{year}</h3>
+                <ol>
+                  {life.filter(event => event.year === year).map(event => <Stop key={event.id} event={event} articles={articles} />)}
+                  {year === 1940 && (
+                    <li className="pb-24 pt-10 min-[900px]:pb-40">
+                      <p className="headline text-4xl text-lead sm:text-5xl">1941 to 1948</p>
+                      <p className="mt-2 max-w-[34rem]">Nothing. The archive holds no clipping from these eight years. If you know where he was, <Link className="link" href="/remember">please tell us</Link>.</p>
+                    </li>
+                  )}
+                </ol>
+              </li>
+            ))}
+          </ol>
+        </div>
       </section>
 
-      {/* Featured Articles Section - Elegant Design */}
-      {featuredArticles.length > 0 && (
-        <section className="py-16 sm:py-20 lg:py-24 bg-gradient-to-b from-neutral-50 to-white">
-          <ContentContainer>
-            <VStack gap="xl">
-              <div className="text-center max-w-3xl mx-auto">
-                <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold bg-gradient-to-br from-neutral-900 to-neutral-700 bg-clip-text text-transparent mb-6">Featured Articles</h2>
-                <p className="text-lg text-neutral-600">
-                  Discover key moments in Saroop Singh&apos;s athletic journey through these carefully selected historical articles.
-                </p>
-              </div>
+      <section className="page border-t-[3px] border-ink py-12 sm:py-20" aria-labelledby="map-heading">
+        <h2 id="map-heading" className="headline text-5xl sm:text-7xl">Where the papers place him</h2>
+        <p className="mb-8 mt-4 max-w-[38rem]">
+          Every result with a place on it is from Kuala Lumpur. The papers also name him for Seremban, Ipoh and Singapore,
+          but the archive has no result from those three.
+        </p>
+        <PlacesMap />
+      </section>
 
-              <Suspense fallback={
-                <GridLayout cols={{ default: 1, sm: 2, lg: 3 }} className="animate-pulse">
-                  {Array.from({ length: 6 }, (_, i) => (
-                    <div key={i} className="bg-white rounded-xl h-64 border border-gray-200" />
-                  ))}
-                </GridLayout>
-              }>
-                <GridLayout cols={{ default: 1, sm: 2, lg: 3 }} gap="lg">
-                  {featuredArticles.map((article) => (
-                    <MobileArticleCard
-                      key={article.slug}
-                      article={article}
-                      variant="default"
-                      showImage={true}
-                    />
-                  ))}
-                </GridLayout>
-              </Suspense>
-
-              <div className="text-center pt-8">
-                <Button asChild size="lg" className="group">
-                  <Link href="/articles">
-                    View All Articles
-                    <ArrowRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
-                  </Link>
-                </Button>
-              </div>
-            </VStack>
-          </ContentContainer>
-        </section>
-      )}
+      <section className="on-ink bg-ink text-sheet" aria-labelledby="unknown-heading">
+        <div className="page grid gap-10 py-12 sm:py-20 min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] min-[900px]:gap-16">
+          <div>
+            <h2 id="unknown-heading" className="headline text-5xl sm:text-7xl">What we still don&rsquo;t know</h2>
+            <ul className="mt-6 space-y-5">
+              <li>When this photograph was taken. He won this mile, M. Thomas was second, and the cutting has no date.</li>
+              <li>Whether he ran for the Malayan title in 1937.</li>
+              <li>Where he was born, and when he died. No clipping says.</li>
+              <li>What his work on the railway was.</li>
+              <li><Link className="link" href="/gallery">Who is in the family&rsquo;s photographs</Link>. Nobody has named them yet.</li>
+            </ul>
+            <p className="headline mt-10 text-4xl sm:text-5xl">Did you know him, or hear about him?</p>
+            <p className="mt-3 max-w-[34rem]">One line is enough. It goes to the family first, and nothing appears here until they have read it.</p>
+            <Link href="/remember" className="button button-marker mt-6">Add a memory</Link>
+          </div>
+          <Link href={`/articles/${milePhotographSlug}`} className="block">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="halftone" src={milePhotograph.src} width={milePhotograph.width} height={milePhotograph.height} alt={milePhotograph.reads} loading="lazy" decoding="async" />
+            <span className="block bg-sheet p-3"><Cutting crop={milePhotographCaption} /></span>
+          </Link>
+        </div>
+      </section>
     </main>
   );
 }

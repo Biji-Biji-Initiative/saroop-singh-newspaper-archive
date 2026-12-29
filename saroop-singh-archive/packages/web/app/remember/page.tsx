@@ -1,8 +1,38 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Heart, LockKeyhole, ShieldCheck } from "lucide-react";
-import { redirect } from "next/navigation";
+import { getAllArticles } from "@/lib/articles";
+import { displaySizes } from "@/lib/photograph-display";
+import { listPublicGalleryRecords } from "@/lib/public-gallery";
 import { MemoryRoom } from "./memory-room";
 
-export const metadata: Metadata = { title: "Family Memory Room", description: "Privately add names, stories, corrections, photographs and voice memories to the Saroop Singh Archive." };
-export default async function RememberPage({ searchParams }: { searchParams: Promise<{ subject?: string; kind?: string }> }) { const query = await searchParams; if (query.kind === "photograph") redirect("/contribute"); return <main className="min-h-screen bg-[#f6f1e8] text-[#17241d]"><section className="bg-[#17241d] text-[#f8f1e4]"><div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20"><p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[.22em] text-amber-300"><Heart className="h-4 w-4" /> Family Memory Room</p><h1 className="mt-5 max-w-5xl font-serif text-6xl leading-[.88] sm:text-8xl">Return a name.<br />Preserve a voice.</h1><p className="mt-7 max-w-2xl text-lg leading-8 text-stone-300">Choose one small thing you know. No account and no password. Every contribution remains private until reviewed.</p><div className="mt-8 flex flex-wrap gap-3 text-sm text-stone-300"><span className="flex items-center gap-2 rounded-full bg-white/10 px-4 py-2"><LockKeyhole className="h-4 w-4" /> Private by default</span><span className="flex items-center gap-2 rounded-full bg-white/10 px-4 py-2"><ShieldCheck className="h-4 w-4" /> Claims, not automatic facts</span></div><Link href="/mysteries" className="mt-6 inline-flex min-h-11 items-center text-sm font-semibold text-amber-300 underline decoration-amber-300/40 underline-offset-4">Browse unidentified family photographs</Link></div></section><MemoryRoom initialSubject={query.subject} initialKind={query.kind} /></main>; }
+export const revalidate = 3600;
+
+export const metadata: Metadata = {
+  title: "Add a memory",
+  description: "Tell Saroop Singh's family what you remember. One line is enough, and nothing is published until they have read it.",
+  alternates: { canonical: "/remember" },
+};
+
+export default async function RememberPage() {
+  const [records, articles] = await Promise.all([listPublicGalleryRecords(), getAllArticles()]);
+  const photos = records.map(record => {
+    const sizes = displaySizes(record.original.sha256);
+    const best = sizes?.[Math.min(1, sizes.length - 1)];
+    return {
+      id: record.id,
+      title: record.title,
+      src: best?.src || record.originalImageUrl,
+      width: best?.width || record.original.width || 1200,
+      height: best?.height || record.original.height || 900,
+    };
+  });
+
+  return (
+    <main className="page pb-20 pt-6 sm:pt-10">
+      <h1 className="headline text-6xl sm:text-8xl">Add a memory</h1>
+      <p className="mt-4 max-w-[36rem]">
+        Something you saw, something you were told, or a name for a face. One line is enough.
+      </p>
+      <MemoryRoom photos={photos} clippings={articles.map(article => ({ slug: article.slug, title: article.title }))} />
+    </main>
+  );
+}

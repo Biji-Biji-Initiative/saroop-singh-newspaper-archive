@@ -1,15 +1,41 @@
 "use client";
-import { useEffect, useState } from "react";
-import { CheckCircle2, Clock3, Loader2, LockKeyhole, SearchCheck, ShieldQuestion } from "lucide-react";
 
-const states: Record<string, { label: string; note: string; icon: typeof Clock3; colour: string }> = {
-  submitted: { label: "Safely received", note: "Waiting in the private family review queue.", icon: Clock3, colour: "bg-amber-100 text-amber-950" },
-  clarify: { label: "More context needed", note: "The archive may contact you privately for clarification.", icon: ShieldQuestion, colour: "bg-blue-100 text-blue-950" },
-  corroborated: { label: "Corroborated", note: "The family archive found supporting context. Publication remains a separate decision.", icon: SearchCheck, colour: "bg-emerald-100 text-emerald-950" },
-  approved: { label: "Approved for archive use", note: "The reviewed memory may now be used within its consent scope.", icon: CheckCircle2, colour: "bg-emerald-100 text-emerald-950" },
-  private: { label: "Preserved privately", note: "This memory remains in the private family archive.", icon: CheckCircle2, colour: "bg-stone-100 text-stone-900" },
-  rejected: { label: "Not accepted", note: "The submission was not added to the public archive. Its review decision remains audited.", icon: ShieldQuestion, colour: "bg-red-50 text-red-900" },
-  conflicting: { label: "Conflicting evidence", note: "The archive found evidence that does not yet agree. The claim remains private while the conflict is documented.", icon: ShieldQuestion, colour: "bg-amber-100 text-amber-950" },
-  withdrawn: { label: "Withdrawn", note: "This contribution has been removed from active review and will not be used publicly.", icon: LockKeyhole, colour: "bg-stone-200 text-stone-900" },
+import { useEffect, useState } from "react";
+import { readableDate } from "@/components/clipping";
+
+const states: Record<string, { label: string; note: string }> = {
+  submitted: { label: "Waiting to be read", note: "It arrived safely. Someone in the family will read it." },
+  clarify: { label: "The family has a question", note: "They may get in touch, if you left a phone number or email." },
+  corroborated: { label: "Read, and it fits what we know", note: "Whether to put it on the site is a separate decision." },
+  approved: { label: "Read and accepted", note: "The family may use it in the archive, in the way you allowed." },
+  private: { label: "Read and kept in the family", note: "It won't appear on the site." },
+  rejected: { label: "Read, and not added", note: "The family decided not to use this one." },
+  conflicting: { label: "Read, and it disagrees with something else", note: "Both accounts are kept, and nothing is published for now." },
+  withdrawn: { label: "Taken back", note: "It won't be used." },
 };
-export function ReceiptStatus({ token }: { token: string }) { const [status, setStatus] = useState<{ status: string; createdAt: string }>(); const [failed, setFailed] = useState(false); useEffect(() => { fetch(`/api/memories/${token}`, { cache: "no-store" }).then(response => { if (!response.ok) throw new Error(); return response.json(); }).then(setStatus).catch(() => setFailed(true)); }, [token]); if (failed) return <p className="mt-6 rounded-2xl bg-red-50 p-4 text-sm text-red-900">This receipt could not be checked. Confirm that the complete private link was opened.</p>; if (!status) return <p className="mt-6 flex items-center justify-center gap-2 text-sm text-neutral-500"><Loader2 className="h-4 w-4 animate-spin" /> Checking private review status…</p>; const current = states[status.status] || states.submitted; const Icon = current.icon; return <div className={`mt-6 rounded-2xl p-5 text-left ${current.colour}`}><p className="flex items-center gap-2 font-semibold"><Icon className="h-5 w-5" />{current.label}</p><p className="mt-2 text-sm leading-6 opacity-75">{current.note}</p><p className="mt-3 text-xs opacity-60">Received {new Date(status.createdAt).toLocaleString()}</p></div>; }
+
+export function ReceiptStatus({ token }: { token: string }) {
+  const [receipt, setReceipt] = useState<{ status: string; createdAt: string }>();
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    fetch(`/api/memories/${encodeURIComponent(token)}`, { cache: "no-store" })
+      .then(response => {
+        if (!response.ok) throw new Error("Receipt not found");
+        return response.json();
+      })
+      .then(setReceipt)
+      .catch(() => setFailed(true));
+  }, [token]);
+
+  if (failed) return <p className="mt-6 max-w-[36rem]" role="alert">We couldn&rsquo;t find it. Check that the whole link was copied, or try again in a minute.</p>;
+  if (!receipt) return <p className="mt-6" role="status">Looking it up</p>;
+  const current = states[receipt.status] || states.submitted;
+  return (
+    <div className="mt-6 max-w-[36rem] bg-sheet p-6" role="status">
+      <p className="headline text-4xl"><span className="marked">{current.label}</span></p>
+      <p className="mt-3">{current.note}</p>
+      <p className="mt-3 text-base text-lead">Sent on {readableDate(receipt.createdAt.slice(0, 10))}.</p>
+    </div>
+  );
+}

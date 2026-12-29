@@ -1,10 +1,13 @@
 ---
 layout: article
 permalink: /articles/unknown-date_unknown-newspaper_athletic-results-saroop-singh-mile/
-title: Athletic Results Including One Mile Race
-date_text: Date not visible
-source: Source not visible
-location: Location not visible
+title: Saroop Singh comes third in the mile
+publication: The Straits Times
+page: 14
+date: 1936-07-18
+date_text: 18 July 1936
+source: The Straits Times, Page 14
+location: ""
 people:
   - Lee Fun
   - De Jong
@@ -16,45 +19,24 @@ people:
   - Ee Wong Swee
   - Chew Lee Fun
   - Siew Sin Liang
-  - Loo Kim Glok
+  - Loo Kim Giok
   - Marn Yoke Lien
   - C. H. Fenner
   - Mewa Singh
-  - Lee Kong
-  - Chow Sing
   - Moey Pek Chong
   - Chung Yoke Kool
   - Lee Kuan Yew
   - Tie Chan Neng
   - Lee Yin Thoong
-  - Kong Lim Teja Singh
+  - Kong Lim
+  - Teja Singh
   - Lum Weng
 image: /images/unknown-date_unknown-newspaper_athletic-results-saroop-singh-mile.jpg
 tags: [clipping]
+status: withdrawn
+canonical_of: 1936-07-18_straits-times_athletic-results-saroop-singh
+withdrawn_reason: This is another picture of the Straits Times article of 18 July 1936, without the note of its date and without its last lines.
+summary: This is a second picture of the article that puts Saroop Singh third in the mile.
 ---
 
-![[../../raw-files/unknown-date_unknown-newspaper_athletic-results-saroop-singh-mile.jpg]]
-
-Depot fourteen is seven points ahead of Victoria Inst. O.B.A. for the unit championship.
-
-The following are the results:
-
-Long jump: Lee Fun, De Jong, Chow Sing, distance 21 ft. 1½ ins.
-
-1 Mile: M. Thomas, Sajjan Singh, Saroop Singh. Time 4 mins 49 3-5 secs.
-
-Throwing the Javelin: 1st. Lee Kong, 2nd. Ee Wong Swee, 3rd Chew Lee Fun, distance 127 feet 6 ins.
-
-Women's 50 yards (non-championship): Misses Siew Sin Liang, Loo Kim Glok, Marn Yoke Lien, time 7 1-5 secs.
-
-Inter-school relay 440 yards, Class B: Victoria Inst., Batu Road school, Brickfields Road English school, time 50 secs.
-
-Putting the Weight: C. H. Fenner, Mewa Singh, Lee Kong, Ee, 37 feet 10 ins.
-
-220 yards: Chow Sing, De Jong, Moey Pek Chong, time 22 3/5 secs.
-
-Pole vault: Chung Yoke Kool, Lee Kuan Yew, Tie Chan Neng and Lee Yin Thoong tied for third, height 10 ft. 9½ ins. (Malayan record).
-
-880 yards handicap: Kong Lim Teja Singh, Lum Weng.
-
-Inter-school relay 880 yards: Vic-(illegible)
+This record is kept only so that old links still work. Its picture shows the same article, word for word, as the Straits Times clipping of 18 July 1936, but it stops at the inter-school relay. The full text can be read in the record of 18 July 1936.

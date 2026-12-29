@@ -1,8 +1,10 @@
 ---
-title: "Athletic Championship Entries - Selangor Amateur Athletic Association"
-date: unknown
-publication: Unknown Newspaper
-location: Kuala Lumpur
+title: Saroop Singh enters three races at the Selangor championships
+date: 1938-06-30
+date_text: 30 June 1938
+publication: Malaya Tribune
+page: 14
+location: The Padang, Kuala Lumpur
 people:
   - Saroop Singh
 events:
@@ -14,9 +16,12 @@ tags:
   - athletic entries
   - Selangor AAA
   - championships
-image: /placeholder-image.svg
-status: source-unavailable
-source_unavailable_reason: No source capture accompanies this OCR-derived text. It is withheld from the public evidence layer until an inspectable newspaper source is recovered and reviewed.
+image: /images/unknown-date_unknown-newspaper_kuala-lumpur-athletic-results-saroop-singh.jpg
+status: withdrawn
+canonical_of: 1938-06-30_malaya-tribune_saaa-meeting
+withdrawn_reason: This is a second, longer picture of the Malaya Tribune article of 30 June 1938, without its headline. It is a list of entries, not results.
+source_unavailable_reason: This no longer applies. The picture for this record was already in the archive under the file name "kuala-lumpur-athletic-results-saroop-singh" and is now attached.
+summary: This is a second picture of the article that enters Saroop Singh for the 440 yards, the 880 yards and the mile.
 ---
 
-This record is withheld from the public catalogue because no inspectable scan or original source file is currently attached. The former OCR-derived text is not published as historical evidence.
+This record is kept only so that old links still work. Its picture shows the same list, word for word, as the Malaya Tribune clipping of 30 June 1938, and carries on a little further. All of the text from both pictures can be read in the record of 30 June 1938.

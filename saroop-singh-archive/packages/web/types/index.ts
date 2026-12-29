@@ -15,6 +15,14 @@ export interface Article {
   content: string
   layout?: string
   permalink?: string
+  /** The headline as the newspaper printed it. */
+  headline?: string
+  /** One sentence on why this clipping is here. */
+  summary?: string
+  /** What the scan leaves open, in plain words. */
+  doubts?: string[]
+  /** The same article on the library's own site. */
+  source_url?: string
 }
 
 export interface ArticleMetadata {

@@ -1,12 +1,5 @@
-const CACHE = "saroop-archive-premiere-v5";
-const CORE = [
-  "/",
-  "/story",
-  "/family-day",
-  "/mysteries",
-  "/about",
-  "/manifest.webmanifest",
-];
+const CACHE = "saroop-archive-v6";
+const CORE = ["/", "/half-mile", "/articles", "/about", "/manifest.webmanifest"];
 const PUBLIC_PAGES = new Set(CORE.filter((path) => !path.includes(".")));
 const PRIVATE_PREFIXES = [
   "/api/",

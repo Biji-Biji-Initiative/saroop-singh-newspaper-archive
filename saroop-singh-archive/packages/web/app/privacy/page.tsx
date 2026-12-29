@@ -1,9 +1,55 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
-export const metadata: Metadata = { title: "Privacy and Family Contributions" };
+export const metadata: Metadata = {
+  title: "Privacy",
+  description: "What happens to a memory, a photograph or a recording that you send to the family.",
+  alternates: { canonical: "/privacy" },
+};
 
 export default function PrivacyPage() {
-  return <main className="bg-[#f6f1e8] px-5 py-14 text-[#17241d] sm:px-8 sm:py-20"><article className="mx-auto max-w-3xl"><p className="text-xs font-semibold uppercase tracking-[.2em] text-amber-800">Archive policy</p><h1 className="mt-4 font-serif text-5xl sm:text-6xl">Privacy and family contributions</h1><p className="mt-6 text-lg leading-8 text-neutral-700">The Saroop Singh Archive is a family-led historical project. Contributions are received privately and are not published automatically.</p>
-    <div className="mt-10 space-y-8 text-base leading-7 text-neutral-700"><section><h2 className="font-serif text-3xl text-[#17241d]">What we collect</h2><p className="mt-3">When you contribute, we may receive your name, relationship to the family, contact details, photographs, voice recordings, proposed identifications, certainty, how you know, dates, locations and family stories. We also create a short-lived pseudonymous daily network identifier to limit automated abuse. People sharing one home or event network share that safety limit.</p></section><section><h2 className="font-serif text-3xl text-[#17241d]">Claims and testimony</h2><p className="mt-3">An identification, relationship or memory is stored as attributed testimony—not an automatic fact. The archive may preserve corroborating or conflicting accounts and records who reviewed each decision.</p></section><section><h2 className="font-serif text-3xl text-[#17241d]">Why we collect it</h2><p className="mt-3">We use this information to preserve family history, identify archival material, contact contributors for clarification, prevent duplicate uploads and decide—with human review—whether an item should become part of the public archive.</p></section><section><h2 className="font-serif text-3xl text-[#17241d]">Private receipts and event totals</h2><p className="mt-3">Contributors receive an unguessable receipt link showing only the review state and submission time. Family event screens may show aggregate counts such as photographs or voices received; they do not reveal contributor identities or content.</p></section><section><h2 className="font-serif text-3xl text-[#17241d]">Publication</h2><p className="mt-3">Submission is not permission for automatic public publication. The archive reviews rights, privacy, attribution and historical context separately. Contact details are never displayed publicly. We will not knowingly publish a private photograph or voice of a living person without an appropriate basis or permission.</p></section><section><h2 className="font-serif text-3xl text-[#17241d]">Storage and optional AI studies</h2><p className="mt-3">Source files and recordings are preserved separately from derivatives and receive a checksum. Preserve-only is the default. The photograph form separately asks whether a contributor permits a private AI study using the current selected provider, which may be OpenAI or Google. Declining does not affect preservation or family review. A study requires recorded permission, remains labelled, is checked against the source and never replaces it.</p></section><section><h2 className="font-serif text-3xl text-[#17241d]">Your choices</h2><p className="mt-3">You may ask what we hold, correct attribution, withdraw a private submission or request removal from the public archive. Some minimal preservation or decision records may be retained where necessary to document the archive responsibly.</p></section><section><h2 className="font-serif text-3xl text-[#17241d]">Contact</h2><p className="mt-3">Email <a className="font-semibold underline underline-offset-4" href="mailto:gurpreet@mereka.io?subject=Saroop%20Singh%20Archive%20privacy">gurpreet@mereka.io</a> for privacy, correction or removal requests.</p></section></div>
-    <p className="mt-12 border-t border-amber-900/15 pt-6 text-sm text-neutral-500">Last updated 11 July 2026.</p></article></main>;
+  return (
+    <main className="page pb-20 pt-6 sm:pt-10">
+      <h1 className="headline text-6xl sm:text-8xl">What happens to what you send</h1>
+      <div className="mt-6 max-w-[40rem] space-y-10">
+        <section className="space-y-4">
+          <p className="text-xl">It goes to the family, and only to the family. Nothing you send appears on this site by itself.</p>
+          <p>
+            We keep your words, your name, and anything else you choose to add: a photograph, a recording, how you know the
+            family, a phone number or email. Your contact details are never shown on the site.
+          </p>
+        </section>
+        <section className="space-y-4">
+          <h2 className="headline text-4xl sm:text-5xl">If the family wants to publish it</h2>
+          <p>
+            They decide that separately, after reading it. Your name goes with it only if you ticked the box that allows it. We
+            won&rsquo;t knowingly publish a private picture or voice of a living person without good reason or their permission.
+          </p>
+          <p>What you remember is kept as your account, with your name beside it for the family. It isn&rsquo;t treated as proven.</p>
+        </section>
+        <section className="space-y-4">
+          <h2 className="headline text-4xl sm:text-5xl">Your private link</h2>
+          <p>
+            After sending, you get a link that shows whether your memory has been read. It shows nothing you wrote. Anyone who
+            has the link can open it.
+          </p>
+        </section>
+        <section className="space-y-4">
+          <h2 className="headline text-4xl sm:text-5xl">What the site itself records</h2>
+          <p>
+            No advertising, no visitor counting and no cookies for visitors. To stop somebody flooding the form, we keep a
+            scrambled code made from your internet address. The code changes every day, and the address itself is not kept.
+          </p>
+        </section>
+        <section className="space-y-4">
+          <h2 className="headline text-4xl sm:text-5xl">Changing your mind</h2>
+          <p>
+            To take something back, correct it or have a picture removed, <Link className="link" href="/remember">send a note
+            with the same form</Link> and say which one it was. A person in the family reads every note.
+          </p>
+        </section>
+        <p className="text-base text-lead">Last changed 29 December 2026.</p>
+      </div>
+    </main>
+  );
 }

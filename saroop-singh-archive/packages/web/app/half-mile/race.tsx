@@ -1,0 +1,156 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+
+const HIS_TIME = 126.8; // 2 min 6 4/5 sec
+const OLD_RECORD = 127.8; // 2 min 7 4/5 sec
+const RACE_YARDS = 880;
+const LAP = 440;
+const SIDE = 110; // two straights and two bends of 110 yards each
+
+// Drawing units: 5 to a yard. The two dots keep to lanes either side of the kerb line.
+const RADIUS = (SIDE / Math.PI) * 5;
+const STRAIGHT = SIDE * 5;
+const LEFT = 225;
+const RIGHT = LEFT + STRAIGHT;
+const MIDDLE = 222;
+
+function place(yards: number, lane: number) {
+  const radius = RADIUS + lane;
+  const along = ((yards % LAP) + LAP) % LAP;
+  const part = (along % SIDE) / SIDE;
+  if (along < SIDE) {
+    const angle = Math.PI * (0.5 - part);
+    return [RIGHT + radius * Math.cos(angle), MIDDLE + radius * Math.sin(angle)];
+  }
+  if (along < SIDE * 2) return [RIGHT - STRAIGHT * part, MIDDLE - radius];
+  if (along < SIDE * 3) {
+    const angle = Math.PI * (-0.5 - part);
+    return [LEFT + radius * Math.cos(angle), MIDDLE + radius * Math.sin(angle)];
+  }
+  return [LEFT + STRAIGHT * part, MIDDLE + radius];
+}
+
+function clock(seconds: number) {
+  const fifths = Math.floor(seconds * 5 + 1e-6);
+  const whole = Math.floor(fifths / 5);
+  return { minutes: Math.floor(whole / 60), seconds: String(whole % 60).padStart(2, "0"), fifths: fifths % 5 };
+}
+
+const track = (lane: number) => {
+  const r = RADIUS + lane;
+  return `M${LEFT},${MIDDLE + r} H${RIGHT} A${r},${r} 0 0 0 ${RIGHT},${MIDDLE - r} H${LEFT} A${r},${r} 0 0 0 ${LEFT},${MIDDLE + r} Z`;
+};
+
+export function Race() {
+  const [state, setState] = useState<"ready" | "running" | "paused" | "done">("ready");
+  const [realTime, setRealTime] = useState(false);
+  const elapsed = useRef(0);
+  const frame = useRef(0);
+  const speed = useRef(8);
+  const his = useRef<SVGCircleElement>(null);
+  const old = useRef<SVGCircleElement>(null);
+  const time = useRef<HTMLSpanElement>(null);
+  const fifth = useRef<HTMLSpanElement>(null);
+  const lap = useRef<HTMLSpanElement>(null);
+
+  const draw = useCallback((seconds: number) => {
+    const [x, y] = place((seconds / HIS_TIME) * RACE_YARDS, -17);
+    const [oldX, oldY] = place((seconds / OLD_RECORD) * RACE_YARDS, 17);
+    his.current?.setAttribute("cx", x.toFixed(1));
+    his.current?.setAttribute("cy", y.toFixed(1));
+    old.current?.setAttribute("cx", oldX.toFixed(1));
+    old.current?.setAttribute("cy", oldY.toFixed(1));
+    const now = clock(seconds);
+    if (time.current) time.current.textContent = `${now.minutes}:${now.seconds}`;
+    if (fifth.current) fifth.current.textContent = now.fifths ? `${now.fifths}/5` : "";
+    if (lap.current) lap.current.textContent = seconds >= HIS_TIME ? "Finished" : seconds >= HIS_TIME / 2 ? "Last lap" : "First lap";
+  }, []);
+
+  const run = useCallback(() => {
+    cancelAnimationFrame(frame.current);
+    if (elapsed.current >= HIS_TIME) elapsed.current = 0;
+    setState("running");
+    let last = performance.now();
+    const step = (now: number) => {
+      // A phone that was asleep picks the race up where it left it.
+      elapsed.current = Math.min(HIS_TIME, elapsed.current + (Math.min(now - last, 100) / 1000) * speed.current);
+      last = now;
+      draw(elapsed.current);
+      if (elapsed.current >= HIS_TIME) setState("done");
+      else frame.current = requestAnimationFrame(step);
+    };
+    frame.current = requestAnimationFrame(step);
+  }, [draw]);
+
+  const pause = () => {
+    cancelAnimationFrame(frame.current);
+    setState("paused");
+  };
+
+  useEffect(() => {
+    // "Run the race" on the front page starts it, unless this reader has asked for less movement.
+    if (window.location.hash === "#run" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      frame.current = requestAnimationFrame(run);
+    }
+    return () => cancelAnimationFrame(frame.current);
+  }, [run]);
+
+  const choose = (real: boolean) => {
+    speed.current = real ? 1 : 8;
+    setRealTime(real);
+  };
+
+  const [startX, startY] = place(0, -17);
+  const [oldStartX, oldStartY] = place(0, 17);
+
+  return (
+    <div id="run" className="scroll-mt-4 min-[900px]:row-span-2">
+      <div className="flex items-end justify-between gap-4">
+        <p className="headline text-[clamp(6rem,27vw,15rem)] leading-[0.8] tabular-nums text-marker" aria-hidden="true">
+          <span ref={time}>0:00</span><span ref={fifth} className="fifths !text-[0.35em]" />
+        </p>
+        <p className="gothic pb-1 text-right text-2xl sm:text-3xl" aria-hidden="true"><span ref={lap}>{"Two laps"}</span></p>
+      </div>
+      <svg viewBox="16 12 968 420" className="mt-5 block w-full" role="img" aria-label="An oval running track with two dots: Saroop Singh in yellow, the old record in white.">
+        <path d={track(0)} fill="none" stroke="#3a3a37" strokeWidth="76" />
+        <path d={track(-38)} fill="none" stroke="#ecece9" strokeWidth="2.5" />
+        <path d={track(0)} fill="none" stroke="#ecece9" strokeWidth="1.5" strokeDasharray="10 12" />
+        <path d={track(38)} fill="none" stroke="#ecece9" strokeWidth="2.5" />
+        <path d={`M${RIGHT},${MIDDLE + RADIUS - 42} V${MIDDLE + RADIUS + 42}`} stroke="#ecece9" strokeWidth="8" />
+        <text x={RIGHT - 14} y={MIDDLE + RADIUS - 56} textAnchor="end" fill="#ecece9" fontSize="34" className="gothic">Start and finish</text>
+        <circle ref={old} cx={oldStartX} cy={oldStartY} r="15" fill="#fff" />
+        <circle ref={his} cx={startX} cy={startY} r="19" fill="#ffe53b" />
+      </svg>
+      <ul className="gothic mt-3 flex flex-wrap gap-x-6 gap-y-1 text-xl">
+        <li className="flex items-center gap-2"><span className="inline-block size-4 rounded-full bg-marker" aria-hidden="true" /><span>Saroop Singh, 2 min 6<span className="fifths">4/5</span> sec</span></li>
+        <li className="flex items-center gap-2"><span className="inline-block size-3.5 rounded-full bg-sheet" aria-hidden="true" /><span>The old record, 2 min 7<span className="fifths">4/5</span> sec</span></li>
+      </ul>
+      <div className="mt-5 flex flex-wrap items-center gap-3">
+        <button type="button" className="button button-marker min-w-44" onClick={state === "running" ? pause : run}>
+          {state === "running" ? "Pause" : state === "paused" ? "Carry on" : state === "done" ? "Run it again" : "Run the race"}
+        </button>
+        <div role="group" aria-label="Speed" className="flex">
+          {[false, true].map(real => (
+            <button
+              key={String(real)}
+              type="button"
+              aria-pressed={realTime === real}
+              onClick={() => choose(real)}
+              className={`gothic min-h-[3.25rem] cursor-pointer border-2 border-sheet px-4 text-xl ${realTime === real ? "bg-sheet text-ink" : "text-sheet"} ${real ? "border-l-0" : ""}`}
+            >
+              {real ? "Real time" : "8 times faster"}
+            </button>
+          ))}
+        </div>
+      </div>
+      <p className="mt-5 min-h-[3.2em] max-w-[38rem]" role="status">
+        {state === "done"
+          ? "Two minutes, six and four-fifths seconds. The old record is still about 7 yards short of the line."
+          : realTime
+            ? "In real time this takes just over two minutes, as it did that afternoon."
+            : "The whole race takes 16 seconds at this speed."}
+      </p>
+    </div>
+  );
+}

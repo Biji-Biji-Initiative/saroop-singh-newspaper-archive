@@ -26,6 +26,5 @@ test("gallery details support reviewed canonical database records", () => {
   const page = read("app/gallery/[id]/page.tsx");
   assert.match(page, /getPublicGalleryRecord/);
   assert.doesNotMatch(page, /data\/gallery|gallery-images/);
-  assert.match(page, /if \(!collection\) notFound\(\)/);
-  assert.match(page, /collection\.hasIiifManifest/);
+  assert.match(page, /if \(!record\) notFound\(\)/);
 });

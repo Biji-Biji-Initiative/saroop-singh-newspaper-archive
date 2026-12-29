@@ -45,7 +45,7 @@ coolify() { # method path [json]; the token goes in on stdin, not on the command
 }
 # Pinning the commit makes Coolify pass it to Dockerfile.release as SOURCE_COMMIT.
 coolify PATCH "/applications/$app" "{\"git_commit_sha\":\"$commit\",\"dockerfile_location\":\"/Dockerfile.release\"}" >/dev/null
-deployment="$(coolify GET "/deploy?uuid=$app&force=false" | jq -r '.deployments[0].deployment_uuid // empty')"
+deployment="$(coolify POST /deploy "{\"uuid\":\"$app\",\"force\":false}" | jq -r '.deployments[0].deployment_uuid // empty')"
 test -n "$deployment"
 echo "deployment $deployment"
 

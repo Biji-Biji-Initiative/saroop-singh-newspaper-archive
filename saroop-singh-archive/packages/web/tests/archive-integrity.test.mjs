@@ -9,6 +9,26 @@ const root = new URL('..', import.meta.url).pathname;
 const articleDir = join(root, 'content/articles/published');
 const articleFiles = readdirSync(articleDir).filter(file => file.endsWith('.md') && file !== 'README.md');
 
+const readingPages = [
+  'app/page.tsx',
+  'app/half-mile/page.tsx',
+  'app/half-mile/race.tsx',
+  'app/articles/page.tsx',
+  'app/articles/[slug]/page.tsx',
+  'app/articles/[slug]/evidence-lens.tsx',
+  'app/gallery/page.tsx',
+  'app/gallery/[id]/page.tsx',
+  'app/gallery/ai-versions/page.tsx',
+  'app/remember/page.tsx',
+  'app/remember/memory-room.tsx',
+  'app/about/page.tsx',
+  'app/privacy/page.tsx',
+  'components/layout/header.tsx',
+  'components/layout/footer.tsx',
+];
+
+const hidden = ['withdrawn', 'source-unavailable'];
+
 function frontmatter(file) {
   const source = readFileSync(join(articleDir, file), 'utf8');
   const match = source.match(/^---\s*\n([\s\S]*?)\n---\s*\n?/);
@@ -16,16 +36,20 @@ function frontmatter(file) {
   return YAML.parse(match[1]);
 }
 
-test('retains audited catalogue records while publishing only inspectable, non-duplicate evidence', () => {
+test('retains every catalogue record while showing each clipping once', () => {
   assert.equal(articleFiles.length, 38);
   assert.equal(new Set(articleFiles).size, articleFiles.length);
-  const active = articleFiles.filter(file => !['withdrawn', 'source-unavailable'].includes(frontmatter(file).status));
-  assert.equal(active.length, 32);
-  assert.equal(frontmatter('1957-07-15_straits-times_sikh-runners-state-record-half-mile.md').status, 'withdrawn');
-  assert.equal(frontmatter('unknown-date_unknown-newspaper_fmsr-sports-saroop-singh.md').canonical_of, '1937-08-03_straits-times_fmsr-sports-wong-swee-chew-individual-champion');
-  assert.equal(frontmatter('1940-02-05_unknown-newspaper_cross-country-entries-saroop-singh.md').canonical_of, '1940-02-05_pinang-gazette-straits-chronicle_only-three-teams-entered-for-race');
-  assert.equal(frontmatter('unknown-date_unknown-newspaper_athletic-championships-entries.md').status, 'source-unavailable');
-  assert.equal(frontmatter('unknown-date_unknown-newspaper_sports-contributions-saroop-singh.md').status, 'source-unavailable');
+  const records = new Map(articleFiles.map(file => [file.replace(/\.md$/, ''), frontmatter(file)]));
+  const shown = [...records].filter(([, data]) => !hidden.includes(data.status));
+  const withdrawn = [...records].filter(([, data]) => data.status === 'withdrawn');
+  assert.equal(shown.length, 24);
+  assert.equal(withdrawn.length, 13);
+  for (const [slug, data] of withdrawn) {
+    const kept = records.get(data.canonical_of);
+    assert.ok(kept, `${slug} must name the record that replaces it`);
+    assert.ok(!hidden.includes(kept.status), `${slug} must lead to a record that is on show`);
+  }
+  assert.equal(records.get('unknown-date_unknown-newspaper_sports-contributions-saroop-singh').status, 'source-unavailable');
 });
 
 test('uses one canonical validated article corpus', () => {
@@ -65,20 +89,19 @@ test('gallery serves only canonical database records and media objects', () => {
 });
 
 test('reading pages are prepared in advance and dropped whenever the public record changes', () => {
-  const preparedPages = [
-    'app/page.tsx',
-    'app/about/page.tsx',
-    'app/story/page.tsx',
-    'app/people/page.tsx',
-    'app/people/[slug]/page.tsx',
-    'app/mysteries/page.tsx',
+  const fromTheDatabase = [
+    'app/gallery/page.tsx',
     'app/gallery/[id]/page.tsx',
-    'app/sitemap.ts',
+    'app/gallery/ai-versions/page.tsx',
+    'app/remember/page.tsx',
   ];
-  for (const file of preparedPages) {
+  for (const file of fromTheDatabase) {
     const source = readFileSync(join(root, file), 'utf8');
+    assert.match(source, /listPublicGalleryRecords/);
     assert.match(source, /export const revalidate = 3600;/);
-    assert.doesNotMatch(source, /force-dynamic/);
+  }
+  for (const file of readingPages) {
+    assert.doesNotMatch(readFileSync(join(root, file), 'utf8'), /force-dynamic|cookies\(\)|headers\(\)/, `${file} must stay prepared in advance`);
   }
   for (const file of ['app/api/archive/manifest/route.ts', 'app/api/iiif/[id]/manifest/route.ts', 'app/photographs/[file]/route.ts']) {
     assert.match(readFileSync(join(root, file), 'utf8'), /dynamic\s*=\s*["']force-dynamic["']/);
@@ -95,44 +118,32 @@ test('reading pages are prepared in advance and dropped whenever the public reco
   }
 });
 
-test('featured archive surfaces select canonical records without retired fixture IDs', () => {
-  const featuredSurfaces = [
-    'app/page.tsx',
-    'app/about/page.tsx',
-    'app/story/page.tsx',
-    'app/people/page.tsx',
-    'app/people/[slug]/page.tsx',
-  ];
-  for (const file of featuredSurfaces) {
-    const source = readFileSync(join(root, file), 'utf8');
-    assert.match(source, /listPublicGalleryRecords/);
-    assert.doesNotMatch(source, /getPublicGalleryRecord/);
+test('AI versions appear on one labelled page and nowhere in his story', () => {
+  const versions = readFileSync(join(root, 'app/gallery/ai-versions/page.tsx'), 'utf8');
+  assert.match(versions, /These are not photographs/);
+  assert.match(versions, /Made with AI\./);
+  assert.match(versions, /The original/);
+  assert.match(versions, /<details>/);
+  for (const file of readingPages.filter(file => file !== 'app/gallery/ai-versions/page.tsx')) {
+    assert.doesNotMatch(readFileSync(join(root, file), 'utf8'), /study\.url|studies\.map/, `${file} must show originals only`);
   }
+  assert.doesNotMatch(readFileSync(join(root, 'app/page.tsx'), 'utf8'), /listPublicGalleryRecords|ai-versions/);
 });
 
-test('public UI contains no fake links or alert-driven actions', () => {
-  const sourceFiles = [
-    'app/page.tsx',
-    'app/gallery/page.tsx',
-    'components/layout/header.tsx',
-    'components/layout/footer.tsx',
-    'components/mobile/mobilenav.tsx',
-  ];
-  const source = sourceFiles.map(file => readFileSync(join(root, file), 'utf8')).join('\n');
+test('public pages have no fake links, alerts, personal email or outside links', () => {
+  const source = readingPages.map(file => readFileSync(join(root, file), 'utf8')).join('\n');
   assert.doesNotMatch(source, /href=["']#["']/);
   assert.doesNotMatch(source, /alert\s*\(/);
   assert.doesNotMatch(source, /\/restore["']/);
+  assert.doesNotMatch(source, /mailto:|@[a-z0-9-]+\.(?:com|io|org)/i);
+  // The newspaper library's terms ask for permission before anyone links to it.
+  assert.doesNotMatch(source, /https?:\/\//);
 });
 
-test('mobile navigation and filters use coordinated, non-duplicated overlays', () => {
-  const navigation = readFileSync(join(root, 'components/mobile/mobilenav.tsx'), 'utf8');
-  const filters = readFileSync(join(root, 'components/composite/filterablegrid.tsx'), 'utf8');
-  assert.match(navigation, /createPortal/);
-  assert.match(navigation, /z-\[101\]/);
-  assert.match(navigation, /archive:overlay-open/);
-  assert.match(filters, /createPortal/);
-  assert.match(filters, /isMobile \? 'hidden' : 'block'/);
-  assert.equal((filters.match(/id="mobile-filter-drawer"/g) || []).length, 1);
+test('the menu is plain links that work before any script runs', () => {
+  const header = readFileSync(join(root, 'components/layout/header.tsx'), 'utf8');
+  for (const path of ['/articles', '/gallery', '/remember']) assert.ok(header.includes(`"${path}"`), `the menu must link to ${path}`);
+  assert.doesNotMatch(header, /<button|createPortal|useState/);
 });
 
 test('IIIF derives its image body and dimensions from a canonical record', () => {
@@ -190,27 +201,43 @@ test('owner review is audited and exports preservation records', () => {
   assert.doesNotMatch(archiveExport, /data\/gallery|gallery-images/);
 });
 
-test('modal surfaces trap focus and restore it when closed', () => {
-  const hook = readFileSync(join(root, 'hooks/useModalFocus.ts'), 'utf8');
-  assert.match(hook, /event\.key !== "Tab"/);
-  assert.match(hook, /previouslyFocused/);
-  assert.match(hook, /closeRef\.current/);
+test('the story data stands on clippings that are on show', async () => {
+  const { life, cropBySlug, portrait, portraitCaption, milePhotograph, milePhotographCaption, portraitSlug, milePhotographSlug, recordSlug } =
+    await import('../data/knowledge/chapters.ts');
+  const shown = new Map(
+    articleFiles.map(file => [file.replace(/\.md$/, ''), file]).filter(([, file]) => !hidden.includes(frontmatter(file).status)),
+  );
+  const plain = text => text.replace(/[*_`]/g, '').replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').toLowerCase();
+
+  assert.ok(life.length >= 10);
+  assert.deepEqual(life.map(stop => stop.year), life.map(stop => stop.year).toSorted((a, b) => a - b), 'his life must run in order');
+  for (const stop of life) {
+    assert.ok(stop.sources.length > 0, `${stop.id} must name its clipping`);
+    for (const slug of stop.sources) assert.ok(shown.has(slug), `${stop.id} rests on ${slug}, which is not on show`);
+    const words = stop.sources.map(slug => plain(readFileSync(join(articleDir, shown.get(slug)), 'utf8'))).join(' ');
+    for (const [, quote] of `${stop.headline} ${stop.text}`.matchAll(/\u201c([^\u201d]+)\u201d/g)) {
+      assert.ok(words.includes(plain(quote).replace(/[.,]$/, '')), `${stop.id} quotes "${quote}", which its clippings do not say`);
+    }
+  }
+  for (const slug of [portraitSlug, milePhotographSlug, recordSlug, ...Object.keys(cropBySlug)]) assert.ok(shown.has(slug), `${slug} is not on show`);
+  for (const crop of [portrait, portraitCaption, milePhotograph, milePhotographCaption, ...life.map(stop => stop.crop), ...Object.values(cropBySlug)]) {
+    assert.ok(existsSync(join(root, 'public', crop.src)), `${crop.src} is missing`);
+    assert.ok(crop.reads.length > 10, `${crop.src} needs its words typed out`);
+  }
+  for (const stop of life.filter(stop => stop.year > 1949)) assert.match(stop.doubt, /could be another man/);
 });
 
-test('living-history pages preserve evidence boundaries', () => {
-  const people = readFileSync(join(root, 'app/people/page.tsx'), 'utf8');
-  const profile = readFileSync(join(root, 'app/people/[slug]/page.tsx'), 'utf8');
-  const timeline = readFileSync(join(root, 'app/timeline/page.tsx'), 'utf8');
+test('pages say what is not known and never bring back withdrawn claims', () => {
+  const front = readFileSync(join(root, 'app/page.tsx'), 'utf8');
+  const race = readFileSync(join(root, 'app/half-mile/page.tsx'), 'utf8');
   const chapters = readFileSync(join(root, 'data/knowledge/chapters.ts'), 'utf8');
-  assert.match(people, /No family tree has been invented/);
-  assert.match(profile, /Family relationships remain open research/);
-  assert.match(profile, /listPublicGalleryRecords/);
-  assert.doesNotMatch(timeline, /fetch\(['"]\/api\/articles/);
-  assert.doesNotMatch(timeline, /article\.slug\.startsWith\("1957-"\)/);
-  assert.match(timeline, /miscatalogued as 1957 has been withdrawn/);
-  assert.match(timeline, /article\.slug\.includes\("olympic-games"\)/);
+  assert.match(front, /What we still don/);
+  assert.match(front, /No clipping says/);
+  assert.match(race, /our guess at how it looked/);
+  assert.match(race, /Morning Tribune/);
   assert.doesNotMatch(chapters, /1957-/);
   assert.doesNotMatch(chapters, /olympic-games/);
+  assert.doesNotMatch(front + chapters, /family'?s? highlighter/i);
 });
 
 test('article dates derive from their canonical catalogue filename', () => {
@@ -227,25 +254,36 @@ test('public discovery and keyboard access are first-class', () => {
   assert.match(layout, /href="#main-content"/);
   assert.equal((layout.match(/<main/g) || []).length, 0, 'root layout must not nest main landmarks');
   assert.match(styles, /prefers-reduced-motion: reduce/);
+  assert.match(styles, /:focus-visible/);
   assert.match(robots, /\/studio/);
   assert.match(sitemap, /getAllArticles/);
-  assert.match(sitemap, /listPublicGalleryRecords/);
-  assert.doesNotMatch(layout, /og-image\.jpg/);
+  const shareImage = layout.match(/\/share\/[a-z0-9-]+\.jpg/)?.[0];
+  assert.ok(shareImage && existsSync(join(root, 'public', shareImage)), 'the picture shown when the link is shared must exist');
 });
 
-test('family upload selection is bounded before transmission', () => {
-  const form = readFileSync(join(root, 'app/contribute/contribution-form.tsx'), 'utf8');
-  assert.match(form, /selected\.slice\(0, 12\)/);
-  assert.match(form, /25 \* 1024 \* 1024/);
-  assert.match(form, /aria-busy=\{busy\}/);
-  assert.match(form, /role="alert"/);
+test('family photographs of unnamed people are kept out of search engines', () => {
+  for (const file of ['app/gallery/page.tsx', 'app/gallery/[id]/page.tsx', 'app/gallery/ai-versions/page.tsx']) {
+    assert.match(readFileSync(join(root, file), 'utf8'), /robots: \{ index: false/);
+  }
+  assert.doesNotMatch(readFileSync(join(root, 'app/sitemap.ts'), 'utf8'), /listPublicGalleryRecords|"\/gallery/);
+});
+
+test('memories are bounded before they are stored', () => {
+  const room = readFileSync(join(root, 'app/remember/memory-room.tsx'), 'utf8');
+  const route = readFileSync(join(root, 'app/api/memories/route.ts'), 'utf8');
+  assert.match(room, /LONGEST_RECORDING = 300/);
+  assert.match(room, /maxLength=\{8000\}/);
+  assert.match(room, /aria-busy=\{busy\}/);
+  assert.match(room, /role="alert"/);
+  assert.match(route, /1024 \* 1024/);
 });
 
 test('biography does not outrun the reviewed evidence', () => {
   const about = readFileSync(join(root, 'app/about/page.tsx'), 'utf8');
   assert.doesNotMatch(about, /Active 1936-1957|Transitions to sports administration|Mentors younger athletes|benchmark for future generations/);
-  assert.match(about, /What remains unknown/);
-  assert.match(about, /later hockey reports/i);
+  assert.match(about, /Is it always the same man\?/);
+  assert.match(about, /After the war we can&rsquo;t be sure/);
+  assert.match(about, /What we got wrong/);
 });
 
 test('gallery keeps every public variation in canonical storage with explicit provenance', () => {
@@ -295,55 +333,45 @@ test('public family identifications are explicit, reversible, and auditable', ()
   assert.match(archiveExport, /publicIdentityTagEvents/);
 });
 
-test('guided story keeps evidence and uncertainty visible', () => {
-  const story = readFileSync(join(root, 'app/story/page.tsx'), 'utf8');
-  assert.match(story, /Show me the evidence/);
-  assert.match(story, /Two direct reports give 2:06 4\/5/);
-  assert.match(story, /Published source/);
-  assert.match(story, /runningTwo\.date/);
-  assert.match(story, /Memory Room/);
+test('the race page gives both printed times and says which one it uses', () => {
+  const race = readFileSync(join(root, 'app/half-mile/page.tsx'), 'utf8');
+  assert.match(race, /2 min 5 4\/5 sec/);
+  assert.match(race, /We use/);
+  assert.match(race, /SourceLinks/);
+  assert.match(race, /href="\/remember"/);
 });
 
-test('museum interoperability and offline premiere protect public-only content', () => {
+test('museum interoperability and the offline copy hold public pages only', () => {
   const iiif = readFileSync(join(root, 'app/api/iiif/[id]/manifest/route.ts'), 'utf8');
   const worker = readFileSync(join(root, 'public/sw.js'), 'utf8');
   const offlineRegister = readFileSync(join(root, 'components/offline-register.tsx'), 'utf8');
   assert.match(iiif, /iiif\.io\/api\/presentation\/3\/context\.json/);
   assert.match(iiif, /Archive manifest and checksums/);
-  assert.match(worker, /\/story/);
-  assert.match(worker, /"\/api\/"/);
-  assert.match(worker, /"\/memory-receipt"/);
+  assert.match(worker, /"\/half-mile"/);
+  for (const path of ['/api/', '/studio', '/memory-receipt', '/contribution-receipt', '/remember']) assert.ok(worker.includes(`"${path}"`));
   assert.match(worker, /private\|no-store/);
   assert.doesNotMatch(worker, /url\.pathname\.startsWith\("\/_next\/"\)/);
   assert.match(offlineRegister, /updateViaCache: "none"/);
   assert.match(offlineRegister, /registration\.update\(\)/);
 });
 
-test('family launch surfaces share safely without exposing private memory content', () => {
+test('receipts and totals never expose what somebody wrote', () => {
   const stats = readFileSync(join(root, 'app/api/memories/stats/route.ts'), 'utf8');
   const receipt = readFileSync(join(root, 'app/memory-receipt/[token]/receipt-status.tsx'), 'utf8');
-  const share = readFileSync(join(root, 'components/share-family.tsx'), 'utf8');
-  const storyControls = readFileSync(join(root, 'app/story/story-controls.tsx'), 'utf8');
   assert.doesNotMatch(stats, /claimantName|claimantContact|proposedName|story:/);
   assert.match(stats, /groupBy\(memorySubmissions\.kind\)/);
-  assert.match(receipt, /\/api\/memories\/\$\{token\}/);
-  assert.match(share, /navigator\.share/);
-  assert.match(share, /wa\.me/);
-  assert.match(storyControls, /story-mode/);
+  assert.match(receipt, /\/api\/memories\/\$\{encodeURIComponent\(token\)\}/);
+  assert.doesNotMatch(receipt, /receipt\.(?:story|name|claimant|contact)/);
 });
 
-test('one comparison instrument is visible in both public and private featured-image galleries', () => {
+test('the family studio compares a source with its variations side by side', () => {
   const compare = readFileSync(join(root, 'components/restoration-compare.tsx'), 'utf8');
-  const modal = readFileSync(join(root, 'app/gallery/page.tsx'), 'utf8');
   const studio = readFileSync(join(root, 'app/studio/studio.tsx'), 'utf8');
   assert.match(compare, /type="range"/);
   assert.match(compare, /sourceLabel = "Source"/);
   assert.match(compare, />Split<|>Split\s*</);
   assert.match(compare, />Study<|>Study\s*</);
   assert.match(compare, /requestFullscreen/);
-  assert.match(modal, /<RestorationCompare/);
-  assert.match(modal, /All images and variations/);
-  assert.match(modal, /aria-label="Compare source and selected variation"/);
   assert.match(studio, /<RestorationCompare/);
   assert.match(studio, /Featured image and all AI variations/);
   assert.match(studio, /aria-label="Compare source and selected variation"/);
@@ -353,7 +381,8 @@ test('one comparison instrument is visible in both public and private featured-i
 
 test('restoration makes source-safe current-model commissioning explicit', () => {
   const studio = readFileSync(join(root, 'app/studio/studio.tsx'), 'utf8');
-  const contribute = readFileSync(join(root, 'app/contribute/contribution-form.tsx'), 'utf8');
+  const contribute = readFileSync(join(root, 'app/api/contribute/route.ts'), 'utf8');
+  const room = readFileSync(join(root, 'app/remember/memory-room.tsx'), 'utf8');
   assert.match(studio, /Clean & preserve/);
   assert.match(studio, /Repair damage/);
   assert.match(studio, /Explore colour/);
@@ -362,10 +391,8 @@ test('restoration makes source-safe current-model commissioning explicit', () =>
   assert.match(studio, /Source locked/);
   assert.match(studio, /Review the exact prompt before commissioning/);
   assert.doesNotMatch(studio, /Advanced engine choice/);
-  assert.match(contribute, /name="restorationPreference"/);
-  assert.match(contribute, /name="aiProcessingConsent"/);
-  assert.match(contribute, /May the archive create a private AI restoration study/);
-  assert.match(contribute, /Preserve only selected/);
+  assert.match(contribute, /aiConsentGranted \? "granted" : "declined"/);
+  assert.doesNotMatch(room, /aiProcessingConsent|restorationPreference/, 'the public form never asks for or grants AI processing');
 });
 
 test('current image-model contract is versioned and preservation constrained', () => {

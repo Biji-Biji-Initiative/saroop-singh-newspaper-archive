@@ -1,14 +1,14 @@
-import type { MetadataRoute } from 'next';
+import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Saroop Singh Archive',
-    short_name: 'SS Archive',
-    description: 'A family-led archive of Saroop Singh, documented in athletics in pre-war Malaya.',
-    start_url: '/',
-    display: 'standalone',
-    background_color: '#f6f1e8',
-    theme_color: '#17241d',
-    icons: [{ src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml' }],
+    name: "Saroop Singh Archive",
+    short_name: "Saroop Singh",
+    description: "Saroop Singh's story, told from the newspaper clippings that name him.",
+    start_url: "/",
+    display: "standalone",
+    background_color: "#ecece9",
+    theme_color: "#ecece9",
+    icons: [{ src: "/favicon.svg", sizes: "any", type: "image/svg+xml" }],
   };
 }

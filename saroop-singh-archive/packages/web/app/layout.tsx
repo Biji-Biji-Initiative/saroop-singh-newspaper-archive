@@ -1,94 +1,58 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Geist, Geist_Mono } from "next/font/google";
+import { League_Gothic, Libre_Caslon_Text } from "next/font/google";
 import "./globals.css";
-import { Header } from '@/components/layout/header';
-import { Footer } from '@/components/layout/footer';
-import { Providers } from './providers';
-import { Suspense } from 'react';
-import { OfflineRegister } from '@/components/offline-register';
-import { SITE_ORIGIN } from '@/lib/site';
+import { Header } from "@/components/layout/header";
+import { Footer } from "@/components/layout/footer";
+import { OfflineRegister } from "@/components/offline-register";
+import { SITE_ORIGIN } from "@/lib/site";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
+// League Gothic revives a 1903 newspaper headline face; Caslon was the ordinary book and news text of the time.
+const gothic = League_Gothic({ variable: "--font-gothic", subsets: ["latin"] });
+const caslon = Libre_Caslon_Text({ variable: "--font-caslon", subsets: ["latin"], weight: "400" });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-const archiveSerif = Cormorant_Garamond({
-  variable: "--font-archive-serif",
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-});
+const description =
+  "Saroop Singh set the Selangor half-mile record in Kuala Lumpur in July 1937. His story, told from the newspaper clippings that name him.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_ORIGIN),
   title: {
-    template: '%s | Saroop Singh Archive',
-    default: 'Saroop Singh Archive | Runner in Pre-war Malaya',
+    template: "%s | Saroop Singh",
+    default: "Saroop Singh, runner. Kuala Lumpur, 1937",
   },
-  description: 'A family-led archive of Saroop Singh, a Sikh middle-distance runner documented in athletics in pre-war Malaya.',
-  keywords: ['Saroop Singh', 'Malayan athletics', 'historical archive', 'newspaper clippings', 'sports history'],
-  authors: [{ name: 'Saroop Singh Archive' }],
-  manifest: '/manifest.webmanifest',
-  openGraph: { type: 'website', locale: 'en_US', siteName: 'Saroop Singh Archive' },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Saroop Singh Archive',
-    description: 'A family-led archive of a runner documented in pre-war Malaya',
+  description,
+  manifest: "/manifest.webmanifest",
+  openGraph: {
+    type: "website",
+    locale: "en_GB",
+    siteName: "Saroop Singh Archive",
+    title: "Saroop Singh, runner. Kuala Lumpur, 1937",
+    description,
+    images: [{ url: "/share/saroop-singh.jpg", width: 1200, height: 630, alt: "Saroop Singh in his running vest, from the Straits Times of 19 July 1937" }],
   },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      'max-video-preview': -1,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
-    },
-  },
+  twitter: { card: "summary_large_image" },
+  robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = {
-  width: 'device-width',
+  width: "device-width",
   initialScale: 1,
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#1a202c' },
-  ],
+  viewportFit: "cover",
+  themeColor: "#ecece9",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${archiveSerif.variable}`}
-      suppressHydrationWarning
-    >
-      <body className="antialiased bg-white text-gray-900 overflow-x-hidden">
-        <a href="#main-content" className="skip-link">Skip to archive content</a>
+    <html lang="en" className={`${gothic.variable} ${caslon.variable}`}>
+      <body>
+        <a href="#main-content" className="skip-link">Skip to the page</a>
         <OfflineRegister />
-        <Providers>
-          <div className="flex flex-col min-h-screen">
-            <Suspense fallback={null}>
-              <Header />
-            </Suspense>
-            <div id="main-content" className="flex-1" tabIndex={-1}>
-              {children}
-            </div>
-            <Suspense fallback={null}>
-              <Footer />
-            </Suspense>
+        <div className="flex min-h-dvh flex-col">
+          <Header />
+          <div id="main-content" className="flex-1" tabIndex={-1}>
+            {children}
           </div>
-        </Providers>
+          <Footer />
+        </div>
       </body>
     </html>
   );

@@ -1,34 +1,81 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Download, FileCheck2, ImagePlus, ShieldCheck } from "lucide-react";
+import { displaySizes } from "@/lib/photograph-display";
 import { getPublicGalleryRecord, listPublicGalleryRecords } from "@/lib/public-gallery";
-import { displayUrl } from "@/lib/photograph-display";
-import { CompareStudio } from "./compare-studio";
-import { PublicIdentityImage } from "./public-identity-image";
 
 export const revalidate = 3600;
+
+type Props = { params: Promise<{ id: string }> };
 
 export async function generateStaticParams() {
   return (await listPublicGalleryRecords()).map(record => ({ id: record.id }));
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
-  const { id } = await params; const collection = await getPublicGalleryRecord(id);
-  if (!collection) return { title: "Photograph not found", robots: { index: false, follow: false } };
-  return { title: collection.title, description: collection.description, alternates: { canonical: `/gallery/${id}` }, openGraph: { images: [collection.originalImageUrl] } };
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { id } = await params;
+  const record = await getPublicGalleryRecord(id);
+  if (!record) return { title: "Photograph not found", robots: { index: false, follow: false } };
+  return { title: record.title, description: record.description, alternates: { canonical: `/gallery/${id}` }, robots: { index: false, follow: true } };
 }
 
-export default async function CollectionPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params; const collection = await getPublicGalleryRecord(id); if (!collection) notFound();
-  const title = collection.title;
-  const original = collection.original;
-  return <main className="min-h-screen bg-[#17241d] text-[#f8f1e4]">
-    <header className="border-b border-white/10"><div className="mx-auto max-w-7xl px-5 py-5 sm:px-8"><Link href="/gallery" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-stone-300 hover:text-white"><ArrowLeft className="h-4 w-4" /> Back to photographs</Link></div></header>
-    <section className="mx-auto max-w-7xl px-5 pb-10 pt-8 sm:px-8 sm:pb-16 sm:pt-12"><div className="grid gap-8 lg:grid-cols-[.72fr_1.28fr] lg:items-end"><div><p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[.2em] text-amber-300"><ShieldCheck className="h-4 w-4" /> Source-first collection record</p><h1 className="mt-5 font-serif text-5xl font-semibold leading-[.95] sm:text-7xl">{title}</h1><p className="mt-5 text-lg text-stone-300">{collection.date || "Date unknown"}{collection.familyMember ? ` · ${collection.familyMember}` : ""}</p>{collection.familyMember === "Saroop Singh" && <Link href="/people/saroop-singh" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-amber-300 underline decoration-amber-300/40 underline-offset-4">Explore Saroop Singh’s evidence profile</Link>}<p className="mt-6 max-w-xl leading-7 text-stone-400">{collection.description}</p></div><PublicIdentityImage src={displayUrl(collection)} alt={`${title}, best available source file`} identityTags={collection.identityTags} /></div></section>
-    <section className="border-y border-white/10 bg-black/15"><div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16"><div className="mb-7 max-w-3xl"><p className="text-xs font-semibold uppercase tracking-[.2em] text-amber-300">Variation laboratory</p><h2 className="mt-3 font-serif text-4xl sm:text-6xl">Compare without confusing source and variation.</h2><p className="mt-4 leading-7 text-stone-400">The preserved source is always shown first. Every explicitly published variation can be inspected against it, with its provenance clearly labelled. No derivative replaces the source.</p></div><CompareStudio originalUrl={collection.originalImageUrl} title={title} studies={collection.studies} /></div></section>
-    <section className="mx-auto grid max-w-7xl gap-6 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-[1.2fr_.8fr]"><div className="rounded-[2rem] bg-[#f6f1e8] p-6 text-[#17241d] sm:p-9"><p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[.18em] text-emerald-800"><FileCheck2 className="h-4 w-4" /> Preservation record</p><h2 className="mt-4 font-serif text-4xl">The source file is the authority.</h2><p className="mt-4 text-sm leading-6 text-neutral-600">Best available source file. This digital file may be a scan, screenshot, or crop; its relationship to a physical original is recorded where known.</p><dl className="mt-7 grid gap-5 text-sm sm:grid-cols-2"><div className="min-w-0"><dt className="text-neutral-500">Source file</dt><dd className="mt-1 break-words font-semibold">{original.filename}</dd></div><div><dt className="text-neutral-500">File size</dt><dd className="mt-1 font-semibold">{(original.bytes / 1024).toFixed(0)} KB · {original.mimeType}</dd></div>{original.sha256 && <div className="sm:col-span-2"><dt className="text-neutral-500">SHA-256 fixity</dt><dd className="mt-1 break-all font-mono text-xs">{original.sha256}</dd></div>}<div><dt className="text-neutral-500">Date confidence</dt><dd className="mt-1 font-semibold">{collection.dateConfidence}</dd></div><div><dt className="text-neutral-500">Public comparison outputs</dt><dd className="mt-1 font-semibold">{collection.studies.length}</dd></div><div className="sm:col-span-2"><dt className="text-neutral-500">Rights and reuse</dt><dd className="mt-1 font-semibold">{collection.rights}</dd></div></dl><a href={collection.originalImageUrl} download className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-full bg-[#17241d] px-6 font-semibold text-white"><Download className="h-5 w-5" /> Download source file</a></div>
-      <aside className="rounded-[2rem] border border-amber-300/20 bg-amber-300 p-6 text-[#17241d] sm:p-9"><ImagePlus className="h-8 w-8" /><h2 className="mt-6 font-serif text-4xl leading-none">Who is here? What happened that day?</h2><p className="mt-5 leading-7 text-amber-950/75">Family knowledge is part of the archive. Add names, corrections, another print, or the story remembered at home.</p><Link href={`/remember?subject=${collection.id}&kind=identify`} className="mt-8 inline-flex min-h-12 items-center rounded-full bg-[#17241d] px-6 font-semibold text-white">Identify someone</Link>{collection.hasIiifManifest && <a href={`/api/iiif/${collection.id}/manifest`} className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">IIIF museum manifest</a>}</aside>
-    </section>
-  </main>;
+export default async function PhotographPage({ params }: Props) {
+  const { id } = await params;
+  const record = await getPublicGalleryRecord(id);
+  if (!record) notFound();
+  const sizes = displaySizes(record.original.sha256);
+  const largest = sizes?.[sizes.length - 1];
+  const printed = /newspaper|straits times/i.test(record.sourceProvenance);
+
+  return (
+    <main className="page pb-20 pt-6 sm:pt-10">
+      <p className="gothic text-xl"><Link className="inline-flex min-h-11 items-center" href="/gallery"><span className="link">All the photographs</span></Link></p>
+      <h1 className="headline mt-1 max-w-4xl text-5xl sm:text-7xl">{record.title.replace(" — ", ", ")}</h1>
+      <div className="mt-7 grid gap-10 min-[900px]:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] min-[900px]:items-start">
+        <div className="relative">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={largest?.src || record.originalImageUrl}
+            srcSet={sizes?.map(size => `${size.src} ${size.width}w`).join(", ")}
+            sizes="(min-width: 900px) 48rem, 100vw"
+            width={largest?.width || record.original.width || undefined}
+            height={largest?.height || record.original.height || undefined}
+            alt={record.title}
+            className="block h-auto w-full"
+          />
+          {record.identityTags.map(tag => tag.anchorX !== null && tag.anchorY !== null && (
+            <span
+              key={tag.id}
+              className="gothic pointer-events-none absolute -translate-x-1/2 bg-marker px-1.5 text-lg"
+              style={{ left: `${tag.anchorX / 100}%`, top: `${tag.anchorY / 100}%` }}
+            >
+              {tag.name}
+            </span>
+          ))}
+        </div>
+        <div>
+          {record.identityTags.length > 0 ? (
+            <p>Named by the family: {record.identityTags.map(tag => tag.name).join(", ")}.</p>
+          ) : printed ? (
+            <p>{record.description}</p>
+          ) : (
+            <p>Nobody has written down who this is, where it was taken or when. The archive doesn&rsquo;t know who holds the print.</p>
+          )}
+          <p className="mt-5">
+            <Link className="button button-marker" href={`/remember?photo=${record.id}`}>{printed ? "Add what you know" : "I know someone here"}</Link>
+          </p>
+          <p className="mt-6 text-base text-lead">{record.rights}</p>
+          <p className="mt-3 text-base">
+            <a className="link" href={record.originalImageUrl} download>Download the original file</a>, {Math.max(1, Math.round(record.original.bytes / 1024))} KB
+          </p>
+          {record.studies.length > 0 && (
+            <p className="doubt mt-8">
+              There are also {record.studies.length} versions of this one made with AI. They are guesses, not photographs.{" "}
+              <Link className="link" href={`/gallery/ai-versions#${record.id}`}>See them on their own page</Link>.
+            </p>
+          )}
+        </div>
+      </div>
+    </main>
+  );
 }

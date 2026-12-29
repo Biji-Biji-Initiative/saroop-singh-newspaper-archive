@@ -1,7 +1,10 @@
 ---
-title: "Nine Individual And Three Team Entries for All-Malayan Cross-Country Race"
-date: 1940-02-05
-publication: Unknown Newspaper
+title: Saroop Singh is entered for the All-Malayan cross-country race at Ipoh
+headline: Only Three Teams Entered For Race
+date: 1940-02-06
+date_text: 6 February 1940
+publication: Pinang Gazette and Straits Chronicle
+page: 11
 location: Ipoh
 people:
   - Saroop Singh
@@ -22,7 +25,10 @@ tags:
 image: /images/1940-02-05_pinang-gazette_only-three-teams-entered.jpg
 status: withdrawn
 canonical_of: 1940-02-05_pinang-gazette-straits-chronicle_only-three-teams-entered-for-race
-withdrawn_reason: This entry reused the Pinang Gazette and Straits Chronicle source capture and duplicated its team-entry report. Its former Unknown Newspaper attribution and divergent OCR spelling were not independently supported.
+withdrawn_reason: This entry uses the same picture as the Pinang Gazette and Straits Chronicle record of 6 February 1940, so it is not a separate clipping. No unknown newspaper is involved.
+summary: This entry uses the same picture as the article that enters Saroop Singh for the race at Ipoh.
+doubts:
+  - This entry's earlier title, "Nine Individual And Three Team Entries", is not printed on this picture. It belongs to the Straits Times report of 7 February 1940 about the same race.
 ---
 
-This withdrawn catalogue entry is retained only as an audit record. It reused the source capture assigned to the 5 February 1940 Pinang Gazette and Straits Chronicle report and did not establish a separate newspaper issue. The public route redirects to the canonical record; the former OCR-derived wording is not retained as evidence.
+This record is kept only so that old links still work. It uses the same picture as the Pinang Gazette and Straits Chronicle clipping of 6 February 1940, where the full text can be read.

@@ -1,8 +1,231 @@
-export const lifeChapters = [
-  { id: "emergence", years: "1936", start: 1936, end: 1936, eyebrow: "The first dated result", title: "A name enters the record", summary: "The Straits Times of 18 July 1936 lists Saroop Singh third in a one-mile result. The clipping mentions V.I.O.B.A.; it does not establish student status.", evidence: "Contemporary newspaper result", featuredSlug: "1936-07-18_straits-times_athletic-results-saroop-singh" },
-  { id: "record", years: "1937", start: 1937, end: 1937, eyebrow: "The record season", title: "The half-mile changes everything", summary: "A dense run of July reports records a Selangor half-mile victory and state-record performance, including a published photograph of the winner.", evidence: "Multiple contemporary reports", featuredSlug: "1937-07-18_straits-times_selangor-athletic-meeting-saroop-singh-record" },
-  { id: "malaya", years: "1938", start: 1938, end: 1938, eyebrow: "Running for Selangor", title: "From state meetings to a wider stage", summary: "The archive follows Saroop Singh into the Selangor medley relay at Seremban and another Selangor Amateur Athletic Association meeting in Kuala Lumpur.", evidence: "Contemporary reports", featuredSlug: "1938-06-17_singapore-free-press_athletic-sports-at-seremban" },
-  { id: "endurance", years: "1939–1940", start: 1939, end: 1940, eyebrow: "Endurance and range", title: "Cross-country, six miles, and another championship", summary: "Records move beyond the track to inter-club cross-country and a six-mile trial; an August 1940 report names Saroop Singh individual champion at St. John Ambulance Brigade sports.", evidence: "Multiple contemporary reports", featuredSlug: "1940-08-07_straits-times_st-john-ambulance-brigade-sports-saroop-singh" },
-  { id: "community", years: "1949", start: 1949, end: 1949, eyebrow: "Community sport", title: "The record widens beyond individual competition", summary: "Post-war clippings associate Saroop Singh with the first Malayan Sikh Ladies Athletic Meet and a Selangor Sikh sporting visit to Singapore.", evidence: "Contemporary community reports", featuredSlug: "1949-04-17_indian-daily-mail_first-malayan-sikh-ladies-athletic-meet" },
-  { id: "later", years: "1953–1954", start: 1953, end: 1954, eyebrow: "Still on the field?", title: "Hockey and a question of identity", summary: "Two later match reports name a Saroop Singh scoring in Selangor hockey. The match facts are clear; the archive has not yet proved that this is the same Saroop Singh.", evidence: "Contemporary reports; identity requires corroboration", featuredSlug: "1953-06-04_singapore-standard_selangor-hockey" },
-] as const;
+/**
+ * What the newspapers say about Saroop Singh, in the order it happened.
+ *
+ * Every line was read from the scan it names in `sources`, not from the typed
+ * catalogue, and `doubt` says what the scan leaves open. The front page, the
+ * half-mile page and the map all read this one list.
+ */
+export type Crop = { src: string; width: number; height: number; reads: string };
+
+export type LifeEvent = {
+  id: string;
+  year: number;
+  when: string;
+  /** "won" and "ran" need a printed result. "named" is a team or entry list only. */
+  kind: "won" | "ran" | "named" | "gave";
+  place?: "Kuala Lumpur" | "Seremban" | "Ipoh" | "Singapore";
+  headline: string;
+  result?: string;
+  text: string;
+  doubt?: string;
+  crop: Crop;
+  sources: string[];
+};
+
+const crop = (name: string, width: number, height: number, reads: string): Crop => ({
+  src: `/clippings/${name}.webp`,
+  width,
+  height,
+  reads,
+});
+
+export const portrait = crop("portrait", 353, 438, "Newspaper photograph of Saroop Singh, a young man with a moustache, in a running vest marked V.I.O.B.A.");
+export const portraitCaption = crop("portrait-caption", 329, 61, "Saroop Singh, winner of the half-mile in the Selangor championships, in State record time.");
+export const portraitSlug = "1937-07-19_straits-times_saroop-singh-half-mile-winner-state-record-photo";
+
+export const milePhotograph = crop("mile-photograph", 549, 713, "Newspaper photograph of two runners, arms round each other's shoulders. M. Thomas, on the left, wears number 57. Saroop Singh, on the right, wears number 48 and a V.I.O.B.A. vest.");
+export const milePhotographCaption = crop("mile-photograph-caption", 543, 40, "M. Thomas and Saroop Singh (V.I.O.B.A.) second and first respectively in the mile race at Kuala Lumpur.");
+export const milePhotographSlug = "unknown-date_tribune_mile-race-winners-photo";
+
+export const recordSlug = "1937-07-17_unknown-newspaper_selangor-athletic-championships-sikh-runner-record";
+export const recordHeadline = crop("record-headline", 373, 175, "Selangor Athletic Championships. Sikh Runner's State Record For Half-Mile.");
+
+export const life: LifeEvent[] = [
+  {
+    id: "mile-1936",
+    year: 1936,
+    when: "18 July 1936",
+    kind: "ran",
+    headline: "Third in the mile",
+    text: "The first time the archive finds him. M. Thomas won, Sajjan Singh was second and Saroop Singh was third. Thomas's name keeps turning up beside his until 1940.",
+    doubt: "The clipping doesn't show which sports meeting this was, and the winner's time is hard to read.",
+    crop: crop("mile-1936", 283, 60, "1 Mile: M. Thomas, Sajjan Singh, Saroop Singh."),
+    sources: ["1936-07-18_straits-times_athletic-results-saroop-singh"],
+  },
+  {
+    id: "mile-1937",
+    year: 1937,
+    when: "Friday 16 July 1937",
+    kind: "won",
+    place: "Kuala Lumpur",
+    headline: "First in the mile",
+    result: "4 min 46 4/5 sec",
+    text: "He won it on the first day of the Selangor championships. The half-mile was the next day.",
+    crop: crop("mile-1937", 309, 34, "One mile: Saroop Singh; time 4 min 46 4/5 sec."),
+    sources: ["1937-07-17_singapore-free-press_selangor-aa-meeting-opens"],
+  },
+  {
+    id: "half-mile-1937",
+    year: 1937,
+    when: "Saturday 17 July 1937",
+    kind: "won",
+    place: "Kuala Lumpur",
+    headline: "The half-mile record",
+    result: "2 min 6 4/5 sec",
+    text: "He took one second off Fauja Singh's Selangor record, the only one broken at the meeting, the Straits Times said. It liked how he ran too: “a beautifully easy action and an effortless stride with plenty in reserve at the finish.”",
+    crop: recordHeadline,
+    sources: [
+      "1937-07-18_straits-times_selangor-athletic-meeting-saroop-singh-record",
+      recordSlug,
+      portraitSlug,
+    ],
+  },
+  {
+    id: "malayan-1937",
+    year: 1937,
+    when: "July 1937, the week after",
+    kind: "named",
+    place: "Kuala Lumpur",
+    headline: "“A strong opponent”",
+    text: "The Malayan championships were next. A columnist signing himself Achilles matched him against Private Clubb, who held the Malayan half-mile record of 2 min 2 sec.",
+    doubt: "The archive has no report of that race, so we don't know how he did, or whether he ran.",
+    crop: crop("olympics-1937", 233, 47, "Pte. Clubb will meet a strong opponent in the Sikh runner, Saroop Singh."),
+    sources: ["unknown-date_unknown-newspaper_malaya-tokyo-olympics-saroop-singh-mention"],
+  },
+  {
+    id: "railway-1937",
+    year: 1937,
+    when: "Monday 2 August 1937",
+    kind: "won",
+    place: "Kuala Lumpur",
+    headline: "First in the mile and the quarter-mile",
+    text: "Two wins at the annual sports of the Federated Malay States Railways. The Free Press said he “ran beautifully”.",
+    crop: crop("railway-1937", 553, 102, "Saroop Singh, the Selangor half-mile champion, ran beautifully to annex the mile and quarter mile events."),
+    sources: [
+      "1937-08-03_singapore-free-press_fmsr-annual-sports",
+      "1937-08-03_straits-times_fmsr-sports-wong-swee-chew-individual-champion",
+    ],
+  },
+  {
+    id: "relay-1938",
+    year: 1938,
+    when: "June 1938",
+    kind: "named",
+    place: "Seremban",
+    headline: "Picked to run for Selangor",
+    text: "He is the first name in Selangor's medley relay team against Negri Sembilan.",
+    doubt: "This is the team list, printed before the match. The archive has no result.",
+    crop: crop("relay-1938", 320, 82, "Medley relay mile: Selangor, Saroop Singh, Thon Gohn Yen, F. De Jong and Mohamed Idris."),
+    sources: ["1938-06-17_singapore-free-press_athletic-sports-at-seremban"],
+  },
+  {
+    id: "entries-1938",
+    year: 1938,
+    when: "8 and 9 July 1938",
+    kind: "named",
+    headline: "Entered for three races",
+    text: "The quarter-mile, the half-mile and the mile, all at the Selangor championships, a year after his record.",
+    doubt: "This is the list of entries. The archive has no results.",
+    crop: crop("entries-1938", 257, 63, "One Mile: A. Amafugi, T. E. de Silva, Fauja Singh, Jalal Din, H. Jan, Lum Weng, M. Rhienus, Saroop Singh, A. Theaivendiram, M. Thomas, Wong Fook San."),
+    sources: ["1938-06-30_malaya-tribune_saaa-meeting"],
+  },
+  {
+    id: "cross-country-1939",
+    year: 1939,
+    when: "Sunday 5 February 1939",
+    kind: "named",
+    headline: "Number 6, five miles",
+    text: "Selangor Harriers against the Police Depot, starting and ending at Sulaiman Bridge. The Straits Times called it the first inter-club cross-country run to be held in Malaya.",
+    doubt: "The paper printed the teams beforehand. The archive has no result.",
+    crop: crop("cross-country-1939", 268, 101, "Selangor Harriers: 1, M. Thomas 2, R. Henderson, 3, W. E. L. Fletcher, 4, Chia Kim, 5, M. Baharun, 6, Saroop Singh."),
+    sources: ["1939-02-03_straits-times_inter-club-cross-country-race"],
+  },
+  {
+    id: "trial-1940",
+    year: 1940,
+    when: "Saturday 27 January 1940",
+    kind: "named",
+    headline: "“Well-known distance runners”",
+    text: "The Harriers met the Police Depot again, over about six miles. The Pinang Gazette put his name first among Selangor's distance men.",
+    doubt: "Printed on the day of the race. The archive has no result.",
+    crop: crop("trial-1940", 355, 111, "The Selangor Harriers, however, have a good number of well-known distance runners in Saroop Singh, M. Thomas and Thivenandiram."),
+    sources: ["1940-01-27_pinang-gazette-straits-chronicle_six-miles-trial-in-selangor"],
+  },
+  {
+    id: "ipoh-1940",
+    year: 1940,
+    when: "Saturday 10 February 1940",
+    kind: "named",
+    place: "Ipoh",
+    headline: "Named for the all-Malayan cross-country",
+    text: "Four reports in six days list him for the Selangor Harriers. The race was to leave Ipoh Town Hall at six in the morning.",
+    doubt: "None of the four says what happened on the day.",
+    crop: crop("harriers-1940", 329, 48, "Edgar de Silva, and Saroop Singh, budding long distance runners who are well known in athletic circles."),
+    sources: [
+      "1940-02-02_straits-times_selangor-harriers-to-compete-at-ipoh",
+      "1940-02-03_pinang-gazette-straits-chronicle_selangor-harriers-for-ipoh",
+      "1940-02-05_pinang-gazette-straits-chronicle_only-three-teams-entered-for-race",
+      "1940-02-07_straits-times_cross-country-race-on-saturday",
+    ],
+  },
+  {
+    id: "railway-1940",
+    year: 1940,
+    when: "Monday 5 August 1940",
+    kind: "won",
+    headline: "Champion of the railway sports",
+    text: "Three years after the mile and the quarter-mile, he took the individual championship cup at the same railway's annual sports.",
+    crop: crop("railway-1940", 415, 81, "Saroop Singh won the individual championship cup, while the Mechanical Department won the General Manager's shield for tug-of-war."),
+    sources: ["1940-08-07_straits-times_st-john-ambulance-brigade-sports-saroop-singh"],
+  },
+  {
+    id: "cup-1949",
+    year: 1949,
+    when: "17 April 1949",
+    kind: "gave",
+    place: "Kuala Lumpur",
+    headline: "A cup for the women",
+    text: "Mr. Saroop Singh of the Malayan Railway gave a cup for the first Malayan Sikh Ladies Athletic Meet, to be held at Sentul the next weekend.",
+    crop: crop("cup-1949", 334, 39, "Mr. Saroop Singh, Malayan Railway, Kuala Lumpur, A Cup."),
+    sources: ["1949-04-17_indian-daily-mail_first-malayan-sikh-ladies-athletic-meet"],
+  },
+  {
+    id: "tour-1949",
+    year: 1949,
+    when: "Christmas 1949",
+    kind: "named",
+    place: "Singapore",
+    headline: "Off to Singapore",
+    text: "A Saroop Singh is on the Selangor Sikh Union's list for a Christmas sports tour.",
+    doubt: "The list gives only the name. It could be another man.",
+    crop: crop("tour-1949", 366, 63, "Singh, Kharak Singh, Saroop Singh, G. Mohinder Singh, Ajit Singh."),
+    sources: ["1949-12-18_indian-daily-mail_selangor-sikh-sportsmen-singapore-visit"],
+  },
+  {
+    id: "hockey-1953",
+    year: 1953,
+    when: "June 1953 and November 1954",
+    kind: "named",
+    place: "Kuala Lumpur",
+    headline: "Is this him, playing hockey?",
+    text: "A Saroop Singh scored twice for the Selangor Sikhs in 1953 and once for the Selangor police in 1954.",
+    doubt: "Neither report says this is the runner. It could be another man. If you know, please tell us.",
+    crop: crop("hockey-1953", 452, 140, "Selangor Sikhs beat RAOC 5-2 at hockey today. Alagendra 2, Saroop Singh 2 and Joshi scored for Sikhs."),
+    sources: [
+      "1953-06-04_singapore-standard_selangor-hockey",
+      "1954-11-07_straits-times_johore-police-routed-at-kl",
+    ],
+  },
+];
+
+/** Crops for clippings that are not a stop in the story, so their pages open on his name too. */
+export const cropBySlug: Record<string, Crop> = {
+  ...Object.fromEntries(life.map(event => [event.sources[0], event.crop])),
+  "1937-07-18_straits-times_selangor-athletic-meeting-saroop-singh-record": crop("record-result", 287, 35, "880 yards: Saroop Singh 2 min. 6 4/5 sec., a new Selangor record."),
+  [recordSlug]: crop("record-praise", 348, 56, "Saroop Singh, the V.I.O.B.A. runner, earned the distinction of being the only competitor to break an existing Selangor record when on Saturday he lowered Fauja Singh's time of 2 min. 7 4/5 sec. for the half-mile by one second. The Sikh has a beautifully easy action and an effortless stride with plenty in reserve at the finish."),
+  [portraitSlug]: portraitCaption,
+  "1937-07-24_morning-tribune_half-mile-record-broken-at-selangor-aaa-meet": crop("record-tribune", 342, 162, "Only one record was broken, the half mile in which Saroop Singh knocked off a second from the existing record of 2 mins. 6 4/5 secs."),
+  [milePhotographSlug]: milePhotographCaption,
+  "1940-02-07_straits-times_cross-country-race-on-saturday": crop("ipoh-1940", 321, 81, "Selangor Harriers: A. Theivendiram, R. Henderson, Woodrow, R. S. Daubia, E. de Silva, Saroop Singh, A. Thomas, Bahrun, M. Thomas, Thavaraja, Katar Singh, Rajoo."),
+  "1954-11-07_straits-times_johore-police-routed-at-kl": crop("hockey-1954", 339, 69, "Selangor scores: Gian Singh (2), Balwant Singh (2), Saroop Singh and Shaw."),
+};

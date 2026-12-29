@@ -6,17 +6,13 @@ import test from "node:test";
 const root = new URL("..", import.meta.url).pathname;
 const read = (file) => readFileSync(join(root, file), "utf8");
 
-test("family uploads are guided, bounded, and clearly consented", () => {
-  const form = read("app/contribute/contribution-form.tsx");
-
-  assert.match(form, /Drop family photographs here or choose files/);
-  assert.match(form, /Step 2 of 4/);
-  assert.match(form, /Step 3 of 4 · Your choice/);
-  assert.match(form, /Step 4 of 4 · Who is contributing/);
-  assert.match(form, /onDrop=/);
-  assert.match(form, /selected\.slice\(0, 12\)/);
-  assert.match(form, /allowAiStudy, setAllowAiStudy/);
-  assert.match(form, /every result is labelled with its model and prompt record/);
+test("the public memory form is one short page with a plain promise about review", () => {
+  const room = read("app/remember/memory-room.tsx");
+  assert.match(room, /What do you remember\?/);
+  assert.match(room, /By sending it you agree that the family may keep it and read it/);
+  assert.match(room, /Nothing appears on this site until they have\s+reviewed it/);
+  assert.match(room, /href="\/privacy"/);
+  assert.doesNotMatch(room, /Step \d of \d/);
 });
 
 test("generation review features one image with a labelled source-and-study carousel", () => {
@@ -32,18 +28,16 @@ test("generation review features one image with a labelled source-and-study caro
 
 test("the public gallery keeps general prompt records scoped while the shared workspace can inspect them", () => {
   const loader = read("lib/public-gallery.ts");
-  const gallery = read("app/gallery/page.tsx");
+  const versions = read("app/gallery/ai-versions/page.tsx");
   const familyStudies = read("app/api/family/studies/route.ts");
 
   assert.match(loader, /provider: run\.provider/);
   assert.match(loader, /model: run\.model/);
   assert.match(loader, /promptVersion: run\.promptVersion/);
   assert.doesNotMatch(loader, /prompt:\s*run\.prompt/);
-  assert.match(gallery, /aria-label="Source and published image variations"/);
-  assert.match(gallery, /aria-label="Compare source and selected variation"/);
-  assert.match(gallery, /Now viewing/);
-  assert.match(gallery, /Exact prompt sent/);
-  assert.match(gallery, /No saved prompt exists for this earlier image/);
+  assert.match(versions, /Nobody kept a note of which program or instructions made it/);
+  assert.match(versions, /Program: \$\{study\.model\}/);
+  assert.doesNotMatch(versions, /prompt/i);
   assert.match(familyStudies, /prompt: recovered \? null : run\.prompt/);
   assert.match(familyStudies, /FAMILY_WORKSPACE_UNAVAILABLE/);
   assert.match(familyStudies, /Cache-Control": "private, no-store"/);

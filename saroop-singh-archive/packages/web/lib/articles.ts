@@ -43,6 +43,13 @@ export function getWithdrawnCanonicalSlug(slug: string): string | null {
     : null;
 }
 
+/** Old addresses that now lead to the better copy of the same clipping. */
+export function getWithdrawnArticles(): string[] {
+  return Object.keys(articleFiles)
+    .map(filePath => (filePath.split("/").pop() || "").replace(/\.md$/, ""))
+    .filter(slug => getWithdrawnCanonicalSlug(slug) !== null);
+}
+
 let parsedArticles: Article[] | null = null;
 
 // The corpus ships inside the image, so it is parsed once per process.
@@ -72,6 +79,11 @@ function readArticlesFromFileSystem(): Article[] {
         publication: data.publication || data.source || '',
         location: data.location || '',
         source: data.source || '',
+        page: Number.isInteger(data.page) ? data.page : undefined,
+        headline: data.headline || '',
+        summary: data.summary || '',
+        doubts: Array.isArray(data.doubts) ? data.doubts : [],
+        source_url: typeof data.source_url === 'string' ? data.source_url : '',
         tags: data.tags || [],
         categories: data.categories || [],
         people: data.people || [],
