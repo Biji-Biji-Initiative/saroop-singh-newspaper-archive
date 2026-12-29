@@ -5,7 +5,7 @@ import { Cutting, SourceLinks } from "@/components/clipping";
 import { PictureViewer } from "@/components/picture-viewer";
 import { cropBySlug } from "@/data/knowledge/chapters";
 import { getArticleBySlug } from "@/lib/articles";
-import { PHOTOGRAPH_WIDTH, clippingOf, displaySizes, headingOf, whichIsHe } from "@/lib/photograph-display";
+import { PHOTOGRAPH_WIDTH, clippingOf, displaySizes, headingOf, whichIsHe, writtenAbout } from "@/lib/photograph-display";
 import { getPublicGalleryRecord, listPublicGalleryRecords } from "@/lib/public-gallery";
 
 export const revalidate = 3600;
@@ -34,7 +34,9 @@ export default async function PhotographPage({ params }: Props) {
   const clipping = slug ? await getArticleBySlug(slug) : null;
   const caption = slug ? cropBySlug[slug] : undefined;
   const who = whichIsHe(record.original.sha256);
-  const rights = /not yet determined/i.test(record.rights) ? "We don’t yet know who owns the copyright." : record.rights;
+  const written = writtenAbout(record);
+  const people = record.identityTags.map(tag => tag.name).join(", ") || written.people;
+  const rights = /not yet determined/i.test(record.rights) ? "We don’t yet know who owns the copyright." : /permission required/i.test(record.rights) ? "Ask the family before using it." : record.rights;
 
   return (
     <main className="page pb-20 pt-6 sm:pt-10">
@@ -79,10 +81,14 @@ export default async function PhotographPage({ params }: Props) {
               <Link href={`/articles/${clipping.slug}`} className="cutting"><Cutting crop={caption} eager /></Link>
               <div className="mt-2"><SourceLinks articles={[clipping]} /></div>
             </>
-          ) : record.identityTags.length > 0 ? (
-            <p>Named by the family: {record.identityTags.map(tag => tag.name).join(", ")}.</p>
           ) : printed ? (
             <p>{record.description}</p>
+          ) : people || written.date || written.story ? (
+            <div className="space-y-4">
+              {people && <p>Named by the family: {people.replace(/\.$/, "")}.</p>}
+              {written.date && <p>When it was taken: {written.date.replace(/\.$/, "")}.</p>}
+              {written.story && <p className="whitespace-pre-line">{written.story}</p>}
+            </div>
           ) : (
             <p>Nobody has written down who is in it, where it was taken or when. We don&rsquo;t know who has the print.</p>
           )}
@@ -95,8 +101,10 @@ export default async function PhotographPage({ params }: Props) {
           </p>
           {record.studies.length > 0 && (
             <p className="doubt mt-8">
-              There are also {record.studies.length} versions of this one made with AI. They are guesses, not photographs.{" "}
-              <Link className="link" href={`/gallery/ai-versions#${record.id}`}>See them on their own page</Link>.
+              {record.studies.length === 1
+                ? "There is also a version of this one made with AI. It is a guess, not a photograph."
+                : `There are also ${record.studies.length} versions of this one made with AI. They are guesses, not photographs.`}{" "}
+              <Link className="link" href={`/gallery/ai-versions#${record.id}`}>See {record.studies.length === 1 ? "it on its" : "them on their"} own page</Link>.
             </p>
           )}
         </div>

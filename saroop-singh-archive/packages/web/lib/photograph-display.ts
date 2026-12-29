@@ -45,6 +45,20 @@ export function whichIsHe(sha256: string | null | undefined): string {
   return (photograph && "who" in photograph && photograph.who) || "";
 }
 
+/**
+ * What the family has written about a photograph since it was catalogued. The
+ * catalogue's own "not known" wording does not count.
+ */
+export function writtenAbout(record: { date?: string; familyMember?: string; description: string; original: { sha256?: string | null } }) {
+  const catalogued = photographs.find(item => item.original.sha256 === record.original.sha256);
+  const added = (now?: string, before?: string) => (now?.trim() && now.trim() !== before?.trim() ? now.trim() : "");
+  return {
+    people: added(record.familyMember, catalogued?.familyMember),
+    date: added(record.date, catalogued?.date),
+    story: added(record.description, catalogued?.description),
+  };
+}
+
 /** The clipping a photograph was printed in, for the two that came from newspapers. */
 export function clippingOf(sha256: string | null | undefined): string | null {
   const photograph = photographs.find(item => item.original.sha256 === sha256);

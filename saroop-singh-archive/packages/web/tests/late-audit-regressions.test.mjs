@@ -73,9 +73,9 @@ test("family curation persists a rating, gallery rank, and visibility without ex
   assert.match(curation, /galleryVisibility: nextVisibility/);
   assert.match(gallery, /eq\(restorationRuns\.galleryVisibility, "visible"\)/);
   assert.match(media, /eq\(restorationRuns\.galleryVisibility, "visible"\)/);
-  assert.match(studio, /Private family curation/);
-  assert.match(studio, /Hide from public gallery/);
-  assert.match(studio, /Family rating/);
+  assert.match(studio, /Only the family sees this/);
+  assert.match(studio, /Hide it from the site/);
+  assert.match(studio, /Its place in the row/);
 });
 
 test("a memory is attached only to what the reader opened the form from", () => {

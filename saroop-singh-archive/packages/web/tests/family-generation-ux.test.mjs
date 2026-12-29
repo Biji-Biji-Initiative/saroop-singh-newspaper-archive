@@ -18,12 +18,10 @@ test("the public memory form is one short page with a plain promise about review
 test("generation review features one image with a labelled source-and-study carousel", () => {
   const studio = read("app/studio/studio.tsx");
 
-  assert.match(studio, /Featured image and all AI variations/);
-  assert.match(studio, /aria-label="Source and AI generations"/);
-  assert.match(studio, /aria-label="Compare source and selected variation"/);
-  assert.match(studio, /View exact recorded prompt/);
-  assert.match(studio, /Feature this variation above/);
-  assert.doesNotMatch(studio, /visual review workspace/);
+  assert.match(studio, /<RestorationCompare originalUrl=\{photograph\.originalUrl\} studyUrl=\{version\.outputUrl\}/);
+  assert.match(studio, /The guess is not a photograph, and it can change a face/);
+  assert.match(studio, /The instructions the program was given/);
+  assert.doesNotMatch(studio, /gemini|google/i, "photographs go to one company only");
 });
 
 test("the public gallery keeps general prompt records scoped while the shared workspace can inspect them", () => {

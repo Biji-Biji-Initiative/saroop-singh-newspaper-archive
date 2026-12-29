@@ -22,7 +22,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "Untrusted request origin." }, { status: 403 });
   }
   const contentLength = Number(request.headers.get("content-length"));
-  if (Number.isFinite(contentLength) && contentLength > 53 * 1024 * 1024) return Response.json({ error: "This upload request is too large." }, { status: 413 });
+  if (Number.isFinite(contentLength) && contentLength > 53 * 1024 * 1024) return Response.json({ error: "That file is over 50 MB. Choose a smaller copy." }, { status: 413 });
   const form = await request.formData();
   if (String(form.get("website") || "")) return Response.json({ received: true }, { status: 202 });
   if (form.get("consent") !== "yes") return Response.json({ error: "Please confirm private preservation and review." }, { status: 400 });
@@ -74,10 +74,10 @@ export async function POST(request: Request) {
   let asset: { key: string; name: string; type: string; bytes: number; sha256: string } | null = null;
   const file = form.get("file");
   if (file instanceof File && file.size > 0) {
-    if (file.size > 50 * 1024 * 1024) return Response.json({ error: "Files must be 50 MB or smaller." }, { status: 413 });
+    if (file.size > 50 * 1024 * 1024) return Response.json({ error: "That file is over 50 MB. Choose a smaller copy." }, { status: 413 });
     const bytes = new Uint8Array(await file.arrayBuffer()); const detected = kind === "voice" ? detectSafeAudio(bytes) : detectSafeRaster(bytes);
-    if (!detected) return Response.json({ error: kind === "voice" ? "Use a genuine MP3, M4A, WAV, OGG or WebM recording." : "Use a genuine JPEG, PNG or WebP photograph." }, { status: 415 });
-    if (kind !== "voice") { const dimensions = readSafeRasterDimensions(bytes); if (!dimensions) return Response.json({ error: "The photograph is truncated or its dimensions cannot be verified safely." }, { status: 415 }); if (dimensions.width * dimensions.height > 100_000_000) return Response.json({ error: "The photograph exceeds the 100-megapixel safe-processing limit." }, { status: 413 }); }
+    if (!detected) return Response.json({ error: kind === "voice" ? "That file isn't a recording we can play. Use MP3, M4A, WAV, OGG or WebM." : "That file isn't a JPEG, PNG or WebP picture. Save it as one of those and try again." }, { status: 415 });
+    if (kind !== "voice") { const dimensions = readSafeRasterDimensions(bytes); if (!dimensions) return Response.json({ error: "That file looks damaged or cut short. Try another copy." }, { status: 415 }); if (dimensions.width * dimensions.height > 100_000_000) return Response.json({ error: "That picture is over 100 megapixels. Send a smaller copy." }, { status: 413 }); }
     const sha = await sha256Hex(bytes); const key = `memory-originals/sha256/${sha}.${detected.extension}`;
     await bucket().put(key, bytes, { onlyIf: { etagDoesNotMatch: "*" }, httpMetadata: { contentType: detected.type }, customMetadata: { originalName: file.name, sha256: sha, kind } });
     asset = { key, name: file.name, type: detected.type, bytes: bytes.byteLength, sha256: sha };

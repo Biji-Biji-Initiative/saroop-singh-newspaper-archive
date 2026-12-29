@@ -29,7 +29,8 @@ export async function POST(request: Request) {
     });
     return Response.json({ id: result.id, outputUrl: result.url });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Restoration failed.";
-    return Response.json({ error: message }, { status: error instanceof RestorationRequestError ? error.status : 502 });
+    if (error instanceof RestorationRequestError) return Response.json({ error: error.message }, { status: error.status });
+    const reason = error instanceof Error ? error.message : "It gave no reason.";
+    return Response.json({ error: `The program didn't make a picture, and nothing was changed. The reason it gave: ${reason}` }, { status: 502 });
   }
 }

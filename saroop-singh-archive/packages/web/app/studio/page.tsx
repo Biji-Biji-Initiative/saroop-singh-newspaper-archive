@@ -1,7 +1,7 @@
 import { requireArchiveAdmin } from "@/lib/archive-auth";
 import { Studio } from "./studio";
 
-export const metadata = { title: "Preservation Studio", robots: { index: false, follow: false } };
+export const metadata = { title: "The family's photographs", robots: { index: false, follow: false } };
 
 type StudioPageProps = {
   searchParams: Promise<{ image?: string; commission?: string }>;
@@ -19,5 +19,5 @@ export default async function StudioPage({ searchParams }: StudioPageProps) {
     ? `/studio?image=${encodeURIComponent(initialImageId)}${commissioning ? "&commission=1" : ""}#new-render`
     : "/studio";
   const user = await requireArchiveAdmin(returnTo);
-  return <Studio displayName={user.fullName || user.email} initialImageId={initialImageId} commissioning={commissioning} />;
+  return <Studio displayName={user.fullName || user.email} initialImageId={initialImageId} commissioning={commissioning} canMakeVersions={Boolean(process.env.OPENAI_API_KEY?.trim())} />;
 }

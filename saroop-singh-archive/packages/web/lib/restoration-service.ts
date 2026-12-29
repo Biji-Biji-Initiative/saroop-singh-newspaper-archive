@@ -42,7 +42,7 @@ function imageEligibilityError(image: NonNullable<Awaited<ReturnType<typeof getI
     image.createdBy === "public-family-contribution" &&
     (image.status === "submitted" || image.status === "rejected")
   ) {
-    return "Accept this family contribution into private review before sending a working copy to an AI provider.";
+    return "Decide first whether to keep this photograph.";
   }
   const consentRecordedAt = Date.parse(image.aiProcessingConsentRecordedAt || "");
   if (
@@ -51,7 +51,7 @@ function imageEligibilityError(image: NonNullable<Awaited<ReturnType<typeof getI
       !image.aiProcessingConsentWordingVersion ||
       !Number.isFinite(consentRecordedAt))
   ) {
-    return "AI processing consent has not been affirmatively recorded for this family contribution. The original remains preserved and private.";
+    return "The person who sent this has not agreed to AI.";
   }
   return null;
 }
@@ -80,7 +80,7 @@ export async function createRestorationDerivative({
   const apiKey = modelConfig.provider === "openai" ? process.env.OPENAI_API_KEY : process.env.GEMINI_API_KEY;
   if (!apiKey) {
     throw new RestorationRequestError(
-      `${modelConfig.provider === "openai" ? "OpenAI" : "Google Gemini"} is ready but needs its API key configured in the site.`,
+      "Making AI versions is switched off at the moment.",
       503,
     );
   }
@@ -110,7 +110,7 @@ export async function createRestorationDerivative({
     if (!source) throw new Error("Original file is missing from storage.");
     const sourceBytes = new Uint8Array(await source.arrayBuffer());
     if (sourceBytes.byteLength > modelConfig.maxInputBytes) {
-      throw new Error("This source is too large for restoration. Preserve it as the original and create a smaller display scan first.");
+      throw new Error("The photograph is too big for it.");
     }
 
     let output: Uint8Array;
