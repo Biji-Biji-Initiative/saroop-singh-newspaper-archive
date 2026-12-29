@@ -25,6 +25,26 @@ export function displaySizes(sha256: string | null | undefined): DisplaySize[] |
   return (sha256 && displayBySha.get(sha256)) || null;
 }
 
+type Catalogued = { title: string; original: { sha256?: string | null }; identityTags: { name: string }[] };
+
+/**
+ * What a visitor reads with a photograph: what we know, or the question we would ask
+ * somebody who was there. The catalogue's own title stays as the picture's description.
+ */
+export function headingOf(record: Catalogued): string {
+  const photograph = photographs.find(item => item.original.sha256 === record.original.sha256);
+  if (photograph && "heading" in photograph && photograph.heading) return photograph.heading;
+  if (record.identityTags.length > 0) return record.identityTags.map(tag => tag.name).join(", ");
+  if (!/unidentified|family group portrait/i.test(record.title)) return record.title.replace(" — ", ", ");
+  return /group|couple/i.test(record.title) ? "Who are they?" : /\bman\b/i.test(record.title) ? "Who is he?" : "Who is this?";
+}
+
+/** Which of the people in a newspaper photograph is Saroop Singh, when there is more than one. */
+export function whichIsHe(sha256: string | null | undefined): string {
+  const photograph = photographs.find(item => item.original.sha256 === sha256);
+  return (photograph && "who" in photograph && photograph.who) || "";
+}
+
 /** The clipping a photograph was printed in, for the two that came from newspapers. */
 export function clippingOf(sha256: string | null | undefined): string | null {
   const photograph = photographs.find(item => item.original.sha256 === sha256);

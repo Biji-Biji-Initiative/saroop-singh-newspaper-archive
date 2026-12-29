@@ -37,7 +37,7 @@ image: /images/1937-07-19_straits-times_selangor-athletic-championships-full-pag
 tags: [clipping]
 summary: This is the page of The Straits Times that carried both the report of Saroop Singh's half-mile record and his picture.
 doubts:
-  - The small print on this picture is hard to read. The words below were read from the closer picture of the same article, which is kept as a separate record.
+  - The small print on this picture is hard to read. We typed the words from a closer picture of the same article.
 ---
 
 (From Our Own Correspondent.)

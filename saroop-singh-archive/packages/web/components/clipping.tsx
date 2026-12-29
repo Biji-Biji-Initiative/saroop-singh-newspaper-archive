@@ -55,12 +55,14 @@ export function Cutting({ crop, eager = false }: { crop: Crop; eager?: boolean }
 }
 
 export function SourceLinks({ articles }: { articles: Article[] }) {
+  const cited = articles.map(citation);
   return (
     <ul className="gothic space-y-0 text-xl">
-      {articles.map(article => (
+      {articles.map((article, index) => (
         <li key={article.slug}>
           <Link href={`/articles/${article.slug}`} className="inline-block min-h-11 py-2">
-            <span className="link">{citation(article)}</span>
+            {/* Two clippings from one newspaper page need more than the page number to tell them apart. */}
+            <span className="link">{cited[index]}{cited.indexOf(cited[index]) !== cited.lastIndexOf(cited[index]) && `: ${article.title}`}</span>
           </Link>
         </li>
       ))}

@@ -4,6 +4,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import YAML from 'yaml';
 import type { Article } from '../types';
+import { typeset } from './words';
 
 const articleDirectory = join(
   process.cwd(),
@@ -71,7 +72,7 @@ function readArticlesFromFileSystem(): Article[] {
 
       return {
         slug,
-        title: data.title || 'Untitled',
+        title: typeset(data.title || 'Untitled'),
         date: normalizedDate,
         date_text: data.date_text || data.date || '',
         content: content,
@@ -81,8 +82,8 @@ function readArticlesFromFileSystem(): Article[] {
         source: data.source || '',
         page: Number.isInteger(data.page) ? data.page : undefined,
         headline: data.headline || '',
-        summary: data.summary || '',
-        doubts: Array.isArray(data.doubts) ? data.doubts : [],
+        summary: typeset(data.summary || ''),
+        doubts: Array.isArray(data.doubts) ? data.doubts.map((doubt: unknown) => typeset(String(doubt))) : [],
         source_url: typeof data.source_url === 'string' ? data.source_url : '',
         tags: data.tags || [],
         categories: data.categories || [],

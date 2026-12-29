@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useAddressSearch } from "@/hooks/useAddressSearch";
+import { searchable } from "@/lib/words";
 
 export type ClippingRow = {
   slug: string;
@@ -13,15 +14,13 @@ export type ClippingRow = {
   crop: { src: string; width: number; height: number; reads: string } | null;
 };
 
-const plain = (text: string) => text.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
-
 export function ClippingList({ rows }: { rows: ClippingRow[] }) {
   // Links such as /articles?find=Thomas open with the search already done.
   const asked = useAddressSearch().get("find") || "";
   const [typed, setFind] = useState<string | null>(null);
   const find = typed ?? asked;
 
-  const wanted = plain(find.trim()).split(/\s+/).filter(Boolean);
+  const wanted = searchable(find).split(" ").filter(Boolean);
   const shown = wanted.length ? rows.filter(row => wanted.every(word => row.words.includes(word))) : rows;
   const years = [...new Set(shown.map(row => row.year))];
 

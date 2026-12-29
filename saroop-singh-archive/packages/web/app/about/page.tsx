@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getAllArticles } from "@/lib/articles";
+import { listPublicGalleryRecords } from "@/lib/public-gallery";
+
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "About this archive",
@@ -10,6 +13,7 @@ export const metadata: Metadata = {
 
 export default async function AboutPage() {
   const count = (await getAllArticles()).length;
+  const hasVersions = (await listPublicGalleryRecords()).some(record => record.studies.length > 0);
   return (
     <main className="page pb-20 pt-6 sm:pt-10">
       <h1 className="headline text-6xl sm:text-8xl">About this archive</h1>
@@ -63,13 +67,15 @@ export default async function AboutPage() {
           </ul>
         </section>
 
-        <section className="space-y-4" aria-labelledby="ai">
-          <h2 id="ai" className="headline text-4xl sm:text-5xl">Pictures made with AI</h2>
-          <p>
-            Some family photographs also have versions made with AI. They are guesses. They are kept on{" "}
-            <Link className="link" href="/gallery/ai-versions">one page of their own</Link>, and nothing in the story uses them.
-          </p>
-        </section>
+        {hasVersions && (
+          <section className="space-y-4" aria-labelledby="ai">
+            <h2 id="ai" className="headline text-4xl sm:text-5xl">Pictures made with AI</h2>
+            <p>
+              Some family photographs also have versions made with AI. They are guesses. They are kept on{" "}
+              <Link className="link" href="/gallery/ai-versions">one page of their own</Link>, and nothing in the story uses them.
+            </p>
+          </section>
+        )}
 
         <p className="flex flex-wrap items-center gap-x-7 gap-y-3">
           <Link className="button button-marker" href="/remember">Add a memory</Link>

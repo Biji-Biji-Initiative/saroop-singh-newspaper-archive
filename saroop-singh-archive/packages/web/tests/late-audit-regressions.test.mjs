@@ -7,6 +7,15 @@ import YAML from "yaml";
 const root = new URL("..", import.meta.url).pathname;
 const read = (file) => readFileSync(join(root, file), "utf8");
 
+test("the clipping search forgives how somebody types a name", async () => {
+  const { searchable, typeset } = await import("../lib/words.ts");
+  const printed = searchable("St. John's Institution; the V.I.O.B.A. runner; the half-mile");
+  for (const typed of ["st john’s", "St. John's", "VIOBA", "v.i.o.b.a.", "half mile", "HALF-MILE"]) {
+    assert.ok(searchable(typed).split(" ").every(word => printed.includes(word)), `"${typed}" finds nothing`);
+  }
+  assert.equal(typeset('He "ran beautifully" at Selangor\'s sports'), "He “ran beautifully” at Selangor’s sports");
+});
+
 test("media authorization resolves the complete object key instead of assuming a UUID path segment", () => {
   const route = read("app/api/media/[...key]/route.ts");
 

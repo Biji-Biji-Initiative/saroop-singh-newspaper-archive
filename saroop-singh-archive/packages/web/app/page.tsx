@@ -15,6 +15,7 @@ import {
   type LifeEvent,
 } from "@/data/knowledge/chapters";
 import { getAllArticles } from "@/lib/articles";
+import { typeset } from "@/lib/words";
 import type { Article } from "@/types";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -30,8 +31,8 @@ function Stop({ event, articles }: { event: LifeEvent; articles: Map<string, Art
         {event.result && (
           <p className={`headline mt-2 ${record ? "text-6xl text-marker sm:text-8xl" : "text-4xl"}`}>{withFifths(event.result)}</p>
         )}
-        <p className="mt-4">{event.text}</p>
-        {event.doubt && <p className="doubt mt-4">{event.doubt}</p>}
+        <p className="mt-4">{typeset(event.text)}</p>
+        {event.doubt && <p className="doubt mt-4">{typeset(event.doubt)}</p>}
         {record && (
           <Link href="/half-mile#run" className="button button-marker mt-6">Run the race</Link>
         )}
@@ -119,6 +120,7 @@ export default async function HomePage() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className="halftone" src={milePhotograph.src} width={milePhotograph.width} height={milePhotograph.height} alt={milePhotograph.reads} loading="lazy" decoding="async" />
             <span className="block bg-sheet p-3"><Cutting crop={milePhotographCaption} /></span>
+            <span className="mt-2 block text-base text-lead">Saroop Singh is on the right, number 48.</span>
           </Link>
           <div>
             <p className="max-w-[34rem]">

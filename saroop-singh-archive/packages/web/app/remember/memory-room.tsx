@@ -206,7 +206,7 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
       ) : null}
 
       {clipping && (
-        <p className="doubt">About the clipping &ldquo;{clipping.title}&rdquo;.</p>
+        <p className="doubt">About this clipping: {clipping.title}.</p>
       )}
 
       {photo && !speaking && (
@@ -315,7 +315,8 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
         </p>
         {!practice && (
           <p className="mt-6">
-            Not sure? <button type="button" className="link cursor-pointer" onClick={startPractice}>Try it with a made-up memory</button>. Nothing is sent.
+            Not sure? <button type="button" className="link cursor-pointer" onClick={startPractice}>Try it with a made-up memory</button>{" "}
+            <span className="block text-base text-lead">Nothing is sent.</span>
           </p>
         )}
       </div>

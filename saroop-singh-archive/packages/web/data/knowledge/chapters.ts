@@ -37,6 +37,9 @@ export const milePhotograph = crop("mile-photograph", 549, 713, "Newspaper photo
 export const milePhotographCaption = crop("mile-photograph-caption", 543, 40, "M. Thomas and Saroop Singh (V.I.O.B.A.) second and first respectively in the mile race at Kuala Lumpur.");
 export const milePhotographSlug = "unknown-date_tribune_mile-race-winners-photo";
 
+/** A scan of the whole page, which is its own best picture. */
+export const wholePageSlug = "1937-07-19_straits-times_selangor-athletic-championships-full-page";
+
 export const recordSlug = "1937-07-17_unknown-newspaper_selangor-athletic-championships-sikh-runner-record";
 export const recordHeadline = crop("record-headline", 373, 175, "Selangor Athletic Championships. Sikh Runner's State Record For Half-Mile.");
 
@@ -226,7 +229,7 @@ export const cropBySlug: Record<string, Crop> = {
   "1937-07-18_straits-times_selangor-athletic-meeting-saroop-singh-record": crop("record-result", 287, 35, "880 yards: Saroop Singh 2 min. 6 4/5 sec., a new Selangor record."),
   [recordSlug]: crop("record-praise", 348, 56, "Saroop Singh, the V.I.O.B.A. runner, earned the distinction of being the only competitor to break an existing Selangor record when on Saturday he lowered Fauja Singh's time of 2 min. 7 4/5 sec. for the half-mile by one second. The Sikh has a beautifully easy action and an effortless stride with plenty in reserve at the finish."),
   [portraitSlug]: portraitCaption,
-  "1937-07-19_straits-times_selangor-athletic-championships-full-page": crop("page-1937", 618, 384, "The top of page 15 of the Straits Times, Monday 19 July 1937. The headline Sikh Runner's State Record For Half-Mile is on the right, with his photograph below it."),
+  [wholePageSlug]: crop("page-1937", 618, 384, "The top of page 15 of the Straits Times, Monday 19 July 1937. The headline Sikh Runner's State Record For Half-Mile is on the right, with his photograph below it."),
   "1937-08-03_straits-times_fmsr-sports-wong-swee-chew-individual-champion": crop("railway-1937-times", 322, 51, "Saroop Singh, the Selangor half-mile champion, ran beautifully to annex the mile and quarter mile events."),
   "1940-02-03_pinang-gazette-straits-chronicle_selangor-harriers-for-ipoh": crop("harriers-1940-gazette", 309, 54, "Woodrow, R. S. Daubia, Edgar de Silva, Saroop Singh, A. Thomas, Bahrun, M. Thomas, Thavaraja, Katar Singh and"),
   "1940-02-05_pinang-gazette-straits-chronicle_only-three-teams-entered-for-race": crop("entries-1940", 312, 69, "Selangor Harriers: A. Theivendiram, R. Henderson, Woodrow, R. S. Daubia, E. de Silva, Saroop Singh, A. Thomas, Bahrun, M. Thomas, Thavaraja, Katar"),

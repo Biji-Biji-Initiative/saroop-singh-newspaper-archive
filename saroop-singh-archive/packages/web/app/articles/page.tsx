@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { citation } from "@/components/clipping";
 import { cropBySlug } from "@/data/knowledge/chapters";
 import { getAllArticles } from "@/lib/articles";
+import { searchable } from "@/lib/words";
 import { ClippingList, type ClippingRow } from "./clipping-list";
 
 export const metadata: Metadata = {
@@ -17,8 +18,7 @@ export default async function ArticlesPage() {
     title: article.title,
     cite: citation(article),
     year: article.date ? article.date.slice(0, 4) : "No date",
-    words: [article.title, article.headline, citation(article), article.location, article.content, ...(article.people || [])]
-      .join(" ").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " "),
+    words: searchable([article.title, article.headline, citation(article), article.location, article.content, ...(article.people || [])].join(" ")),
     crop: cropBySlug[article.slug] || null,
   }));
 

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PHOTOGRAPH_PAIR_WIDTH, PHOTOGRAPH_WIDTH, displaySizes } from "@/lib/photograph-display";
+import { PHOTOGRAPH_PAIR_WIDTH, PHOTOGRAPH_WIDTH, displaySizes, headingOf, whichIsHe } from "@/lib/photograph-display";
 import { listPublicGalleryRecords, type PublicGalleryRecord } from "@/lib/public-gallery";
 
 export const revalidate = 3600;
@@ -33,9 +33,6 @@ function Photograph({ record, paired }: { record: PublicGalleryRecord; paired?: 
   );
 }
 
-/** What we would ask somebody who was there. The catalogue's own title stays as the description of the picture. */
-const question = (title: string) => (/group|couple|family/i.test(title) ? "Who are they?" : /\bman\b/i.test(title) ? "Who is he?" : "Who is this?");
-
 export default async function GalleryPage() {
   const records = (await listPublicGalleryRecords()).filter(record => !record.sourceProvenance.startsWith("derived crop"));
   const fromNewspapers = records.filter(record => /newspaper|straits times/i.test(record.sourceProvenance));
@@ -57,8 +54,9 @@ export default async function GalleryPage() {
             {fromNewspapers.map(record => (
               <li key={record.id}>
                 <Link href={`/gallery/${record.id}`} className="block"><Photograph record={record} paired /></Link>
-                <h3 className="headline mt-3 text-2xl sm:text-4xl">{record.title.replace(" — ", ", ")}</h3>
-                <p className="mt-1 text-base">{record.date === "Publication date not visible" ? "No date on the clipping" : record.date}</p>
+                <h3 className="headline mt-3 text-2xl sm:text-4xl">{headingOf(record)}</h3>
+                {whichIsHe(record.original.sha256) && <p className="mt-1 text-base">{whichIsHe(record.original.sha256)}</p>}
+                <p className="mt-1 text-base text-lead">{record.date === "Publication date not visible" ? "No date on the clipping" : record.date}</p>
               </li>
             ))}
           </ul>
@@ -76,11 +74,7 @@ export default async function GalleryPage() {
           {fromFamily.map(record => (
             <li key={record.id}>
               <Link href={`/gallery/${record.id}`} className="block"><Photograph record={record} /></Link>
-              {record.identityTags.length > 0 ? (
-                <h3 className="headline mt-4 text-3xl sm:text-4xl">{record.identityTags.map(tag => tag.name).join(", ")}</h3>
-              ) : (
-                <h3 className="headline mt-4 text-3xl sm:text-4xl">{question(record.title)}</h3>
-              )}
+              <h3 className="headline mt-4 text-3xl sm:text-4xl">{headingOf(record)}</h3>
               <p className="mt-3"><Link className="button" href={`/remember?photo=${record.id}`}>I know someone here</Link></p>
             </li>
           ))}

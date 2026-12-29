@@ -5,7 +5,7 @@ import { Children, type ReactNode } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import { Cutting, citation } from "@/components/clipping";
 import scans from "@/content/scans.json";
-import { cropBySlug, portrait, portraitSlug } from "@/data/knowledge/chapters";
+import { cropBySlug, portrait, portraitSlug, wholePageSlug } from "@/data/knowledge/chapters";
 import { getAllArticles, getArticleBySlug, getWithdrawnArticles, getWithdrawnCanonicalSlug } from "@/lib/articles";
 import { ScanViewer } from "./evidence-lens";
 
@@ -61,7 +61,8 @@ export default async function ArticlePage({ params }: Props) {
   const earlier = index > 0 ? all[index - 1] : null;
   const later = index >= 0 ? all[index + 1] : null;
   const scan = (scans as Record<string, Scan>)[article.image?.split("/").pop() || ""];
-  const crop = slug === portraitSlug ? portrait : cropBySlug[slug];
+  // Above the whole-page scan a cutting would only show the same picture twice.
+  const crop = slug === portraitSlug ? portrait : slug === wholePageSlug ? undefined : cropBySlug[slug];
 
   return (
     <main className="page pb-16 pt-6 sm:pt-10">

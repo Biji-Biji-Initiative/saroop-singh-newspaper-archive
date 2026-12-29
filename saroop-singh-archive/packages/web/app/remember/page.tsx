@@ -33,11 +33,14 @@ export default async function RememberPage() {
       <p className="mt-4 max-w-[36rem]">
         Something you saw, something you were told, or a name for a face. One line is enough.
       </p>
-      <p className="mt-4 flex max-w-[36rem] flex-wrap items-center gap-x-3">
-        Never met him? Send this page to someone who did.{" "}
-        <ShareLink path="/remember" label="Send it" className="link min-h-11 cursor-pointer" text="Did you know Saroop Singh, the runner? His family is collecting what people remember of him. One line is enough." />
-      </p>
       <MemoryRoom photos={photos} clippings={articles.map(article => ({ slug: article.slug, title: article.title }))} />
+      <section className="mt-14 max-w-2xl border-t-[3px] border-ink pt-6">
+        <h2 className="headline text-4xl">Never met him?</h2>
+        <p className="mt-3">Send this page to someone who did.</p>
+        <p className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
+          <ShareLink path="/remember" label="Send this page" text="Did you know Saroop Singh, the runner? His family is collecting what people remember of him. One line is enough." />
+        </p>
+      </section>
     </main>
   );
 }
