@@ -1,0 +1,4 @@
+# What the app server builds. It only pulls the image that scripts/release.sh
+# published for this commit; the real build is in ./Dockerfile.
+ARG SOURCE_COMMIT
+FROM ghcr.io/biji-biji-initiative/saroop-singh-archive:${SOURCE_COMMIT}

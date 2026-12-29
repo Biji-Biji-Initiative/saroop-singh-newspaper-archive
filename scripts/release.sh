@@ -4,8 +4,9 @@
 #   scripts/release.sh [commit]        (default: the current origin/main)
 #
 # The shared app server is slow to build on, so the image is built where this
-# runs, published under its full commit hash, and pulled by Coolify. Rolling back
-# is the same command with an older commit. The archive volume is never touched.
+# runs, published under its full commit hash, and pulled by Coolify through
+# Dockerfile.release. Rolling back is the same command with an older commit that
+# has that file. The archive volume is never touched.
 #
 # Needs: docker, gh signed in with write:packages, and COOLIFY_API_URL and
 # COOLIFY_API_TOKEN in the environment.
@@ -42,7 +43,8 @@ coolify() { # method path [json]; the token goes in on stdin, not on the command
     curl --config - --fail-with-body --silent --show-error --user-agent "$agent" \
       --request "$1" --header 'content-type: application/json' "$COOLIFY_API_URL$2" ${3:+--data "$3"}
 }
-coolify PATCH "/applications/$app" "{\"docker_registry_image_name\":\"$image\",\"docker_registry_image_tag\":\"$commit\"}" >/dev/null
+# Pinning the commit makes Coolify pass it to Dockerfile.release as SOURCE_COMMIT.
+coolify PATCH "/applications/$app" "{\"git_commit_sha\":\"$commit\",\"dockerfile_location\":\"/Dockerfile.release\"}" >/dev/null
 deployment="$(coolify GET "/deploy?uuid=$app&force=false" | jq -r '.deployments[0].deployment_uuid // empty')"
 test -n "$deployment"
 echo "deployment $deployment"
