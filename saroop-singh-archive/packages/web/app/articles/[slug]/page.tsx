@@ -21,6 +21,13 @@ function markName(children: ReactNode): ReactNode {
   );
 }
 
+/** The paragraphs that name him, when a long report takes a while to reach him. */
+function aboutHim(content: string) {
+  const named = /Saroop\s+Singh/i;
+  if (content.search(named) < 1500) return null;
+  return content.split(/\n\s*\n/).filter(paragraph => named.test(paragraph)).join("\n\n");
+}
+
 const typed: Components = {
   p: ({ children }) => <p>{markName(children)}</p>,
   li: ({ children }) => <li>{markName(children)}</li>,
@@ -56,10 +63,12 @@ export default async function ArticlePage({ params }: Props) {
   const article = await getArticleBySlug(slug);
   if (!article) notFound();
 
-  const all = [...(await getAllArticles())].filter(entry => entry.date).sort((a, b) => a.date!.localeCompare(b.date!));
+  const when = (entry: { date?: string; placed?: string }) => entry.date || entry.placed || "";
+  const all = [...(await getAllArticles())].filter(when).sort((a, b) => when(a).localeCompare(when(b)));
   const index = all.findIndex(entry => entry.slug === slug);
   const earlier = index > 0 ? all[index - 1] : null;
   const later = index >= 0 ? all[index + 1] : null;
+  const passage = aboutHim(article.content);
   const scan = (scans as Record<string, Scan>)[article.image?.split("/").pop() || ""];
   // Above the whole-page scan a cutting would only show the same picture twice.
   const crop = slug === portraitSlug ? portrait : slug === wholePageSlug ? undefined : cropBySlug[slug];
@@ -99,7 +108,18 @@ export default async function ArticlePage({ params }: Props) {
             <section aria-labelledby="words">
               <h2 id="words" className="headline mb-4 text-4xl">What it says</h2>
               {article.headline && <p className="gothic mb-3 text-2xl">{article.headline}</p>}
-              <div className="typed"><ReactMarkdown components={typed}>{article.content}</ReactMarkdown></div>
+              {passage ? (
+                <>
+                  <p className="mb-3">The part about him:</p>
+                  <div className="typed"><ReactMarkdown components={typed}>{passage}</ReactMarkdown></div>
+                  <details className="mt-5">
+                    <summary className="button cursor-pointer">Read the whole column</summary>
+                    <div className="typed mt-5"><ReactMarkdown components={typed}>{article.content}</ReactMarkdown></div>
+                  </details>
+                </>
+              ) : (
+                <div className="typed"><ReactMarkdown components={typed}>{article.content}</ReactMarkdown></div>
+              )}
               <p className="mt-5 text-base text-lead">Typed out from the scan. If the two disagree, trust the scan.</p>
             </section>
             {article.doubts && article.doubts.length > 0 && (
@@ -123,7 +143,9 @@ export default async function ArticlePage({ params }: Props) {
             <span className="gothic block text-xl">Before this: {citation(earlier)}</span>
             <span className="link">{earlier.title}</span>
           </Link>
-        ) : <span />}
+        ) : later ? <span /> : (
+          <Link className="gothic inline-flex min-h-11 items-center text-2xl" href="/articles"><span className="link">All the clippings</span></Link>
+        )}
         {later && (
           <Link href={`/articles/${later.slug}`} className="block sm:text-right">
             <span className="gothic block text-xl">After this: {citation(later)}</span>

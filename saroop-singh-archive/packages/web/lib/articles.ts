@@ -74,6 +74,7 @@ function readArticlesFromFileSystem(): Article[] {
         slug,
         title: typeset(data.title || 'Untitled'),
         date: normalizedDate,
+        placed: data.placed || '',
         date_text: data.date_text || data.date || '',
         content: content,
         image: data.image || '',

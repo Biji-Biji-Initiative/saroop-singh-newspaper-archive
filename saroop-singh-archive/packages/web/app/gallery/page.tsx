@@ -50,13 +50,14 @@ export default async function GalleryPage() {
         <section className="mt-6" aria-labelledby="printed">
           <h2 id="printed" className="sr-only">Newspaper photographs of Saroop Singh</h2>
           <p className="max-w-[38rem]">This is Saroop Singh. The newspapers printed his name under both pictures.</p>
-          <ul className="mt-6 grid grid-cols-2 items-start gap-x-4 gap-y-10 sm:gap-x-14">
+          <ul className="mt-6 grid grid-cols-2 gap-x-4 sm:gap-x-14">
             {fromNewspapers.map(record => (
-              <li key={record.id}>
-                <Link href={`/gallery/${record.id}`} className="block"><Photograph record={record} paired /></Link>
-                <h3 className="headline mt-3 text-2xl sm:text-4xl">{headingOf(record)}</h3>
+              // The two pictures end on one line, so their captions start together.
+              <li key={record.id} className="row-span-2 mb-10 grid grid-rows-subgrid">
+                <Link href={`/gallery/${record.id}`} className="block self-end"><Photograph record={record} paired /></Link>
+                <div><h3 className="headline mt-3 text-2xl sm:text-4xl">{headingOf(record)}</h3>
                 {whichIsHe(record.original.sha256) && <p className="mt-1 text-base">{whichIsHe(record.original.sha256)}</p>}
-                <p className="mt-1 text-base text-lead">{record.date === "Publication date not visible" ? "No date on the clipping" : record.date}</p>
+                <p className="mt-1 text-base text-lead">{record.date === "Publication date not visible" ? "No date on the clipping" : record.date}</p></div>
               </li>
             ))}
           </ul>
@@ -75,7 +76,7 @@ export default async function GalleryPage() {
             <li key={record.id}>
               <Link href={`/gallery/${record.id}`} className="block"><Photograph record={record} /></Link>
               <h3 className="headline mt-4 text-3xl sm:text-4xl">{headingOf(record)}</h3>
-              <p className="mt-3"><Link className="button" href={`/remember?photo=${record.id}`}>I know someone here</Link></p>
+              <p className="mt-3"><Link className="button button-marker" href={`/remember?photo=${record.id}`}>I know someone here</Link></p>
             </li>
           ))}
         </ul>

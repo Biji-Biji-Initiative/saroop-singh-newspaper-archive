@@ -74,6 +74,15 @@ after(async () => {
   await rm(archiveDataDir, { recursive: true, force: true });
 });
 
+test("the reading pages arrive whole, in order, without waiting for scripts", async () => {
+  const longest = "/articles/1937-07-19_straits-times_selangor-athletic-championships-full-page";
+  for (const path of ["/", "/half-mile", "/articles", longest, "/gallery", "/remember", "/about", "/privacy"]) {
+    const html = await (await fetch(`${origin}${path}`)).text();
+    assert.doesNotMatch(html, /<div hidden="" id="S:/, `${path} sends its words after the footer`);
+    assert.ok(html.indexOf("<h1") > 0 && html.indexOf("<h1") < html.indexOf("<footer"), `${path} must put its heading before the footer`);
+  }
+});
+
 test("renders the archive homepage from the production Next server", async () => {
   const response = await fetch(`${origin}/`, {
     headers: { accept: "text/html" },
@@ -82,9 +91,10 @@ test("renders the archive homepage from the production Next server", async () =>
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
   const html = await response.text();
+  assert.equal(response.headers.get("referrer-policy"), "same-origin", "no-referrer makes browsers send Origin: null, which locks the family out");
   assert.match(html, /<title>Saroop Singh, runner\. Kuala Lumpur, 1937<\/title>/);
   assert.match(html, /property="og:image" content="https:\/\/archive\.example\.test\/share\/saroop-singh\.jpg"/);
-  assert.match(html, /new Selangor\s+record/);
+  assert.match(html, /he broke its half-mile record/);
   assert.match(html, /href="\/half-mile#run"/);
   assert.ok((html.match(/href="\/articles\//g) || []).length >= 14, "every stop in his life must link to its clipping");
   assert.doesNotMatch(html, /Restore Photos|AI Photo Restoration|ai-versions/i);
@@ -726,6 +736,48 @@ test("persists private family workflows behind signed Studio and AI consent gate
     await privateReceiptAfterPublication.text(),
     /Private Test Claimant|Family Name Under Review/,
   );
+
+  // Words go on the site only when their sender said yes, and come down at once.
+  const tell = async (words, choices) => {
+    const told = new FormData();
+    for (const [key, value] of Object.entries({
+      kind: "story", story: words, claimantName: "Private Test Claimant", relationship: "Test cousin",
+      contact: "private-test-contact@example.com", consent: "yes", ...choices,
+    })) told.set(key, value);
+    const response = await fetch(`${origin}/api/memories`, { method: "POST", headers: { origin: publicOrigin }, body: told });
+    assert.equal(response.status, 201);
+    return (await response.json()).id;
+  };
+  const decide = (id, status, headers = automationHeaders) => fetch(`${origin}/api/studio/memories`, {
+    method: "PATCH",
+    redirect: "manual",
+    headers: { ...headers, origin: publicOrigin, "content-type": "application/json" },
+    body: JSON.stringify({ id, status }),
+  });
+  const reading = async () => (await Promise.all(["/", "/remember"].map(async path => (await fetch(`${origin}${path}`)).text())));
+  const forFamily = await tell("Only the family may read these test words.", { attribution: "private" });
+  const noPermission = await tell("These test words came without permission.", { attribution: "named" });
+  const unsigned = await tell("He told a test story at breakfast.", { attribution: "anonymous", mayPublish: "yes" });
+  const signed = await tell("He kept a test medal in a drawer.", { attribution: "named", mayPublish: "yes" });
+  const correction = await tell("A test correction.", { kind: "correction", subjectId: "test-clipping", attribution: "named", mayPublish: "yes" });
+  for (const html of await reading()) assert.doesNotMatch(html, /What people remember|test words|test story|test medal/);
+  for (const id of [forFamily, noPermission, correction]) assert.equal((await decide(id, "published")).status, 409);
+  assert.notEqual((await decide(unsigned, "published", {})).status, 200, "a visitor must not publish anything");
+  assert.equal((await decide(unsigned, "published")).status, 200);
+  for (const html of await reading()) {
+    assert.match(html, /He told a test story at breakfast/);
+    assert.match(html, /Sent without a name/);
+    assert.doesNotMatch(html, /Private Test Claimant/);
+  }
+  assert.equal((await decide(signed, "published")).status, 200);
+  for (const html of await reading()) {
+    assert.match(html, /He kept a test medal in a drawer/);
+    assert.match(html, /Private Test Claimant/);
+    assert.doesNotMatch(html, /private-test-contact|Test cousin|test words|test correction/);
+  }
+  assert.equal((await decide(signed, "private")).status, 200);
+  assert.equal((await decide(unsigned, "withdrawn")).status, 200);
+  for (const html of await reading()) assert.doesNotMatch(html, /What people remember|test story|test medal|Private Test Claimant/);
 
   const removeIdentity = await fetch(
     `${origin}/api/studio/memories/${memoryResult.id}/public-identity`,

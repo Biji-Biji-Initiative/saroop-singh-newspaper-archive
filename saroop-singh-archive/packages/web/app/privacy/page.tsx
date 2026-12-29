@@ -26,8 +26,9 @@ export default function PrivacyPage() {
         <section className="space-y-4">
           <h2 className="headline text-4xl sm:text-5xl">If the family wants to publish it</h2>
           <p>
-            They decide that separately, after reading it. Your name goes with it only if you ticked the box that allows it. We
-            won&rsquo;t knowingly publish a private picture or voice of a living person without good reason or their permission.
+            They can put your words on the site only if you chose that on the form, and your name goes with them only if you
+            chose that too. They decide after reading, and they can take the words down again. We won&rsquo;t knowingly
+            publish a private picture or voice of a living person without good reason or their permission.
           </p>
           <p>What you remember is kept as your account, with your name beside it for the family. It isn&rsquo;t treated as proven.</p>
         </section>

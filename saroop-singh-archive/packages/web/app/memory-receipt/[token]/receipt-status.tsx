@@ -8,6 +8,7 @@ const states: Record<string, { label: string; note: string }> = {
   clarify: { label: "The family has a question", note: "They may get in touch, if you left a phone number or email." },
   corroborated: { label: "Read, and it fits what we know", note: "Whether to put it on the site is a separate decision." },
   approved: { label: "Read and accepted", note: "The family may use it in the archive, in the way you allowed." },
+  published: { label: "It is on the site", note: "The family has put your words on the site, the way you chose." },
   private: { label: "Read and kept in the family", note: "It won't appear on the site." },
   rejected: { label: "Read, and not added", note: "The family decided not to use this one." },
   conflicting: { label: "Read, and it disagrees with something else", note: "Both accounts are kept, and nothing is published for now." },

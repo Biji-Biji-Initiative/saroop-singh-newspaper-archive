@@ -2,6 +2,8 @@ import { desc, eq, inArray } from "drizzle-orm";
 import { requireArchiveAdmin } from "@/lib/archive-auth";
 import { getDb } from "@/db";
 import { memorySubmissions, publicIdentityTags } from "@/db/schema";
+import { refreshPublicPages } from "@/lib/public-gallery";
+import { mayGoPublic } from "@/lib/public-memories";
 import { hasTrustedArchiveOrigin } from "@/lib/request-origin";
 
 export async function GET(request: Request) {
@@ -39,6 +41,7 @@ export async function GET(request: Request) {
         ...item,
         receiptTokenHash: undefined,
         submissionSourceHash: undefined,
+        mayPublish: mayGoPublic(item),
         assetUrl: item.assetKey ? `/api/media/${item.assetKey}` : null,
         publicIdentity: identity
           ? {
@@ -69,6 +72,7 @@ export async function PATCH(request: Request) {
     "corroborated",
     "conflicting",
     "approved",
+    "published",
     "private",
     "rejected",
     "withdrawn",
@@ -78,6 +82,18 @@ export async function PATCH(request: Request) {
   }
 
   const db = getDb();
+  const [memory] = await db
+    .select()
+    .from(memorySubmissions)
+    .where(eq(memorySubmissions.id, body.id))
+    .limit(1);
+  if (!memory) return Response.json({ error: "Memory not found." }, { status: 404 });
+  if (body.status === "published" && !mayGoPublic(memory)) {
+    return Response.json(
+      { error: "The person who sent this didn't agree to it going on the site. Ask them first." },
+      { status: 409 },
+    );
+  }
   const [publicIdentity] = await db
     .select({ status: publicIdentityTags.status })
     .from(publicIdentityTags)
@@ -90,15 +106,15 @@ export async function PATCH(request: Request) {
     );
   }
 
-  const updated = await db
+  await db
     .update(memorySubmissions)
     .set({
       status: body.status,
       reviewedBy: user.email,
       reviewedAt: new Date().toISOString(),
     })
-    .where(eq(memorySubmissions.id, body.id))
-    .returning({ id: memorySubmissions.id });
-  if (!updated[0]) return Response.json({ error: "Memory not found." }, { status: 404 });
+    .where(eq(memorySubmissions.id, memory.id));
+  // A memory taken off the site is gone on the next visit, not when the hour is up.
+  if (memory.status === "published" || body.status === "published") refreshPublicPages();
   return Response.json({ saved: true });
 }

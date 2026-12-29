@@ -36,7 +36,7 @@ export default async function AboutPage() {
             are from its search, which colours the words somebody looked for. Each page here gives the newspaper, the date and
             the page number, so you can look it up there yourself.
           </p>
-          <p>The words are typed out beside each scan. If the two disagree, trust the scan, and <Link className="link" href="/remember">tell us</Link>.</p>
+          <p>The words of each scan are typed out too. If the two disagree, trust the scan, and <Link className="link" href="/remember">tell us</Link>.</p>
           <p>
             We write that he &ldquo;won&rdquo; or &ldquo;came third&rdquo; only when a result was printed. Many clippings are
             lists of who was due to run. Those say &ldquo;named&rdquo;, &ldquo;picked&rdquo; or &ldquo;entered&rdquo;.
@@ -48,6 +48,10 @@ export default async function AboutPage() {
           <p>
             In 1937, yes. The papers tie the half-mile record, the V.I.O.B.A. vest and the railway sports to one Saroop Singh.
             V.I.O.B.A. was the Victoria Institution Old Boys&rsquo; Association in Kuala Lumpur.
+          </p>
+          <p>
+            The 1936 result gives only a name. He was third to M. Thomas, who ran against him again in 1937, so we take it to be
+            him.
           </p>
           <p>From 1938 to 1940 it is very likely: the same name, the same state, the same kind of races and often the same team-mates.</p>
           <p>

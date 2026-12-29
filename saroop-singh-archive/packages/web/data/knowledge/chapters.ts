@@ -20,6 +20,10 @@ export type LifeEvent = {
   doubt?: string;
   crop: Crop;
   sources: string[];
+  /** A team list or an entry list: told in a few lines, without its cutting. */
+  brief?: boolean;
+  /** The clipping gives only a name, so this may be another man. */
+  maybe?: boolean;
 };
 
 const crop = (name: string, width: number, height: number, reads: string): Crop => ({
@@ -75,11 +79,12 @@ export const life: LifeEvent[] = [
     place: "Kuala Lumpur",
     headline: "The half-mile record",
     result: "2 min 6 4/5 sec",
-    text: "He took one second off Fauja Singh's Selangor record, the only one broken at the meeting, the Straits Times said. It liked how he ran too: “a beautifully easy action and an effortless stride with plenty in reserve at the finish.”",
+    text: "Fauja Singh held the Selangor record. Saroop Singh beat it by one second, and the Straits Times said it was the only record broken at the meeting. It liked how he ran too: “a beautifully easy action and an effortless stride with plenty in reserve at the finish.”",
     crop: recordHeadline,
+    // The cutting shown is from the first of these.
     sources: [
-      "1937-07-18_straits-times_selangor-athletic-meeting-saroop-singh-record",
       recordSlug,
+      "1937-07-18_straits-times_selangor-athletic-meeting-saroop-singh-record",
       portraitSlug,
     ],
   },
@@ -114,6 +119,7 @@ export const life: LifeEvent[] = [
     year: 1938,
     when: "June 1938",
     kind: "named",
+    brief: true,
     place: "Seremban",
     headline: "Picked to run for Selangor",
     text: "He is the first name in Selangor's medley relay team against Negri Sembilan.",
@@ -125,6 +131,7 @@ export const life: LifeEvent[] = [
     year: 1938,
     when: "8 and 9 July 1938",
     kind: "named",
+    brief: true,
     headline: "Entered for three races",
     text: "The quarter-mile, the half-mile and the mile, all at the Selangor championships, a year after his record.",
     crop: crop("entries-1938", 257, 63, "One Mile: A. Amafugi, T. E. de Silva, Fauja Singh, Jalal Din, H. Jan, Lum Weng, M. Rhienus, Saroop Singh, A. Theaivendiram, M. Thomas, Wong Fook San."),
@@ -135,6 +142,7 @@ export const life: LifeEvent[] = [
     year: 1939,
     when: "Sunday 5 February 1939",
     kind: "named",
+    brief: true,
     headline: "Number 6, five miles",
     text: "Selangor Harriers against the Police Depot, starting and ending at Sulaiman Bridge. The Straits Times called it the first inter-club cross-country run to be held in Malaya.",
     crop: crop("cross-country-1939", 268, 101, "Selangor Harriers: 1, M. Thomas 2, R. Henderson, 3, W. E. L. Fletcher, 4, Chia Kim, 5, M. Baharun, 6, Saroop Singh."),
@@ -145,8 +153,9 @@ export const life: LifeEvent[] = [
     year: 1940,
     when: "Saturday 27 January 1940",
     kind: "named",
+    brief: true,
     headline: "“Well-known distance runners”",
-    text: "The Harriers met the Police Depot again, over about six miles. The Pinang Gazette put his name first among Selangor's distance men.",
+    text: "The Harriers were due to meet the Police Depot again, over about six miles. The Pinang Gazette put his name first among Selangor's distance men.",
     crop: crop("trial-1940", 355, 111, "The Selangor Harriers, however, have a good number of well-known distance runners in Saroop Singh, M. Thomas and Thivenandiram."),
     sources: ["1940-01-27_pinang-gazette-straits-chronicle_six-miles-trial-in-selangor"],
   },
@@ -155,6 +164,7 @@ export const life: LifeEvent[] = [
     year: 1940,
     when: "Saturday 10 February 1940",
     kind: "named",
+    brief: true,
     place: "Ipoh",
     headline: "Named for the all-Malayan cross-country",
     text: "Four reports in six days list him for the Selangor Harriers. The race was to leave Ipoh Town Hall at six in the morning.",
@@ -184,6 +194,7 @@ export const life: LifeEvent[] = [
     place: "Kuala Lumpur",
     headline: "A cup for the women",
     text: "Mr. Saroop Singh of the Malayan Railway gave a cup for the first Malayan Sikh Ladies Athletic Meet, to be held at Sentul the next weekend.",
+    doubt: "The clipping doesn't say he was the runner. The railway fits, so we think it is the same man.",
     crop: crop("cup-1949", 334, 39, "Mr. Saroop Singh, Malayan Railway, Kuala Lumpur, A Cup."),
     sources: ["1949-04-17_indian-daily-mail_first-malayan-sikh-ladies-athletic-meet"],
   },
@@ -192,10 +203,11 @@ export const life: LifeEvent[] = [
     year: 1949,
     when: "Christmas 1949",
     kind: "named",
+    maybe: true,
     place: "Singapore",
     headline: "Off to Singapore",
     text: "A Saroop Singh is on the Selangor Sikh Union's list for a Christmas sports tour.",
-    doubt: "The list gives only the name. It could be another man.",
+    doubt: "The list gives only the name, so it could be another man.",
     crop: crop("tour-1949", 366, 63, "Singh, Kharak Singh, Saroop Singh, G. Mohinder Singh, Ajit Singh."),
     sources: ["1949-12-18_indian-daily-mail_selangor-sikh-sportsmen-singapore-visit"],
   },
@@ -204,10 +216,11 @@ export const life: LifeEvent[] = [
     year: 1953,
     when: "June 1953 and November 1954",
     kind: "named",
+    maybe: true,
     place: "Kuala Lumpur",
     headline: "Is this him, playing hockey?",
     text: "A Saroop Singh scored twice for the Selangor Sikhs in 1953 and once for the Selangor police in 1954.",
-    doubt: "Neither report says this is the runner. It could be another man. If you know, please tell us.",
+    doubt: "Neither report says he was the runner, so it could be another man. If you know, please tell us.",
     crop: crop("hockey-1953", 452, 140, "Selangor Sikhs beat RAOC 5-2 at hockey today. Alagendra 2, Saroop Singh 2 and Joshi scored for Sikhs."),
     sources: [
       "1953-06-04_singapore-standard_selangor-hockey",

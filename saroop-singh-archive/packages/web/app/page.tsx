@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SourceLinks, Cutting, unbroken, withFifths } from "@/components/clipping";
+import { Memories } from "@/components/memories";
 import { PlacesMap } from "@/components/places-map";
 import { ShareLink } from "@/components/share-family";
 import {
@@ -15,10 +16,31 @@ import {
   type LifeEvent,
 } from "@/data/knowledge/chapters";
 import { getAllArticles } from "@/lib/articles";
+import { listPublicMemories } from "@/lib/public-memories";
 import { typeset } from "@/lib/words";
 import type { Article } from "@/types";
 
+export const revalidate = 3600;
+
 export const metadata: Metadata = { alternates: { canonical: "/" } };
+
+/** How many memories the front page shows before it sends people to the rest. */
+const MEMORIES_HERE = 4;
+
+/** A place on a team list: when, where, and the clipping. */
+function BriefStop({ event, articles }: { event: LifeEvent; articles: Map<string, Article> }) {
+  const sources = event.sources.map(slug => articles.get(slug)).filter((article): article is Article => Boolean(article));
+  return (
+    <li id={event.id} className="stop stop-brief scroll-mt-24">
+      <div>
+        <p className="gothic text-xl">{event.when}{event.place ? `, ${event.place}` : ""}</p>
+        <h3 className="headline mt-1 text-3xl sm:text-4xl">{unbroken(event.headline)}</h3>
+        <p className="mt-2">{typeset(event.text)}</p>
+      </div>
+      <div className="mt-1"><SourceLinks articles={sources} /></div>
+    </li>
+  );
+}
 
 function Stop({ event, articles }: { event: LifeEvent; articles: Map<string, Article> }) {
   const record = event.id === "half-mile-1937";
@@ -47,7 +69,9 @@ function Stop({ event, articles }: { event: LifeEvent; articles: Map<string, Art
 
 export default async function HomePage() {
   const articles = new Map((await getAllArticles()).map(article => [article.slug, article]));
-  const years = [...new Set(life.map(event => event.year))];
+  const certain = life.filter(event => !event.maybe);
+  const years = [...new Set(certain.map(event => event.year))];
+  const memories = await listPublicMemories();
 
   return (
     <main data-front>
@@ -57,8 +81,9 @@ export default async function HomePage() {
             Saroop <span className="marked marked-now">Singh</span>
           </h1>
           <p className="mt-6 max-w-[34rem] text-xl leading-normal sm:text-2xl sm:leading-normal">
-            He ran the half-mile in {withFifths("2 min 6 4/5 sec")} in Kuala Lumpur on 17 July 1937. It was a new Selangor
-            record. His family keeps his story here, told from the newspapers that printed his name.
+            He ran for Selangor, the state around Kuala Lumpur, in the 1930s. In 1937 he broke its half-mile record by one
+            second, in {withFifths("2 min 6 4/5 sec")}. His family keeps his story here, told from the newspapers that
+            printed his name.
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-3">
             <Link href="/half-mile#run" className="button button-marker">Run the race</Link>
@@ -75,7 +100,7 @@ export default async function HomePage() {
       </section>
 
       <section id="life" className="page scroll-mt-4 border-t-[3px] border-ink pt-8" aria-labelledby="life-heading">
-        <h2 id="life-heading" className="headline max-w-4xl text-5xl sm:text-7xl">Every time the papers named him</h2>
+        <h2 id="life-heading" className="headline max-w-4xl text-5xl sm:text-7xl">What the papers said, year by year</h2>
         <p className="mt-4 max-w-[38rem]">
           Tap any piece to read the whole clipping. The yellow marks come from the newspaper library&rsquo;s website, which
           highlights the words you search for.
@@ -85,6 +110,7 @@ export default async function HomePage() {
             {years.map(year => (
               <li key={year}><a href={`#year-${year}`} className="inline-flex min-h-11 items-center"><span className="link">{year}</span></a></li>
             ))}
+            <li><a href="#maybe-him" className="inline-flex min-h-11 items-center"><span className="link">Maybe him</span></a></li>
           </ul>
         </nav>
         <div className="life mt-8">
@@ -96,10 +122,12 @@ export default async function HomePage() {
                 <ol>
                   {year === 1938 && (
                     <li className="pb-4 pt-5">
-                      <p className="doubt max-w-[34rem]">From here to February 1940 our clippings say who was due to run, not who won. We have no result for any of these races.</p>
+                      <p className="max-w-[34rem]">For the next twenty months he was picked again and again. These clippings are team lists, printed before each race, so we don&rsquo;t know how he finished.</p>
                     </li>
                   )}
-                  {life.filter(event => event.year === year).map(event => <Stop key={event.id} event={event} articles={articles} />)}
+                  {certain.filter(event => event.year === year).map(event =>
+                    event.brief ? <BriefStop key={event.id} event={event} articles={articles} /> : <Stop key={event.id} event={event} articles={articles} />,
+                  )}
                   {year === 1940 && (
                     <li className="pb-24 pt-10 min-[900px]:pb-40">
                       <p className="headline text-4xl text-lead sm:text-5xl">1941 to 1948</p>
@@ -109,12 +137,17 @@ export default async function HomePage() {
                 </ol>
               </li>
             ))}
+            <li id="maybe-him">
+              <h3 className="year-label">Maybe him</h3>
+              <ol>{life.filter(event => event.maybe).map(event => <Stop key={event.id} event={event} articles={articles} />)}</ol>
+            </li>
           </ol>
         </div>
+        <p className="pb-12 pt-8 sm:pb-20"><Link className="button" href="/articles">See all {articles.size} clippings</Link></p>
       </section>
 
       <section className="page border-t-[3px] border-ink py-12 sm:py-20" aria-labelledby="thomas-heading">
-        <h2 id="thomas-heading" className="headline text-5xl sm:text-7xl">Him and M. Thomas</h2>
+        <h2 id="thomas-heading" className="headline text-5xl sm:text-7xl">Saroop Singh and M. Thomas</h2>
         <div className="mt-6 grid gap-9 min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] min-[900px]:items-start min-[900px]:gap-16">
           <Link href={`/articles/${milePhotographSlug}`} className="block max-w-[32rem] min-[900px]:max-w-none">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -146,7 +179,7 @@ export default async function HomePage() {
               </tbody>
             </table>
             <p className="mt-7 max-w-[34rem]">
-              After that they were on the same side. The papers name them both for the Selangor Harriers{" "}
+              They were on the same side too. The papers name them both for the Selangor Harriers{" "}
               <a className="link" href="#cross-country-1939">in 1939</a> and <a className="link" href="#ipoh-1940">in 1940</a>.
             </p>
             <p className="doubt mt-5 max-w-[34rem]">The papers print only the name. We take every M. Thomas to be the same man.</p>
@@ -157,11 +190,20 @@ export default async function HomePage() {
       <section className="page border-t-[3px] border-ink py-12 sm:py-20" aria-labelledby="map-heading">
         <h2 id="map-heading" className="headline text-5xl sm:text-7xl">Where the papers place him</h2>
         <p className="mb-8 mt-4 max-w-[38rem]">
-          Whenever a result names a place, it is Kuala Lumpur. The papers also name him for Seremban, Ipoh and Singapore, but
-          we have no result from those three. Tap a place to see what they say.
+          Every result that names a place was in Kuala Lumpur. He was also picked for races at Seremban and Ipoh. The
+          Singapore tour of 1949 may have been another man. Tap a place to see what the papers say.
         </p>
         <PlacesMap />
       </section>
+
+      {memories.length > 0 && (
+        <section className="page border-t-[3px] border-ink py-12 sm:py-20" aria-labelledby="remembered-heading">
+          <h2 id="remembered-heading" className="headline text-5xl sm:text-7xl">What people remember</h2>
+          <p className="mt-4 max-w-[38rem]">Sent to the family, in each person&rsquo;s own words. No clipping backs these up.</p>
+          <Memories memories={memories.slice(0, MEMORIES_HERE)} short />
+          <p className="mt-9"><Link className="button" href="/remember#remembered">{memories.length > MEMORIES_HERE ? `Read all ${memories.length} memories` : "Read them in full"}</Link></p>
+        </section>
+      )}
 
       <section className="on-ink bg-ink text-sheet" aria-labelledby="unknown-heading">
         <div className="page grid gap-12 py-12 sm:py-20 min-[900px]:grid-cols-2 min-[900px]:gap-16">

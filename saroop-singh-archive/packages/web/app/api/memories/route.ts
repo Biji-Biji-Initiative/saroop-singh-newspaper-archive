@@ -4,6 +4,7 @@ import { getDb } from "@/db";
 import { memorySubmissions } from "@/db/schema";
 import { bucket, detectSafeAudio, detectSafeRaster, readSafeRasterDimensions, sha256Hex } from "@/lib/archive-server";
 import { tellTheFamily } from "@/lib/memory-notice";
+import { MAY_PUBLISH } from "@/lib/public-memories";
 import { hasTrustedArchiveOrigin } from "@/lib/request-origin";
 import {
   configuredDailyLimit,
@@ -104,10 +105,12 @@ export async function POST(request: Request) {
   const certainty = certainties.has(requestedCertainty) ? requestedCertainty : "unsure";
   const requestedAttribution = String(form.get("attribution") || "named");
   const attribution = attributions.has(requestedAttribution) ? requestedAttribution : "named";
+  // Only typed words can ever go on the site, and only when the sender said so on this form.
+  const consentScope = kind === "story" && attribution !== "private" && form.get("mayPublish") === "yes" ? MAY_PUBLISH : "private-review";
   const submittedStory = String(form.get("story") || "").slice(0, 8000);
   if (["story", "correction"].includes(kind) && !submittedStory.trim()) return Response.json({ error: "Please add the memory or correction you want us to review." }, { status: 400 });
   const story = positionDescription ? `${submittedStory}${submittedStory ? "\n\n" : ""}Position in photograph: ${positionDescription}`.slice(0, 8000) : submittedStory;
-  await getDb().insert(memorySubmissions).values({ id, kind, subjectId, anchorX, anchorY, claimantName, claimantRelationship: String(form.get("relationship") || "").slice(0, 160), claimantContact: String(form.get("contact") || "").slice(0, 240), proposedName, certainty, story, howKnown: String(form.get("howKnown") || "").slice(0, 1000), assetKey: asset?.key, assetName: asset?.name, assetType: asset?.type, assetBytes: asset?.bytes, assetSha256: asset?.sha256, consentScope: "private-review", attribution, status: "submitted", receiptTokenHash, submissionSourceHash });
+  await getDb().insert(memorySubmissions).values({ id, kind, subjectId, anchorX, anchorY, claimantName, claimantRelationship: String(form.get("relationship") || "").slice(0, 160), claimantContact: String(form.get("contact") || "").slice(0, 240), proposedName, certainty, story, howKnown: String(form.get("howKnown") || "").slice(0, 1000), assetKey: asset?.key, assetName: asset?.name, assetType: asset?.type, assetBytes: asset?.bytes, assetSha256: asset?.sha256, consentScope, attribution, status: "submitted", receiptTokenHash, submissionSourceHash });
   after(() => tellTheFamily({ kind, from: claimantName, reviewUrl: absoluteSiteUrl("/studio/memories"), earlierToday: totalSubmittedToday }));
   return Response.json({ received: true, id, receiptUrl: `/memory-receipt/${receiptToken}` }, { status: 201 });
 }

@@ -41,7 +41,7 @@ async function loadEligibleMemory(id: string) {
   ) {
     return {
       error: Response.json(
-        { error: "Corroborate this complete identification before making it public." },
+        { error: "First tap “Yes, that is them”. Then you can show the name." },
         { status: 409 },
       ),
     };
@@ -49,7 +49,7 @@ async function loadEligibleMemory(id: string) {
   if (!(await isPublishedArchiveSubject(memory.subjectId))) {
     return {
       error: Response.json(
-        { error: "The linked photograph is not publicly published." },
+        { error: "That photograph isn't on the site, so a name can't be shown on it." },
         { status: 409 },
       ),
     };
@@ -196,7 +196,7 @@ export async function DELETE(
     return tag;
   });
   if (!removed) {
-    return Response.json({ error: "This identification is not public." }, { status: 409 });
+    return Response.json({ error: "That name isn't on the photograph any more." }, { status: 409 });
   }
   refreshPublicPages();
   return Response.json({ removed: true });

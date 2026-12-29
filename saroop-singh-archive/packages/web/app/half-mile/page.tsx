@@ -88,11 +88,11 @@ export default async function HalfMilePage() {
             <div>
               <h3 className="headline text-4xl">A week later, a different time</h3>
               <p className="mt-3">
-                The Morning Tribune wrote that he knocked a second off a record of {withFifths("2 min 6 4/5 sec")}. That would
-                make his time {withFifths("2 min 5 4/5 sec")}, a second faster than the Straits Times said.
+                The Morning Tribune gave the old record as {withFifths("2 min 6 4/5 sec")}, and said he knocked a second off
+                it. If so, he ran {withFifths("2 min 5 4/5 sec")}, a second faster than the Straits Times said.
               </p>
               <p className="mt-3">
-                We use {withFifths("2 min 6 4/5 sec")}. Two Straits Times reports from that weekend give it, and so does{" "}
+                We use {withFifths("2 min 6 4/5 sec")}. The Straits Times printed it on the Sunday and again on the Monday, and so did{" "}
                 <Link className="link" href={`/articles/${achillesSlug}`}>the columnist Achilles</Link>.
               </p>
               <div className="mt-3"><SourceLinks articles={source(tribuneSlug)} /></div>

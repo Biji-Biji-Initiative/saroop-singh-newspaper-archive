@@ -4,6 +4,7 @@ permalink: /articles/unknown-date_unknown-newspaper_malaya-tokyo-olympics-saroop
 title: A sports writer praises his "beautifully easy action"
 headline: Will Malaya Send Team To Tokio Olympics? / Association Should Give Matter Consideration
 date: unknown
+placed: "1937-07-18"
 date_text: Not printed on the clipping; written between 18 and 24 July 1937
 source: Source not visible
 location: Kuala Lumpur

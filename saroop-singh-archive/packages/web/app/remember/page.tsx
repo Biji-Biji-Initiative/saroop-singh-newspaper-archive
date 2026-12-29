@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { getAllArticles } from "@/lib/articles";
 import { displaySizes } from "@/lib/photograph-display";
 import { listPublicGalleryRecords } from "@/lib/public-gallery";
+import { listPublicMemories } from "@/lib/public-memories";
+import { Memories } from "@/components/memories";
 import { ShareLink } from "@/components/share-family";
 import { MemoryRoom } from "./memory-room";
 
@@ -14,7 +16,7 @@ export const metadata: Metadata = {
 };
 
 export default async function RememberPage() {
-  const [records, articles] = await Promise.all([listPublicGalleryRecords(), getAllArticles()]);
+  const [records, articles, memories] = await Promise.all([listPublicGalleryRecords(), getAllArticles(), listPublicMemories()]);
   const photos = records.map(record => {
     const sizes = displaySizes(record.original.sha256);
     const best = sizes?.[Math.min(1, sizes.length - 1)];
@@ -34,6 +36,12 @@ export default async function RememberPage() {
         Something you saw, something you were told, or a name for a face. One line is enough.
       </p>
       <MemoryRoom photos={photos} clippings={articles.map(article => ({ slug: article.slug, title: article.title }))} />
+      {memories.length > 0 && (
+        <section id="remembered" className="mt-14 scroll-mt-4 border-t-[3px] border-ink pt-6" aria-labelledby="remembered-heading">
+          <h2 id="remembered-heading" className="headline text-5xl sm:text-6xl">What people remember</h2>
+          <Memories memories={memories} />
+        </section>
+      )}
       <section className="mt-14 max-w-2xl border-t-[3px] border-ink pt-6">
         <h2 className="headline text-4xl">Never met him?</h2>
         <p className="mt-3">Send this page to someone who did.</p>

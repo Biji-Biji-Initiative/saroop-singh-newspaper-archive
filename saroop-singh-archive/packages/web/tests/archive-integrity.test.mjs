@@ -324,11 +324,11 @@ test('public family identifications are explicit, reversible, and auditable', ()
   assert.match(schema, /public_identity_tags/);
   assert.match(schema, /public_identity_tag_events/);
   assert.match(schema, /source_memory_id/);
-  assert.match(publication, /Corroborate this complete identification/);
+  assert.match(publication, /First tap “Yes, that is them”/);
   assert.match(publication, /public:published/);
   assert.match(publication, /public:removed/);
-  assert.match(review, /Make name public/);
-  assert.match(review, /Remove public name/);
+  assert.match(review, /Show the name on the photograph/);
+  assert.match(review, /Take the name off the photograph/);
   assert.match(publicRecord, /identityTags/);
   assert.match(publicTags, /eq\(publicIdentityTags\.status, "published"\)/);
   assert.doesNotMatch(publicTags, /claimantName|claimantContact|story/);

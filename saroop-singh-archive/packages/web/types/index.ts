@@ -2,6 +2,8 @@ export interface Article {
   slug: string
   title: string
   date?: string
+  /** No date is printed, but the text itself says it was written on or soon after this day. */
+  placed?: string
   date_text?: string
   source?: string
   publication?: string

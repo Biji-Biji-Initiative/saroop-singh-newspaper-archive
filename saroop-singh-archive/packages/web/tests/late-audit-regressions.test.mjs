@@ -93,7 +93,9 @@ test("a practice run sends nothing, and a name is shown only when its owner asks
   const sending = room.indexOf('fetch("/api/memories"');
   assert.ok(practice > 0 && practice < sending, "the practice run must finish before anything is sent");
   assert.match(room.slice(practice, sending), /setSent\(\{ name, receiptUrl: null \}\);\s*return;/);
-  assert.match(room, /typed\.get\("showName"\) \? "named" : "anonymous"/);
+  assert.match(room, /const showing = text\("showing"\) \|\| "private";/);
+  assert.match(room, /defaultChecked=\{value === "private"\}/);
+  assert.match(room, /if \(showing !== "private"\) memory\.set\("mayPublish", "yes"\);/);
   assert.match(room, /This is an example, not a real memory/);
 });
 

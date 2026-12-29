@@ -557,6 +557,10 @@
     padding-bottom: 1.9rem;
   }
 
+  .stop-brief {
+    padding-block: 0.6rem 1.1rem;
+  }
+
   .stop-record {
     margin-block: 0.5rem 3.5rem;
     background: var(--color-ink);
@@ -607,6 +611,10 @@
 
     .stop-named {
       padding-bottom: 3rem;
+    }
+
+    .stop-brief {
+      padding-block: 1rem 1.6rem;
     }
 
     .stop-record {

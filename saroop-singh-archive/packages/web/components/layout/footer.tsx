@@ -3,7 +3,7 @@ import Link from "next/link";
 const links = [
   ["/about", "About this archive"],
   ["/privacy", "Privacy"],
-  ["/studio", "Family sign-in"],
+  ["/studio/memories", "Family sign-in"],
 ] as const;
 
 export function Footer() {

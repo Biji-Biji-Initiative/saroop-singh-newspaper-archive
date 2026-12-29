@@ -112,13 +112,13 @@ export function Race() {
         </p>
         <p className="gothic pb-1 text-right text-2xl sm:text-3xl" aria-hidden="true"><span ref={lap}>{"Two laps"}</span></p>
       </div>
-      <svg viewBox="16 12 968 420" className="mt-5 block w-full" role="img" aria-label="An oval running track with two dots: Saroop Singh in yellow, the old record in white.">
+      <svg viewBox="6 4 988 438" className="mt-5 block w-full" role="img" aria-label="An oval running track with two dots: Saroop Singh in yellow, the old record in white.">
         <path d={track(0)} fill="none" stroke="#3a3a37" strokeWidth="76" />
         <path d={track(-38)} fill="none" stroke="#ecece9" strokeWidth="2.5" />
         <path d={track(0)} fill="none" stroke="#ecece9" strokeWidth="1.5" strokeDasharray="10 12" />
         <path d={track(38)} fill="none" stroke="#ecece9" strokeWidth="2.5" />
         <path d={`M${RIGHT},${MIDDLE + RADIUS - 42} V${MIDDLE + RADIUS + 42}`} stroke="#ecece9" strokeWidth="8" />
-        <text x={RIGHT - 14} y={MIDDLE + RADIUS - 56} textAnchor="end" fill="#ecece9" fontSize="34" className="gothic">Start and finish</text>
+        <text x={RIGHT - 14} y={MIDDLE + RADIUS - 56} textAnchor="end" fill="#ecece9" fontSize="46" className="gothic">Start and finish</text>
         <circle ref={old} cx={oldStartX} cy={oldStartY} r="15" fill="#fff" />
         <circle ref={his} cx={startX} cy={startY} r="19" fill="#ffe53b" />
       </svg>

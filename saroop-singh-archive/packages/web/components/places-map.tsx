@@ -51,7 +51,7 @@ export function PlacesMap() {
             <dt className="headline text-4xl"><span>{place.name}</span></dt>
             {life.filter(event => event.place === place.name).map(event => (
               <dd key={event.id} className="mt-1">
-                <a href={`#${event.id}`} className="link">{event.headline.replace(/[“”]/g, "")}</a>, {event.when.replace(/^\w+day /, "")}
+                <a href={`#${event.id}`} className="link">{event.headline.replace(/[“”]/g, "")}</a>, {event.when.replace(/^\w+day /, "")}{event.maybe && " (maybe him)"}
               </dd>
             ))}
           </div>

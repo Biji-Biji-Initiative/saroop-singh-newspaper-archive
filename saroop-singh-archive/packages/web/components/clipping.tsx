@@ -11,10 +11,10 @@ export function readableDate(iso?: string) {
 }
 
 /** "The Straits Times, 18 July 1936, page 14", or what we can say when the clipping carries no date. */
-export function citation(article: Pick<Article, "publication" | "date" | "page">) {
+export function citation(article: Pick<Article, "publication" | "date" | "page" | "placed">) {
   const known = article.publication && !/unknown|not visible/i.test(article.publication);
   const date = readableDate(article.date);
-  if (!known && !date) return "Newspaper and date not shown";
+  if (!known && !date) return article.placed ? `Newspaper not shown, ${readableDate(article.placed).replace(/^\d+ /, "")}` : "Newspaper and date not shown";
   return [
     known ? article.publication : "Newspaper not known",
     date || "date not known",

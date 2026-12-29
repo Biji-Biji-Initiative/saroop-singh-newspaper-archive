@@ -12,12 +12,12 @@ export const metadata: Metadata = {
 };
 
 export default async function ArticlesPage() {
-  const articles = [...(await getAllArticles())].sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999"));
+  const articles = [...(await getAllArticles())].sort((a, b) => (a.date || a.placed || "9999").localeCompare(b.date || b.placed || "9999"));
   const rows: ClippingRow[] = articles.map(article => ({
     slug: article.slug,
     title: article.title,
     cite: citation(article),
-    year: article.date ? article.date.slice(0, 4) : "No date",
+    year: (article.date || article.placed)?.slice(0, 4) || "No date",
     words: searchable([article.title, article.headline, citation(article), article.location, article.content, ...(article.people || [])].join(" ")),
     crop: cropBySlug[article.slug] || null,
   }));
@@ -26,7 +26,7 @@ export default async function ArticlesPage() {
     <main className="page pb-20 pt-6 sm:pt-10">
       <h1 className="headline text-6xl sm:text-8xl">{rows.length} clippings, oldest first</h1>
       <p className="mt-4 max-w-[38rem]">
-        Each one opens the scan, with its words typed out beside it.
+        Each one opens the scan, with its words typed out.
       </p>
       <ClippingList rows={rows} />
     </main>

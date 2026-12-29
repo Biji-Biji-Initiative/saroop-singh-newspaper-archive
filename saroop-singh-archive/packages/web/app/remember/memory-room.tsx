@@ -121,7 +121,10 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
     memory.set("claimantName", name);
     memory.set("relationship", text("relationship"));
     memory.set("contact", text("contact"));
-    memory.set("attribution", typed.get("showName") ? "named" : "anonymous");
+    // Nothing may be shown unless the sender picked it here.
+    const showing = text("showing") || "private";
+    memory.set("attribution", showing);
+    if (showing !== "private") memory.set("mayPublish", "yes");
     memory.set("story", text("story"));
     if (speaking && voice) {
       memory.set("kind", "voice");
@@ -295,10 +298,21 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
         <input id="contact" name="contact" className="field mt-1" autoComplete="email" maxLength={240} />
         <p className="mt-1 text-base text-lead">Only so the family can ask you more. It is never shown on this site.</p>
       </div>
-      <label className="flex min-h-11 cursor-pointer items-start gap-3">
-        <input type="checkbox" name="showName" className="mt-1.5 size-6 shrink-0 accent-ink" />
-        <span>If the family puts this on the site, they may show my name with it.</span>
-      </label>
+      {!photo && !clipping && !speaking && (
+        <fieldset>
+          <legend className="gothic text-2xl">May the family put your words on this site?</legend>
+          {[
+            ["private", "No, they are only for the family"],
+            ["anonymous", "Yes, without my name"],
+            ["named", "Yes, with my name"],
+          ].map(([value, label]) => (
+            <label key={value} className="flex min-h-11 cursor-pointer items-center gap-3 py-1.5">
+              <input type="radio" name="showing" value={value} defaultChecked={value === "private"} className="size-6 shrink-0 accent-ink" />
+              <span>{label}</span>
+            </label>
+          ))}
+        </fieldset>
+      )}
       <div className="absolute -left-[9999px]" aria-hidden="true">
         <label>Leave this empty<input name="website" tabIndex={-1} autoComplete="off" /></label>
       </div>
@@ -315,7 +329,7 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
         </p>
         {!practice && (
           <p className="mt-6">
-            Not sure? <button type="button" className="link cursor-pointer" onClick={startPractice}>Try it with a made-up memory</button>{" "}
+            Not sure? <button type="button" className="cursor-pointer" onClick={startPractice}><span className="link">Try it with a made-up memory</span></button>{" "}
             <span className="block text-base text-lead">Nothing is sent.</span>
           </p>
         )}
