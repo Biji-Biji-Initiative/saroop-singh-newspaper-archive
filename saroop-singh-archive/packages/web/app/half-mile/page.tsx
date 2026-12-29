@@ -24,16 +24,15 @@ export default async function HalfMilePage() {
   return (
     <main>
       <section className="on-ink bg-ink text-sheet">
-        <div className="page grid gap-x-14 gap-y-7 pb-12 pt-6 min-[900px]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] min-[900px]:grid-rows-[auto_1fr] min-[900px]:pb-16 min-[900px]:pt-12">
-          <div>
-            <h1 className="headline text-6xl sm:text-8xl">The half-mile, 17 July 1937</h1>
-            <p className="mt-4 max-w-[34rem]">
-              Selangor championships, Kuala Lumpur. The record belonged to Fauja Singh, at {withFifths("2 min 7 4/5 sec")}.
-              Saroop Singh had already won the mile the day before.
-            </p>
-          </div>
+        <div className="page grid gap-x-14 gap-y-7 pb-12 pt-6 min-[900px]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] min-[900px]:grid-rows-[auto_auto_1fr] min-[900px]:pb-16 min-[900px]:pt-12">
+          <h1 className="headline text-5xl sm:text-8xl">The half-mile, 17 July 1937</h1>
+          {/* On a phone the race comes straight after the title, so its button is on the first screen. */}
           <Race />
-          <p className="doubt max-w-[34rem] self-start">
+          <p className="max-w-[34rem] min-[900px]:col-start-1 min-[900px]:row-start-2">
+            Selangor championships, Kuala Lumpur. The record belonged to Fauja Singh, at {withFifths("2 min 7 4/5 sec")}.
+            Saroop Singh had already won the mile the day before.
+          </p>
+          <p className="doubt max-w-[34rem] self-start min-[900px]:col-start-1 min-[900px]:row-start-3">
             The papers give only the finishing times. We drew a 440-yard track and spread each time evenly over two laps. Both
             are our guess at how it looked.
           </p>

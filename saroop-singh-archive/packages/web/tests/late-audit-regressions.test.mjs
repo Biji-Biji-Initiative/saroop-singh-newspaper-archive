@@ -138,12 +138,15 @@ test("memory totals exclude rejected and withdrawn claims and fail explicitly", 
 });
 
 test("the clipping viewer finds his name and works without a pinch", () => {
-  const viewer = read("app/articles/[slug]/evidence-lens.tsx");
+  const viewer = read("components/picture-viewer.tsx");
   const scans = JSON.parse(read("content/scans.json"));
+  assert.match(read("app/articles/[slug]/evidence-lens.tsx"), /<PictureViewer/);
+  assert.match(read("app/gallery/[id]/page.tsx"), /<PictureViewer/);
   assert.match(viewer, /Find his name/);
-  assert.match(viewer, />Closer</);
-  assert.match(viewer, />Back</);
-  assert.match(viewer, /role="group"/);
+  for (const label of ["Closer", "Further out"]) assert.match(viewer, new RegExp(`aria-label="${label}"`));
+  assert.match(viewer, />Close</);
+  assert.match(viewer, /popstate/, "the phone's Back button must close the picture");
+  assert.match(viewer, /onKeyDown/);
   for (const [file, scan] of Object.entries(scans)) {
     assert.ok(scan.width > 0 && scan.height > 0, `${file} needs its size`);
     if (!scan.name) continue;

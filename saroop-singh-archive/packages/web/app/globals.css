@@ -37,6 +37,13 @@
     text-size-adjust: 100%;
   }
 
+  /* A jump along his life is seen as a run down the lane. */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
   body {
     background: var(--color-paper);
     color: var(--color-ink);
@@ -351,6 +358,129 @@
     filter: grayscale(1);
   }
 
+  /* ---- Who finished where ---- */
+  .places-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-headline);
+    letter-spacing: 0.015em;
+    line-height: 1.1;
+  }
+
+  .places-table th,
+  .places-table td {
+    border-bottom: 2px solid var(--color-ink);
+    padding: 0.7rem 0.5rem 0.6rem 0;
+    text-align: left;
+    vertical-align: middle;
+    font-weight: 400;
+  }
+
+  .places-table thead th {
+    font-size: 1.35rem;
+    vertical-align: bottom;
+  }
+
+  .places-table tbody th {
+    font-size: 1.6rem;
+  }
+
+  .places-table tbody td {
+    font-size: clamp(2.8rem, 12vw, 4.5rem);
+    line-height: 1;
+  }
+
+  /* ---- The map: tap a place and its entry in the list is marked ---- */
+  .place {
+    outline-offset: 0;
+  }
+
+  .place:hover text,
+  .place:focus-visible text {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+
+  .place-entry {
+    scroll-margin-top: 45vh;
+  }
+
+  .place-entry:target dt span {
+    background: var(--color-marker);
+    padding-inline: 0.12em;
+    margin-inline: -0.12em;
+  }
+
+  /* ---- A clipping or a photograph, filling the screen ---- */
+  .viewer {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    border: 0;
+    background: var(--color-ink);
+    padding: 0;
+    color: var(--color-sheet);
+  }
+
+  .viewer[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .viewer-stage {
+    position: relative;
+    min-height: 0;
+    flex: 1;
+    overflow: hidden;
+    cursor: grab;
+    touch-action: none;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .viewer-stage:active {
+    cursor: grabbing;
+  }
+
+  .viewer-stage img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    max-width: none;
+    background-size: 100% 100%;
+    transform-origin: 0 0;
+  }
+
+  .viewer-mark {
+    position: absolute;
+    border: 3px solid var(--color-ink);
+    pointer-events: none;
+  }
+
+  .viewer-bar {
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.75rem max(0.75rem, env(safe-area-inset-right)) max(0.75rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
+  }
+
+  .viewer-bar .button {
+    min-width: 3.25rem;
+    padding-inline: 1rem;
+  }
+
+  .viewer-bar .button:not(.button-marker) {
+    background: var(--color-sheet);
+    color: var(--color-ink);
+  }
+
+  .viewer-bar .button:not(.button-marker):hover {
+    background: var(--color-marker);
+  }
+
   /* ---- His life in order: a lane with a runner who keeps pace with the reader ---- */
   .life {
     position: relative;
@@ -423,6 +553,10 @@
     padding-block: 1.1rem 2.75rem;
   }
 
+  .stop-named {
+    padding-bottom: 1.9rem;
+  }
+
   .stop-record {
     margin-block: 0.5rem 3.5rem;
     background: var(--color-ink);
@@ -469,6 +603,10 @@
       align-items: start;
       column-gap: 2.5rem;
       padding-block: 1.6rem 5rem;
+    }
+
+    .stop-named {
+      padding-bottom: 3rem;
     }
 
     .stop-record {

@@ -1,7 +1,7 @@
 ---
 layout: article
 permalink: /articles/1940-02-07_straits-times_cross-country-race-on-saturday/
-title: Saroop Singh is in the Selangor team for Saturday's race at Ipoh
+title: In the Selangor team for Saturday's race at Ipoh
 headline: Cross-Country Race On Saturday / Nine Individual And Three Team Entries
 publication: The Straits Times
 page: 15

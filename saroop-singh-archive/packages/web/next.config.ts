@@ -35,6 +35,11 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        // Clippings and scans change rarely. A phone keeps them for a day and refreshes them quietly after that.
+        source: "/:folder(clippings|images|share)/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
+      },
+      {
         source: "/:path*",
         headers: [
           { key: "Content-Security-Policy", value: contentSecurityPolicy },

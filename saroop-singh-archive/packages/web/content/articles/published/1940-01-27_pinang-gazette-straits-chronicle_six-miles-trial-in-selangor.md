@@ -1,7 +1,7 @@
 ---
 layout: article
 permalink: /articles/1940-01-27_pinang-gazette-straits-chronicle_six-miles-trial-in-selangor/
-title: Saroop Singh is named as one of Selangor's well-known distance runners
+title: Named as one of Selangor's well-known distance runners
 headline: Six Miles' Trial In Selangor
 publication: Pinang Gazette and Straits Chronicle
 page: 4

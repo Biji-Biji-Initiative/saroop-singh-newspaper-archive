@@ -1,7 +1,7 @@
 ---
 layout: article
 permalink: /articles/1940-02-05_pinang-gazette-straits-chronicle_only-three-teams-entered-for-race/
-title: Saroop Singh is entered for the All-Malayan cross-country race at Ipoh
+title: Entered for the All-Malayan cross-country race at Ipoh
 headline: Only Three Teams Entered For Race
 publication: Pinang Gazette and Straits Chronicle
 page: 11

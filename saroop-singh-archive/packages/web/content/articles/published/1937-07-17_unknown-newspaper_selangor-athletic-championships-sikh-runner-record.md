@@ -1,7 +1,7 @@
 ---
 layout: article
 permalink: /articles/1937-07-17_unknown-newspaper_selangor-athletic-championships-sikh-runner-record/
-title: Saroop Singh is the only runner to break a Selangor record
+title: The only runner to break a Selangor record
 headline: Selangor Athletic Championships / Sikh Runner's State Record For Half-Mile
 publication: The Straits Times
 page: 15

@@ -1,7 +1,7 @@
 ---
 layout: article
 permalink: /articles/1937-07-19_straits-times_selangor-athletic-championships-full-page/
-title: The newspaper page with Saroop Singh's record and his picture
+title: The whole newspaper page, with his record and his picture
 headline: Selangor Athletic Championships / Sikh Runner's State Record For Half-Mile
 publication: The Straits Times
 page: 15

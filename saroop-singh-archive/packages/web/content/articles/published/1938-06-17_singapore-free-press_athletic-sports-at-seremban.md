@@ -1,7 +1,7 @@
 ---
 layout: article
 permalink: /articles/1938-06-17_singapore-free-press_athletic-sports-at-seremban/
-title: Saroop Singh is picked for Selangor's relay team against Negri Sembilan
+title: Picked for Selangor's relay team against Negri Sembilan
 headline: Athletic Sports At Seremban
 publication: The Singapore Free Press and Mercantile Advertiser
 page: 15

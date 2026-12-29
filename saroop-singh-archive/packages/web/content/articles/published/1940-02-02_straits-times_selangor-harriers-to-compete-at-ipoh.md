@@ -1,7 +1,7 @@
 ---
 layout: article
 permalink: /articles/1940-02-02_straits-times_selangor-harriers-to-compete-at-ipoh/
-title: Saroop Singh is on the list to run for the Selangor Harriers at Ipoh
+title: On the list to run for the Selangor Harriers at Ipoh
 headline: Selangor Harriers To Compete At Ipoh
 publication: The Straits Times
 page: 15

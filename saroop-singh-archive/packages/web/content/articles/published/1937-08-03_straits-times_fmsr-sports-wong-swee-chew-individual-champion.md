@@ -1,7 +1,7 @@
 ---
 layout: article
 permalink: /articles/1937-08-03_straits-times_fmsr-sports-wong-swee-chew-individual-champion/
-title: Saroop Singh "ran beautifully" to win two races at the railway sports
+title: He "ran beautifully" to win two races at the railway sports
 headline: F.M.S.R. Sports / Wong Swee Chew The Individual Champion
 publication: The Straits Times
 page: 14

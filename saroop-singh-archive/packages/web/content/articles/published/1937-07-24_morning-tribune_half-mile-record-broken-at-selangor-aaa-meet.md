@@ -1,7 +1,7 @@
 ---
 layout: article
 permalink: /articles/1937-07-24_morning-tribune_half-mile-record-broken-at-selangor-aaa-meet/
-title: Saroop Singh breaks the only record at the Selangor sports
+title: The only record broken at the Selangor sports
 headline: A Replay In North For Malaya Cup?
 publication: Morning Tribune
 page: 6

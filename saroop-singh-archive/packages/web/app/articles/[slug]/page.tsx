@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
-import ReactMarkdown from "react-markdown";
+import { Children, type ReactNode } from "react";
+import ReactMarkdown, { type Components } from "react-markdown";
 import { Cutting, citation } from "@/components/clipping";
 import scans from "@/content/scans.json";
 import { cropBySlug, portrait, portraitSlug } from "@/data/knowledge/chapters";
@@ -10,6 +11,24 @@ import { ScanViewer } from "./evidence-lens";
 
 type Props = { params: Promise<{ slug: string }> };
 type Scan = { width: number; height: number; name?: number[] };
+
+/** Marks his name wherever it is typed, as the library's search marks it on the scan. */
+function markName(children: ReactNode): ReactNode {
+  return Children.map(children, child =>
+    typeof child !== "string" ? child : child.split(/(Saroop\s+Singh)/i).map((part, index) =>
+      index % 2 ? <mark key={index} className="marked">{part}</mark> : part,
+    ),
+  );
+}
+
+const typed: Components = {
+  p: ({ children }) => <p>{markName(children)}</p>,
+  li: ({ children }) => <li>{markName(children)}</li>,
+  strong: ({ children }) => <strong>{markName(children)}</strong>,
+  em: ({ children }) => <em>{markName(children)}</em>,
+  th: ({ children }) => <th>{markName(children)}</th>,
+  td: ({ children }) => <td>{markName(children)}</td>,
+};
 
 // Every clipping page is prepared when the site is built. Any other address is a 404.
 export const dynamicParams = false;
@@ -79,12 +98,12 @@ export default async function ArticlePage({ params }: Props) {
             <section aria-labelledby="words">
               <h2 id="words" className="headline mb-4 text-4xl">What it says</h2>
               {article.headline && <p className="gothic mb-3 text-2xl">{article.headline}</p>}
-              <div className="typed"><ReactMarkdown>{article.content}</ReactMarkdown></div>
+              <div className="typed"><ReactMarkdown components={typed}>{article.content}</ReactMarkdown></div>
               <p className="mt-5 text-base text-lead">Typed out from the scan. If the two disagree, trust the scan.</p>
             </section>
             {article.doubts && article.doubts.length > 0 && (
               <section aria-labelledby="doubts">
-                <h2 id="doubts" className="headline mb-4 text-4xl">What it leaves open</h2>
+                <h2 id="doubts" className="headline mb-4 text-4xl">What we can&rsquo;t tell from it</h2>
                 <ul className="space-y-3">
                   {article.doubts.map(doubt => <li key={doubt} className="doubt">{doubt}</li>)}
                 </ul>

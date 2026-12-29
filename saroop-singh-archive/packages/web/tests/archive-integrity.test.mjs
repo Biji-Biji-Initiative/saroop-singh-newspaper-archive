@@ -25,6 +25,8 @@ const readingPages = [
   'app/privacy/page.tsx',
   'components/layout/header.tsx',
   'components/layout/footer.tsx',
+  'components/picture-viewer.tsx',
+  'components/places-map.tsx',
 ];
 
 const hidden = ['withdrawn', 'source-unavailable'];

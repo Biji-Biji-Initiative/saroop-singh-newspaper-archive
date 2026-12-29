@@ -2,6 +2,16 @@ import photographs from "@/content/photographs.json";
 
 export type DisplaySize = { src: string; width: number; height: number };
 
+/**
+ * How wide a photograph is drawn, for the browser's choice of copy. A phone is told a
+ * little less than the truth: twice the screen's own pixels looks the same as three
+ * times, and it halves the wait on a slow connection. Full screen loads the largest.
+ */
+export const PHOTOGRAPH_WIDTH = "(min-width: 900px) 40rem, 66vw";
+
+/** The same for two photographs side by side on a phone. */
+export const PHOTOGRAPH_PAIR_WIDTH = "(min-width: 900px) 40rem, 40vw";
+
 const displayBySha = new Map(
   photographs.map(photograph => [photograph.original.sha256, photograph.display as DisplaySize[]]),
 );
@@ -13,6 +23,12 @@ const displayBySha = new Map(
  */
 export function displaySizes(sha256: string | null | undefined): DisplaySize[] | null {
   return (sha256 && displayBySha.get(sha256)) || null;
+}
+
+/** The clipping a photograph was printed in, for the two that came from newspapers. */
+export function clippingOf(sha256: string | null | undefined): string | null {
+  const photograph = photographs.find(item => item.original.sha256 === sha256);
+  return (photograph && "clipping" in photograph && photograph.clipping) || null;
 }
 
 const shaByDisplayFile = new Map(

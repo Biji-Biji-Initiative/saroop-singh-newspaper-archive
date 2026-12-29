@@ -42,7 +42,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${gothic.variable} ${caslon.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${gothic.variable} ${caslon.variable}`}>
       <body>
         <a href="#main-content" className="skip-link">Skip to the page</a>
         <OfflineRegister />

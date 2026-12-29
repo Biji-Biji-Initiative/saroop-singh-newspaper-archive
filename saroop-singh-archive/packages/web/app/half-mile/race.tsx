@@ -105,7 +105,7 @@ export function Race() {
   const [oldStartX, oldStartY] = place(0, 17);
 
   return (
-    <div id="run" className="scroll-mt-4 min-[900px]:row-span-2">
+    <div id="run" className="scroll-mt-4 min-[900px]:col-start-2 min-[900px]:row-span-3 min-[900px]:row-start-1">
       <div className="flex items-end justify-between gap-4">
         <p className="headline text-[clamp(6rem,27vw,15rem)] leading-[0.8] tabular-nums text-marker" aria-hidden="true">
           <span ref={time}>0:00</span><span ref={fifth} className="fifths !text-[0.35em]" />

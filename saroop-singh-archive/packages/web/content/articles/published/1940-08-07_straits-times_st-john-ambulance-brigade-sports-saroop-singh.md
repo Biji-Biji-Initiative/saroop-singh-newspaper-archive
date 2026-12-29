@@ -1,7 +1,7 @@
 ---
 layout: article
 permalink: /articles/1940-08-07_straits-times_st-john-ambulance-brigade-sports-saroop-singh/
-title: Saroop Singh wins the individual championship cup at the railway sports
+title: Winner of the individual championship cup at the railway sports
 headline: St. John Ambulance Brigade Sports
 publication: The Straits Times
 page: 15

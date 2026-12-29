@@ -6,7 +6,7 @@ import { ClippingList, type ClippingRow } from "./clipping-list";
 
 export const metadata: Metadata = {
   title: "The clippings, 1936 to 1954",
-  description: "Every newspaper clipping in the archive that names Saroop Singh, with the scan, its words typed out and what it leaves open.",
+  description: "Every newspaper clipping in the archive that names Saroop Singh, with the scan, its words typed out and what we can't tell from it.",
   alternates: { canonical: "/articles" },
 };
 

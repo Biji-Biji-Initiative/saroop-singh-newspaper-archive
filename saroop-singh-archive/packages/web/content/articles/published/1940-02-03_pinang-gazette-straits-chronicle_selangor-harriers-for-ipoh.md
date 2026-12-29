@@ -1,7 +1,7 @@
 ---
 layout: article
 permalink: /articles/1940-02-03_pinang-gazette-straits-chronicle_selangor-harriers-for-ipoh/
-title: Saroop Singh is named in the Selangor Harriers team for Ipoh
+title: Named in the Selangor Harriers team for Ipoh
 headline: Cross-Country Race / Selangor Harriers For Ipoh
 publication: Pinang Gazette and Straits Chronicle
 page: 4

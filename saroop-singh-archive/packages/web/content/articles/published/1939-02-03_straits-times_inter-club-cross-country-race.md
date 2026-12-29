@@ -1,7 +1,7 @@
 ---
 layout: article
 permalink: /articles/1939-02-03_straits-times_inter-club-cross-country-race/
-title: Saroop Singh is named for Malaya's first inter-club cross-country run
+title: Named for Malaya's first inter-club cross-country run
 headline: Inter-Club Cross Country Race
 publication: The Straits Times
 page: 18

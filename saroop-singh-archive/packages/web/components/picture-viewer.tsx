@@ -1,0 +1,220 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+
+export type NameBox = [number, number, number, number];
+
+type Props = {
+  /** The picture on the page. */
+  children: ReactNode;
+  /** The largest copy we have, loaded only when it is opened. */
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+  /** Where his name is on a clipping, in the picture's own pixels. */
+  name?: NameBox;
+  openLabel: string;
+};
+
+type View = { size: number; x: number; y: number };
+type Point = { x: number; y: number };
+
+const between = (low: number, value: number, high: number) => Math.min(high, Math.max(low, value));
+
+/** A picture that opens to fill the screen. There you can pinch it, drag it, tap it twice, or use the buttons. */
+export function PictureViewer({ children, src, width, height, alt, name, openLabel }: Props) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const picture = useRef<HTMLImageElement>(null);
+  const mark = useRef<HTMLSpanElement>(null);
+  const view = useRef<View>({ size: 1, x: 0, y: 0 });
+  const fingers = useRef(new Map<number, Point>());
+  const gesture = useRef({ moved: 0, at: 0, tap: { x: 0, y: 0, at: 0 } });
+  const [opened, setOpened] = useState<"whole" | "name" | null>(null);
+  const [marked, setMarked] = useState(false);
+  const [preview, setPreview] = useState("");
+  const onPage = useRef<HTMLButtonElement>(null);
+
+  const frame = () => {
+    const box = stage.current;
+    const w = box?.clientWidth || 1;
+    const h = box?.clientHeight || 1;
+    const whole = Math.min(w / width, h / height);
+    return { w, h, whole, closest: Math.max(whole * 4, 3) };
+  };
+
+  const show = useCallback((next: View, glide = false) => {
+    const { w, h, whole, closest } = frame();
+    const size = between(whole, next.size, closest);
+    const place = (offset: number, room: number, length: number) => (length <= room ? (room - length) / 2 : between(room - length, offset, 0));
+    const x = place(next.x, w, width * size);
+    const y = place(next.y, h, height * size);
+    view.current = { size, x, y };
+    const move = glide ? "transform 220ms ease-out" : "none";
+    if (picture.current) {
+      picture.current.style.transition = move;
+      picture.current.style.transform = `translate(${x}px, ${y}px) scale(${size})`;
+    }
+    if (mark.current && name) {
+      mark.current.style.transition = glide ? "all 220ms ease-out" : "none";
+      mark.current.style.left = `${x + name[0] * size - 7}px`;
+      mark.current.style.top = `${y + name[1] * size - 7}px`;
+      mark.current.style.width = `${(name[2] - name[0]) * size + 14}px`;
+      mark.current.style.height = `${(name[3] - name[1]) * size + 14}px`;
+    }
+    // frame() only reads the stage, so the picture's own size is all this depends on.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [height, name, width]);
+
+  /** Goes closer or further out, keeping the point under the finger where it is. */
+  const zoomAt = useCallback((point: Point, size: number, glide = false) => {
+    const { whole, closest } = frame();
+    const now = view.current;
+    const next = between(whole, size, closest);
+    show({ size: next, x: point.x - ((point.x - now.x) / now.size) * next, y: point.y - ((point.y - now.y) / now.size) * next }, glide);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [show]);
+
+  const step = (by: number) => {
+    const { w, h } = frame();
+    zoomAt({ x: w / 2, y: h / 2 }, view.current.size * by, true);
+  };
+
+  const aimAtName = useCallback((glide: boolean) => {
+    if (!name) return;
+    const { w, h, whole, closest } = frame();
+    // Close enough to read, with room beside the marked word for the rest of the line.
+    const size = between(whole, (w * 0.22) / (name[2] - name[0]), closest);
+    show({ size, x: w / 2 - (name[0] + (name[2] - name[0]) * 0.9) * size, y: h / 2 - ((name[1] + name[3]) / 2) * size }, glide);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [name, show]);
+
+  const open = (at: "whole" | "name") => {
+    setMarked(at === "name");
+    setOpened(at);
+    // The copy already on the page stands in while the large one arrives.
+    setPreview(onPage.current?.querySelector("img")?.currentSrc || "");
+    // A step in the history, so the phone's own Back closes the picture and stays on the page.
+    window.history.pushState({ picture: true }, "");
+  };
+  const close = () => window.history.back();
+
+  useEffect(() => {
+    if (!opened) return;
+    const box = dialog.current;
+    const area = stage.current;
+    if (!box || !area) return;
+    if (!box.open) box.showModal();
+    if (opened === "name") aimAtName(false);
+    else show({ size: 0, x: 0, y: 0 });
+
+    const shut = () => {
+      fingers.current.clear();
+      box.close();
+      setOpened(null);
+    };
+    const refit = () => show(view.current);
+    // Written out here because the wheel must be stopped from scrolling the page.
+    const wheel = (event: WheelEvent) => {
+      event.preventDefault();
+      const edge = area.getBoundingClientRect();
+      zoomAt({ x: event.clientX - edge.left, y: event.clientY - edge.top }, view.current.size * Math.exp(-event.deltaY / 400));
+    };
+    window.addEventListener("popstate", shut);
+    window.addEventListener("resize", refit);
+    area.addEventListener("wheel", wheel, { passive: false });
+    return () => {
+      window.removeEventListener("popstate", shut);
+      window.removeEventListener("resize", refit);
+      area.removeEventListener("wheel", wheel);
+    };
+  }, [opened, aimAtName, show, zoomAt]);
+
+  const spot = (event: ReactPointerEvent): Point => {
+    const edge = event.currentTarget.getBoundingClientRect();
+    return { x: event.clientX - edge.left, y: event.clientY - edge.top };
+  };
+
+  const down = (event: ReactPointerEvent) => {
+    event.currentTarget.setPointerCapture(event.pointerId);
+    if (fingers.current.size === 0) gesture.current = { ...gesture.current, moved: 0, at: event.timeStamp };
+    fingers.current.set(event.pointerId, spot(event));
+  };
+
+  const move = (event: ReactPointerEvent) => {
+    const before = fingers.current.get(event.pointerId);
+    if (!before) return;
+    const now = spot(event);
+    gesture.current.moved += Math.hypot(now.x - before.x, now.y - before.y);
+    const other = [...fingers.current].find(([id]) => id !== event.pointerId)?.[1];
+    fingers.current.set(event.pointerId, now);
+    if (!other) {
+      show({ ...view.current, x: view.current.x + now.x - before.x, y: view.current.y + now.y - before.y });
+      return;
+    }
+    const apart = Math.hypot(now.x - other.x, now.y - other.y) / Math.max(1, Math.hypot(before.x - other.x, before.y - other.y));
+    const middle = { x: (now.x + other.x) / 2, y: (now.y + other.y) / 2 };
+    show({ ...view.current, x: view.current.x + (now.x - before.x) / 2, y: view.current.y + (now.y - before.y) / 2 });
+    zoomAt(middle, view.current.size * apart);
+  };
+
+  const up = (event: ReactPointerEvent) => {
+    if (!fingers.current.delete(event.pointerId) || fingers.current.size > 0) return;
+    const { moved, at, tap } = gesture.current;
+    if (event.type === "pointercancel" || moved > 10 || event.timeStamp - at > 400) return;
+    const here = spot(event);
+    const second = event.timeStamp - tap.at < 350 && Math.hypot(here.x - tap.x, here.y - tap.y) < 40;
+    gesture.current.tap = { ...here, at: second ? 0 : event.timeStamp };
+    // One click with a mouse, two taps with a finger: a finger that only touched the picture changes nothing.
+    if (event.pointerType !== "mouse" && !second) return;
+    const { whole } = frame();
+    if (view.current.size > whole * 1.05) show({ size: whole, x: 0, y: 0 }, true);
+    else zoomAt(here, Math.max(whole * 2.6, 1), true);
+  };
+
+  const keys = (event: React.KeyboardEvent) => {
+    const push = { ArrowLeft: [80, 0], ArrowRight: [-80, 0], ArrowUp: [0, 80], ArrowDown: [0, -80] }[event.key];
+    if (push) show({ ...view.current, x: view.current.x + push[0], y: view.current.y + push[1] }, true);
+    else if (event.key === "+" || event.key === "=") step(1.5);
+    else if (event.key === "-") step(1 / 1.5);
+    else return;
+    event.preventDefault();
+  };
+
+  return (
+    <div>
+      <button ref={onPage} type="button" className="block w-full cursor-zoom-in" aria-label={`${openLabel}. ${alt}`} onClick={() => open("whole")}>
+        {children}
+      </button>
+      <div className="no-print mt-3 flex flex-wrap gap-2">
+        {name && <button type="button" className="button button-marker" onClick={() => open("name")}>Find his name</button>}
+        <button type="button" className="button" onClick={() => open("whole")}>{openLabel}</button>
+      </div>
+
+      <dialog
+        ref={dialog}
+        className="viewer on-ink"
+        aria-label={alt}
+        onCancel={event => { event.preventDefault(); close(); }}
+        onKeyDown={keys}
+      >
+        {opened && (
+          <>
+            <div ref={stage} className="viewer-stage" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img ref={picture} src={src} width={width} height={height} alt={alt} draggable={false} style={{ width, height, backgroundImage: preview ? `url("${preview}")` : undefined }} />
+              {name && <span ref={mark} className="viewer-mark" hidden={!marked} aria-hidden="true" />}
+            </div>
+            <div className="viewer-bar">
+              {name && <button type="button" className="button button-marker" onClick={() => { setMarked(true); aimAtName(true); }}>Find his name</button>}
+              <button type="button" className="button" aria-label="Closer" onClick={() => step(1.6)}>+</button>
+              <button type="button" className="button" aria-label="Further out" onClick={() => step(1 / 1.6)}>&minus;</button>
+              <button type="button" className="button ml-auto" onClick={close}>Close</button>
+            </div>
+          </>
+        )}
+      </dialog>
+    </div>
+  );
+}

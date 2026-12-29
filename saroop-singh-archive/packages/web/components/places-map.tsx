@@ -10,12 +10,14 @@ const places = [
   { name: "Singapore", x: 483.8, y: 566 },
 ] as const;
 
+const anchor = (name: string) => `at-${name.toLowerCase().replace(/ /g, "-")}`;
+
 export function PlacesMap() {
   return (
     <div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-center md:gap-14">
       <svg
         viewBox="118 168 432 430"
-        role="img"
+        role="group"
         aria-label="Map of the Malay Peninsula marking Ipoh, Kuala Lumpur, Seremban and Singapore. Kuala Lumpur is filled in: every result with a place on it is from there."
         className="block w-full bg-[#cfcfca]"
       >
@@ -23,7 +25,8 @@ export function PlacesMap() {
         {places.map(place => {
           const won = life.some(event => event.place === place.name && event.kind === "won");
           return (
-            <g key={place.name}>
+            <a key={place.name} href={`#${anchor(place.name)}`} className="place" aria-label={`${place.name}: what the papers say`}>
+              <rect x={place.name === "Singapore" ? place.x - 112 : place.x - 24} y={place.y - 20} width={won ? 190 : 136} height="40" fill="transparent" />
               <circle cx={place.x} cy={place.y} r={won ? 13 : 7} fill={won ? "#ffe53b" : "#fff"} stroke="#141414" strokeWidth="3" />
               <text
                 x={place.name === "Singapore" ? place.x - 16 : place.x + (won ? 22 : 16)}
@@ -38,14 +41,14 @@ export function PlacesMap() {
               >
                 {place.name}
               </text>
-            </g>
+            </a>
           );
         })}
       </svg>
       <dl className="space-y-6">
         {[...places].sort((a, b) => Number(b.name === "Kuala Lumpur") - Number(a.name === "Kuala Lumpur")).map(place => (
-          <div key={place.name}>
-            <dt className="headline text-4xl">{place.name}</dt>
+          <div key={place.name} id={anchor(place.name)} className="place-entry">
+            <dt className="headline text-4xl"><span>{place.name}</span></dt>
             {life.filter(event => event.place === place.name).map(event => (
               <dd key={event.id} className="mt-1">
                 <a href={`#${event.id}`} className="link">{event.headline.replace(/[“”]/g, "")}</a>, {event.when.replace(/^\w+day /, "")}

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { ShareLink } from "@/components/share-family";
 import { useAddressSearch } from "@/hooks/useAddressSearch";
 
 export type PhotoSubject = { id: string; title: string; src: string; width: number; height: number };
@@ -80,6 +81,7 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
     window.setTimeout(() => {
       const story = fields.namedItem("story");
       const name = fields.namedItem("claimantName");
+      form.current?.scrollIntoView();
       if (story instanceof HTMLTextAreaElement) story.value = EXAMPLE;
       if (name instanceof HTMLInputElement) name.value = "Example Person";
     });
@@ -179,6 +181,11 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
                 you want to check later.
               </p>
             )}
+            {sent.receiptUrl && (
+              <p className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
+                <ShareLink path={sent.receiptUrl} label="Keep the private link" text="My memory of Saroop Singh, sent to his family. This link shows whether they have read it." />
+              </p>
+            )}
           </>
         )}
         <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-3">
@@ -190,17 +197,13 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
   }
 
   return (
-    <form ref={form} onSubmit={submit} noValidate className="mt-8 max-w-2xl space-y-7" aria-busy={busy}>
+    <form ref={form} onSubmit={submit} noValidate className="mt-8 max-w-2xl scroll-mt-4 space-y-7" aria-busy={busy}>
       {practice ? (
         <p className="bg-marker p-4" role="status">
           Practice run. The words below are made up, and pressing the button sends nothing.{" "}
           <button type="button" className="underline underline-offset-4" onClick={() => { form.current?.reset(); setPractice(false); }}>Stop practising</button>
         </p>
-      ) : (
-        <p>
-          <button type="button" className="link cursor-pointer" onClick={startPractice}>Try it first with a made-up memory</button>. Nothing is sent.
-        </p>
-      )}
+      ) : null}
 
       {clipping && (
         <p className="doubt">About the clipping &ldquo;{clipping.title}&rdquo;.</p>
@@ -310,6 +313,11 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
           By sending it you agree that the family may keep it and read it. Nothing appears on this site until they have
           reviewed it. <Link className="link" href="/privacy">How we look after it</Link>.
         </p>
+        {!practice && (
+          <p className="mt-6">
+            Not sure? <button type="button" className="link cursor-pointer" onClick={startPractice}>Try it with a made-up memory</button>. Nothing is sent.
+          </p>
+        )}
       </div>
     </form>
   );

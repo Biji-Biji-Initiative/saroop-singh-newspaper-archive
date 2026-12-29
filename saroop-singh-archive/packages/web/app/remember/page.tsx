@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getAllArticles } from "@/lib/articles";
 import { displaySizes } from "@/lib/photograph-display";
 import { listPublicGalleryRecords } from "@/lib/public-gallery";
+import { ShareLink } from "@/components/share-family";
 import { MemoryRoom } from "./memory-room";
 
 export const revalidate = 3600;
@@ -31,6 +32,10 @@ export default async function RememberPage() {
       <h1 className="headline text-6xl sm:text-8xl">Add a memory</h1>
       <p className="mt-4 max-w-[36rem]">
         Something you saw, something you were told, or a name for a face. One line is enough.
+      </p>
+      <p className="mt-4 flex max-w-[36rem] flex-wrap items-center gap-x-3">
+        Never met him? Send this page to someone who did.{" "}
+        <ShareLink path="/remember" label="Send it" className="link min-h-11 cursor-pointer" text="Did you know Saroop Singh, the runner? His family is collecting what people remember of him. One line is enough." />
       </p>
       <MemoryRoom photos={photos} clippings={articles.map(article => ({ slug: article.slug, title: article.title }))} />
     </main>

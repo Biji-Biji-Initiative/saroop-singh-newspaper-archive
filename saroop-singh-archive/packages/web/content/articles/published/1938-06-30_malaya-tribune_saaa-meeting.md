@@ -1,7 +1,7 @@
 ---
 layout: article
 permalink: /articles/1938-06-30_malaya-tribune_saaa-meeting/
-title: Saroop Singh enters three races at the Selangor championships
+title: Entered for three races at the Selangor championships
 headline: State Athletics In Kuala Lumpur
 publication: Malaya Tribune
 page: 14

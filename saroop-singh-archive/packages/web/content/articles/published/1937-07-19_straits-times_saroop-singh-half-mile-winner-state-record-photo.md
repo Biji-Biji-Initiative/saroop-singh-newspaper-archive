@@ -1,7 +1,7 @@
 ---
 layout: article
 permalink: /articles/1937-07-19_straits-times_saroop-singh-half-mile-winner-state-record-photo/
-title: Saroop Singh's picture in the newspaper after his record half mile
+title: His picture in the newspaper after the record
 publication: The Straits Times
 page: 15
 date: 1937-07-19

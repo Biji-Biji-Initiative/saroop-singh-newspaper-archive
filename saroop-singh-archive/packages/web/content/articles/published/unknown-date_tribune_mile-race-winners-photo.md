@@ -1,7 +1,7 @@
 ---
 layout: article
 permalink: /articles/unknown-date_tribune_mile-race-winners-photo/
-title: Saroop Singh and M. Thomas, first and second in the mile
+title: First in the mile, with M. Thomas second
 publication: Tribune
 date: unknown
 date_text: Not printed on the clipping

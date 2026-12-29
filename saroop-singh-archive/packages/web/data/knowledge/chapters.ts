@@ -47,7 +47,7 @@ export const life: LifeEvent[] = [
     when: "18 July 1936",
     kind: "ran",
     headline: "Third in the mile",
-    text: "The first time the archive finds him. M. Thomas won, Sajjan Singh was second and Saroop Singh was third. Thomas's name keeps turning up beside his until 1940.",
+    text: "This is our earliest clipping of him. M. Thomas won, Sajjan Singh was second and Saroop Singh was third.",
     doubt: "The clipping doesn't show which sports meeting this was, and the winner's time is hard to read.",
     crop: crop("mile-1936", 283, 60, "1 Mile: M. Thomas, Sajjan Singh, Saroop Singh."),
     sources: ["1936-07-18_straits-times_athletic-results-saroop-singh"],
@@ -114,7 +114,6 @@ export const life: LifeEvent[] = [
     place: "Seremban",
     headline: "Picked to run for Selangor",
     text: "He is the first name in Selangor's medley relay team against Negri Sembilan.",
-    doubt: "This is the team list, printed before the match. The archive has no result.",
     crop: crop("relay-1938", 320, 82, "Medley relay mile: Selangor, Saroop Singh, Thon Gohn Yen, F. De Jong and Mohamed Idris."),
     sources: ["1938-06-17_singapore-free-press_athletic-sports-at-seremban"],
   },
@@ -125,7 +124,6 @@ export const life: LifeEvent[] = [
     kind: "named",
     headline: "Entered for three races",
     text: "The quarter-mile, the half-mile and the mile, all at the Selangor championships, a year after his record.",
-    doubt: "This is the list of entries. The archive has no results.",
     crop: crop("entries-1938", 257, 63, "One Mile: A. Amafugi, T. E. de Silva, Fauja Singh, Jalal Din, H. Jan, Lum Weng, M. Rhienus, Saroop Singh, A. Theaivendiram, M. Thomas, Wong Fook San."),
     sources: ["1938-06-30_malaya-tribune_saaa-meeting"],
   },
@@ -136,7 +134,6 @@ export const life: LifeEvent[] = [
     kind: "named",
     headline: "Number 6, five miles",
     text: "Selangor Harriers against the Police Depot, starting and ending at Sulaiman Bridge. The Straits Times called it the first inter-club cross-country run to be held in Malaya.",
-    doubt: "The paper printed the teams beforehand. The archive has no result.",
     crop: crop("cross-country-1939", 268, 101, "Selangor Harriers: 1, M. Thomas 2, R. Henderson, 3, W. E. L. Fletcher, 4, Chia Kim, 5, M. Baharun, 6, Saroop Singh."),
     sources: ["1939-02-03_straits-times_inter-club-cross-country-race"],
   },
@@ -147,7 +144,6 @@ export const life: LifeEvent[] = [
     kind: "named",
     headline: "“Well-known distance runners”",
     text: "The Harriers met the Police Depot again, over about six miles. The Pinang Gazette put his name first among Selangor's distance men.",
-    doubt: "Printed on the day of the race. The archive has no result.",
     crop: crop("trial-1940", 355, 111, "The Selangor Harriers, however, have a good number of well-known distance runners in Saroop Singh, M. Thomas and Thivenandiram."),
     sources: ["1940-01-27_pinang-gazette-straits-chronicle_six-miles-trial-in-selangor"],
   },
@@ -159,7 +155,6 @@ export const life: LifeEvent[] = [
     place: "Ipoh",
     headline: "Named for the all-Malayan cross-country",
     text: "Four reports in six days list him for the Selangor Harriers. The race was to leave Ipoh Town Hall at six in the morning.",
-    doubt: "None of the four says what happened on the day.",
     crop: crop("harriers-1940", 329, 48, "Edgar de Silva, and Saroop Singh, budding long distance runners who are well known in athletic circles."),
     sources: [
       "1940-02-02_straits-times_selangor-harriers-to-compete-at-ipoh",
@@ -218,12 +213,23 @@ export const life: LifeEvent[] = [
   },
 ];
 
+/** The races where a clipping prints a place for both Saroop Singh and M. Thomas. */
+export const withThomas = [
+  { race: "The mile", when: "Printed 18 July 1936", his: 3, thomas: 1, source: "1936-07-18_straits-times_athletic-results-saroop-singh" },
+  { race: "The half-mile", when: "17 July 1937", his: 1, thomas: 3, source: recordSlug },
+  { race: "The mile", when: "No date on the clipping", his: 1, thomas: 2, source: milePhotographSlug },
+];
+
 /** Crops for clippings that are not a stop in the story, so their pages open on his name too. */
 export const cropBySlug: Record<string, Crop> = {
   ...Object.fromEntries(life.map(event => [event.sources[0], event.crop])),
   "1937-07-18_straits-times_selangor-athletic-meeting-saroop-singh-record": crop("record-result", 287, 35, "880 yards: Saroop Singh 2 min. 6 4/5 sec., a new Selangor record."),
   [recordSlug]: crop("record-praise", 348, 56, "Saroop Singh, the V.I.O.B.A. runner, earned the distinction of being the only competitor to break an existing Selangor record when on Saturday he lowered Fauja Singh's time of 2 min. 7 4/5 sec. for the half-mile by one second. The Sikh has a beautifully easy action and an effortless stride with plenty in reserve at the finish."),
   [portraitSlug]: portraitCaption,
+  "1937-07-19_straits-times_selangor-athletic-championships-full-page": crop("page-1937", 618, 384, "The top of page 15 of the Straits Times, Monday 19 July 1937. The headline Sikh Runner's State Record For Half-Mile is on the right, with his photograph below it."),
+  "1937-08-03_straits-times_fmsr-sports-wong-swee-chew-individual-champion": crop("railway-1937-times", 322, 51, "Saroop Singh, the Selangor half-mile champion, ran beautifully to annex the mile and quarter mile events."),
+  "1940-02-03_pinang-gazette-straits-chronicle_selangor-harriers-for-ipoh": crop("harriers-1940-gazette", 309, 54, "Woodrow, R. S. Daubia, Edgar de Silva, Saroop Singh, A. Thomas, Bahrun, M. Thomas, Thavaraja, Katar Singh and"),
+  "1940-02-05_pinang-gazette-straits-chronicle_only-three-teams-entered-for-race": crop("entries-1940", 312, 69, "Selangor Harriers: A. Theivendiram, R. Henderson, Woodrow, R. S. Daubia, E. de Silva, Saroop Singh, A. Thomas, Bahrun, M. Thomas, Thavaraja, Katar"),
   "1937-07-24_morning-tribune_half-mile-record-broken-at-selangor-aaa-meet": crop("record-tribune", 342, 162, "Only one record was broken, the half mile in which Saroop Singh knocked off a second from the existing record of 2 mins. 6 4/5 secs."),
   [milePhotographSlug]: milePhotographCaption,
   "1940-02-07_straits-times_cross-country-race-on-saturday": crop("ipoh-1940", 321, 81, "Selangor Harriers: A. Theivendiram, R. Henderson, Woodrow, R. S. Daubia, E. de Silva, Saroop Singh, A. Thomas, Bahrun, M. Thomas, Thavaraja, Katar Singh, Rajoo."),

@@ -1,5 +1,5 @@
 ---
-title: Saroop Singh comes third in the mile
+title: Third in the mile
 date: 1936-07-18
 date_text: 18 July 1936
 publication: The Straits Times

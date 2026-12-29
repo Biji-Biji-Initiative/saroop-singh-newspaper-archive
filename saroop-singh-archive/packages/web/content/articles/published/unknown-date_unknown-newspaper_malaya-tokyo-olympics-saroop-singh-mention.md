@@ -1,7 +1,7 @@
 ---
 layout: article
 permalink: /articles/unknown-date_unknown-newspaper_malaya-tokyo-olympics-saroop-singh-mention/
-title: A sports writer praises Saroop Singh's "beautifully easy action"
+title: A sports writer praises his "beautifully easy action"
 headline: Will Malaya Send Team To Tokio Olympics? / Association Should Give Matter Consideration
 date: unknown
 date_text: Not printed on the clipping; written between 18 and 24 July 1937

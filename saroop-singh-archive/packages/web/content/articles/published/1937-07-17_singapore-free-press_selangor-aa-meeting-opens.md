@@ -1,7 +1,7 @@
 ---
 layout: article
 permalink: /articles/1937-07-17_singapore-free-press_selangor-aa-meeting-opens/
-title: Saroop Singh wins the mile at the Selangor athletics meeting
+title: First in the mile at the Selangor athletics meeting
 headline: Selangor A.A. Meeting Opens / Some Good Times Recorded
 publication: The Singapore Free Press and Mercantile Advertiser
 page: 15

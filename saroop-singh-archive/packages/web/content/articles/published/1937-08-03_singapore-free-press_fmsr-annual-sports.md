@@ -1,7 +1,7 @@
 ---
 layout: article
 permalink: /articles/1937-08-03_singapore-free-press_fmsr-annual-sports/
-title: Saroop Singh wins the mile and the quarter mile at the railway sports
+title: First in the mile and the quarter-mile at the railway sports
 headline: F.M.S.R. Annual Sports
 publication: The Singapore Free Press and Mercantile Advertiser
 page: 13

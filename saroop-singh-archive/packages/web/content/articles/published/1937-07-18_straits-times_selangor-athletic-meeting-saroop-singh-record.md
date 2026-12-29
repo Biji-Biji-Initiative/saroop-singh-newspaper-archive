@@ -1,7 +1,7 @@
 ---
 layout: article
 permalink: /articles/1937-07-18_straits-times_selangor-athletic-meeting-saroop-singh-record/
-title: Saroop Singh sets a new Selangor record for the half mile
+title: A new Selangor record for the half-mile
 headline: Selangor Athletic Meeting
 publication: The Straits Times
 page: 10

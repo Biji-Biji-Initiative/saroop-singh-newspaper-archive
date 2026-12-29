@@ -1,7 +1,7 @@
 ---
 layout: article
 permalink: /articles/1949-04-17_indian-daily-mail_first-malayan-sikh-ladies-athletic-meet/
-title: Mr. Saroop Singh gives a cup for the first Malayan Sikh ladies' athletic meet
+title: A cup from Mr. Saroop Singh for the first Malayan Sikh ladies' athletic meet
 headline: First Malayan Sikh Ladies Athletic Meet / Mrs. Thivy To Distribute Prizes
 publication: Indian Daily Mail
 page: 4
