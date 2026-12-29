@@ -5,7 +5,7 @@ const contentSecurityPolicy = [
   "base-uri 'self'",
   "connect-src 'self'",
   "font-src 'self' data:",
-  "form-action 'self' mailto:",
+  "form-action 'self'",
   "frame-ancestors 'none'",
   "img-src 'self' data: blob:",
   "media-src 'self' blob:",
@@ -21,6 +21,16 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["better-sqlite3"],
   outputFileTracingIncludes: {
     "/*": ["./content/**/*", "./drizzle/**/*"],
+  },
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "saroop-singh-archive.mereka.dev" }],
+        destination: "https://saroop.mereka.dev/:path*",
+        permanent: true,
+      },
+    ];
   },
   async headers() {
     return [

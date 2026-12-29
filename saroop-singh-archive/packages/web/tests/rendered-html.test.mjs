@@ -150,6 +150,21 @@ test("old addresses lead somewhere useful and unknown ones say so", async () => 
   }
 });
 
+test("the old address sends people to the same page here", async () => {
+  // fetch() will not send a Host header of our choosing, so ask over a plain connection.
+  const { request } = await import("node:http");
+  const { status, location } = await new Promise((resolve, reject) => {
+    const asked = request(`${origin}/articles?find=Ipoh`, { headers: { host: "saroop-singh-archive.mereka.dev" } }, response => {
+      response.resume();
+      resolve({ status: response.statusCode, location: response.headers.location });
+    });
+    asked.on("error", reject);
+    asked.end();
+  });
+  assert.equal(status, 308);
+  assert.equal(location, "https://saroop.mereka.dev/articles?find=Ipoh");
+});
+
 test("every page a reader can open answers, and none of them leaks an address or links out", async () => {
   const sitemapText = await (await fetch(`${origin}/sitemap.xml`)).text();
   const pages = [...sitemapText.matchAll(/<loc>https:\/\/archive\.example\.test([^<]*)<\/loc>/g)].map(match => match[1] || "/");

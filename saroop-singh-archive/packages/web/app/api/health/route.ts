@@ -2,6 +2,7 @@ import { archiveAuthConfigured } from "@/lib/archive-auth";
 import { checkDatabaseReadable, verifyDatabaseWritable } from "@/db";
 import { verifyObjectStorageWritable } from "@/lib/archive-bucket";
 import { getAllArticles } from "@/lib/articles";
+import { memoryNoticeConfigured } from "@/lib/memory-notice";
 import { refreshPublicPages } from "@/lib/public-gallery";
 import { siteRelease } from "@/lib/release";
 
@@ -54,6 +55,7 @@ export async function GET(request: Request) {
           objectStorageWritable,
           adminAuthConfigured: archiveAuthConfigured(),
           contributionIntakeEnabled: contributionIntakeEnabled(),
+          memoryNoticeConfigured: memoryNoticeConfigured(),
         },
       },
       { headers },
