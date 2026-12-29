@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "overrides": [
+    {
+      "pattern": "saroop-singh-archive/packages/web/tests/*.test.mjs",
+      "argv": ["bash", "scripts/focused-test.sh", "{test}"]
+    }
+  ]
+}
