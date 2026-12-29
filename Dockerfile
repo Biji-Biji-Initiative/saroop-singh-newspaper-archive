@@ -6,7 +6,8 @@ ENV NEXT_TELEMETRY_DISABLED=1
 WORKDIR /app
 
 COPY saroop-singh-archive/packages/web/package.json saroop-singh-archive/packages/web/package-lock.json ./
-RUN npm ci
+# Nothing here needs an install script: better-sqlite3 ships its compiled files.
+RUN npm ci --ignore-scripts
 
 FROM dependencies AS builder
 
