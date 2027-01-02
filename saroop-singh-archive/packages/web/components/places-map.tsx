@@ -19,7 +19,7 @@ const anchor = (name: string) => `at-${name.toLowerCase().replace(/ /g, "-")}`;
 
 export function PlacesMap() {
   return (
-    <div className="grid gap-8 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:items-center md:gap-14">
+    <div className="film-map grid gap-8 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:items-center md:gap-14">
       <svg
         viewBox="118 168 432 430"
         role="group"
@@ -35,14 +35,15 @@ export function PlacesMap() {
               <circle className="place-light" style={{ "--n": lit(index) } as React.CSSProperties} cx={place.x} cy={place.y} r={won ? 24 : 17} />
               <circle cx={place.x} cy={place.y} r={won ? 13 : 7} fill={won ? "#fcd34d" : "#fffdf8"} stroke="#17241d" strokeWidth="3" />
               <text
-                x={place.name === "Singapore" ? place.x - 16 : place.x + (won ? 22 : 16)}
-                y={place.y + 8}
+                x={place.name === "Singapore" ? place.x + 10 : place.x + (won ? 22 : 16)}
+                y={place.name === "Singapore" ? place.y - 20 : place.y + 9}
                 textAnchor={place.name === "Singapore" ? "end" : "start"}
                 className="gothic"
-                fontSize={won ? 34 : 25}
+                fontSize={won ? 36 : 30}
                 fill="#17241d"
                 stroke="#f6f1e8"
-                strokeWidth="5"
+                strokeWidth="8"
+                strokeLinejoin="round"
                 paintOrder="stroke"
               >
                 {place.name}

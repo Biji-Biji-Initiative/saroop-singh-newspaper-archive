@@ -41,10 +41,9 @@ export default async function GalleryPage() {
     <main className="premiere page relative pb-24 pt-7 sm:pt-16">
       <h1 className="grand grand-line max-sm:text-[13vw]">{countOf(inOrder.length, "photograph", "photographs")}</h1>
       <p className="premiere-lead">
-        Open one.{" "}
-        <span className="reel-touch">Swipe sideways for the next photograph{versions > 0 && ", and up for the colour versions of it"}.</span>
-        <span className="reel-mouse">The right arrow brings the next photograph{versions > 0 && ", and the down arrow the colour versions of it"}.</span>
-        {versions > 0 && ` There are ${versions}, and each says how it was made.`}
+        {printed.length === 2 ? "Two are of him, from the newspapers. " : ""}
+        {unnamed.length > 0 && `${unnamed.length === 1 ? "One" : ["Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"][unnamed.length - 2] || unnamed.length} came down through the family without names. `}
+        {versions > 0 && `With them are ${versions} versions, and each says how it was made.`}
       </p>
       {inOrder.length === 0 ? <p className="mt-10">There are none on show at the moment.</p> : <PhotographWall photographs={inOrder} sections={sections} />}
     </main>

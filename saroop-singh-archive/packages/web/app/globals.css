@@ -549,7 +549,7 @@
 
   .film .film-words .grand {
     font-size: clamp(2.7rem, 11.5vw, 5.5rem);
-    line-height: 0.92;
+    line-height: 1;
   }
 
   .film-words > p {
@@ -652,10 +652,13 @@
   }
 
   .film-opening .film-face {
-    transform: scale(1.06);
+    object-position: 50% 50%;
+    transform: none;
   }
 
+  /* On a phone this stands in the next scene, so nothing small is in the way of his face. */
   .film-credit {
+    display: none;
     margin-top: 0.3rem;
     color: var(--color-ash);
     font-size: 0.85rem;
@@ -673,7 +676,7 @@
   }
 
   .film-title .grand {
-    font-size: clamp(4.5rem, min(25vw, 17svh), 15rem);
+    font-size: clamp(4.25rem, min(22.5vw, 15svh), 15rem);
     line-height: 0.76;
   }
 
@@ -689,6 +692,11 @@
   html.film-playing .film-opening .film-title > :not(.grand) {
     opacity: 0;
     pointer-events: none;
+  }
+
+  /* His name goes last, and then the same face carries on into the next scene. */
+  html.film-playing .film-opening .grand {
+    opacity: calc(1 - clamp(0, (var(--slow, 0) - 0.72) * 5, 1));
   }
 
   html.film-playing .film-opening .film-face {
@@ -745,11 +753,31 @@
     transform-origin: 50% 0;
   }
 
+  /* His face again, exactly where the opening left it. It draws back slowly. */
+  [data-match] .film-photograph {
+    height: 66%;
+    filter: grayscale(1) contrast(1.08);
+    object-position: 50% 50%;
+    transform: scale(calc(1 + (var(--from, 1.27) - 1) * (1 - clamp(0, (var(--t) - 0.14) * 2.2, 1))));
+    transform-origin: 50% 20%;
+    mask-image: linear-gradient(#000 48%, transparent);
+  }
+
+  [data-match] .film-words > * {
+    opacity: clamp(0, calc((var(--t) - 0.18) * 9), 1);
+  }
+
+  [data-match] .film-words > .film-when,
+  [data-match] .film-words > .grand {
+    opacity: clamp(0, calc((var(--t) - 0.14) * 12), 1);
+  }
+
   .film-pair {
     object-position: 50% 0;
   }
 
   /* The colours pass over the newspaper's picture from left to right with their label. The real picture has the last word. */
+  [data-match] .film-colour,
   .film-colour {
     filter: none;
     clip-path: inset(0 calc((1 - clamp(0, (var(--t) - 0.3) * 8, 1)) * 100%) 0 calc(clamp(0, (var(--t) - 0.89) * 10, 1) * 100%));
@@ -886,7 +914,7 @@
   /* Five team lists land on the table, one after another, and all stay in sight. */
   .film-picked ol {
     position: absolute;
-    top: 4rem;
+    top: 1.5rem;
     right: 1.25rem;
     left: 1.25rem;
     margin: 0;
@@ -895,14 +923,11 @@
   }
 
   .film-picked li {
-    --down: clamp(0, calc((var(--t) - 0.14 - var(--n) * 0.1) * 8), 1);
+    --down: clamp(0, calc((var(--t) - 0.06 - var(--n) * 0.1) * 8), 1);
     position: relative;
     width: 84%;
     margin-bottom: 0.4rem;
-    /* The newest one is in the light, and at the end all five are. */
-    --past: calc(clamp(0, (var(--t) - 0.24 - var(--n) * 0.1) * 8, 1) * (1 - clamp(0, (var(--t) - 0.82) * 7, 1)));
     opacity: var(--down);
-    filter: brightness(calc(1 - var(--past) * 0.62));
     transform: translateY(calc((1 - var(--down)) * -3rem)) rotate(calc((var(--n) - 2) * 0.6deg));
   }
 
@@ -983,7 +1008,7 @@
 
   .film-faces img {
     width: 100%;
-    height: 42svh;
+    height: max(11rem, min(42svh, 100svh - 29rem));
     border-radius: 0.25rem;
     object-fit: cover;
     object-position: 50% 18%;
@@ -999,6 +1024,8 @@
 
   .film-end .film-face {
     height: 60svh;
+    object-position: 50% 60%;
+    transform: none;
     scale: calc(1 + var(--slow, 0) * 0.05);
     transition: none;
     mask-image: linear-gradient(#000 45%, rgb(0 0 0 / 0.25) 78%, transparent);
@@ -1009,9 +1036,9 @@
   }
 
   .film .film-end .grand {
-    max-width: 11ch;
-    font-size: clamp(2.9rem, 12vw, 6rem);
-    line-height: 0.92;
+    max-width: 12ch;
+    font-size: clamp(2.5rem, min(10.6vw, 6.8svh), 6rem);
+    line-height: 1;
   }
 
   .film-end figure {
@@ -1544,6 +1571,38 @@
       max-height: min(62svh, 100svh - 24rem);
     }
 
+    /* Playing, the map has the screen. The links beside it come back when the film stops. */
+    html.film-playing .film-places > .page {
+      display: grid;
+      width: min(94vw, 100rem);
+      max-width: none;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      column-gap: 4rem;
+    }
+
+    html.film-playing .film-places .grand {
+      align-self: end;
+    }
+
+    html.film-playing .film-places .film-note {
+      grid-row: 2;
+      align-self: start;
+    }
+
+    html.film-playing .film-map {
+      display: block !important;
+      grid-row: 1 / 3;
+      grid-column: 2;
+    }
+
+    html.film-playing .film-map dl {
+      display: none !important;
+    }
+
+    html.film-playing .film-map svg {
+      max-height: calc(100svh - 9rem);
+    }
+
     .film-table small {
       display: block;
     }
@@ -1592,6 +1651,24 @@
       mask-image: linear-gradient(90deg, transparent, #000 22%);
     }
 
+    .film-opening .film-face,
+    [data-match] .film-photograph {
+      left: 42%;
+      width: 61%;
+      height: 100%;
+      object-position: 50% 15%;
+      transform-origin: 50% 20%;
+      mask-image: linear-gradient(90deg, transparent, #000 38%);
+    }
+
+    .film-opening .film-face {
+      transform: scale(1.06);
+    }
+
+    [data-match] .film-photograph {
+      transform: scale(calc(1.06 * (1 + (var(--from, 1.27) - 1) * (1 - clamp(0, (var(--t) - 0.14) * 2.2, 1)))));
+    }
+
     .film-preview .film-words {
       align-self: end;
       width: auto;
@@ -1619,6 +1696,7 @@
     }
 
     .film-credit {
+      display: block;
       margin-top: 1.6rem;
       font-size: 0.95rem;
     }
@@ -1644,7 +1722,7 @@
     }
 
     .film-race svg {
-      max-height: min(52svh, 100svh - 27rem);
+      max-height: min(52svh, 100svh - 31.5rem) !important;
     }
 
     .film-race > .page > div:first-child {
@@ -1669,12 +1747,29 @@
       margin-left: 26%;
     }
 
-    .film-faces img {
-      height: 52svh;
+    .film-faces {
+      --tall: max(12rem, min(52svh, 100svh - 33rem));
     }
 
+    .film-faces img {
+      height: var(--tall);
+    }
+
+    /* On a low screen the three stand closer together, so nobody loses a head. */
     .film-faces ul {
+      max-width: calc(var(--tall) * 3.3);
       gap: 1.25rem;
+    }
+
+    .film-race [role="status"] {
+      min-height: 3.2em;
+      max-width: 52rem !important;
+      margin-top: 0.9rem;
+    }
+
+    .film-faces .film-note,
+    .film-places .film-note {
+      max-width: 46rem;
     }
 
     .film-end {
@@ -1683,6 +1778,8 @@
 
     .film-end .film-face {
       height: 100%;
+      object-position: 50% 15%;
+      transform: scale(1.06);
       mask-image: linear-gradient(90deg, transparent, #000 38%);
     }
 
@@ -1912,7 +2009,7 @@
     font-weight: 500;
     font-variant-numeric: lining-nums;
     letter-spacing: -0.025em;
-    line-height: 0.92;
+    line-height: 1;
     text-wrap: balance;
   }
 
@@ -2557,6 +2654,10 @@
     column-gap: 0.8rem;
     margin-top: 0.15rem;
     color: var(--color-ash);
+    /* Beside a long label the count makes way: the dots at the side show the same. */
+    flex-wrap: wrap;
+    height: 1.3em;
+    overflow: hidden;
     font-size: 0.92rem;
     line-height: 1.3;
     white-space: nowrap;

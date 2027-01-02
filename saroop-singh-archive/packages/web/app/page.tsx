@@ -44,8 +44,7 @@ const chapters: Chapter[] = [
   { id: "picked", label: "1938 to 1940, picked" },
   { id: "railway-1940", label: "1940, champion" },
   { id: "silence", label: "1941 to 1948" },
-  { id: "cup-1949", label: "1949, a cup" },
-  { id: "maybe-him", label: "1953, maybe him" },
+  { id: "maybe-him", label: "1949 to 1954, him?" },
   { id: "places", label: "The places" },
   { id: "photographs", label: "The photographs" },
   { id: "remembered", label: "What people remember" },
@@ -61,18 +60,16 @@ const closer: Record<string, number[]> = { [wholePageSlug]: [432, 46, 634, 404] 
 const passage: Record<string, number[]> = {
   [wholePageSlug]: [432, 50, 636, 159],
   "1940-08-07_straits-times_st-john-ambulance-brigade-sports-saroop-singh": [58, 657, 476, 703],
-  "1949-04-17_indian-daily-mail_first-malayan-sikh-ladies-athletic-meet": [70, 535, 446, 570],
-  "1953-06-04_singapore-standard_selangor-hockey": [70, 337, 512, 387],
 };
 
 /** The version in the film: of the seventeen made of this photograph, the closest to it. */
 const COLOUR = "560f26bc";
 
 /** A newspaper page that the film flies over, from the whole of it to his name. */
-function Page({ article, nth = 0 }: { article?: Article; nth?: number }) {
+function Page({ article }: { article?: Article }) {
   if (!article?.image) return null;
   const scan = (scans as Record<string, Scan>)[article.image.split("/").pop() || ""];
-  const name = scan?.names?.[nth] || scan?.name;
+  const name = scan?.names?.[0] || scan?.name;
   if (!scan || !name) return null;
   const paper = scan.paper?.[0] || [0, 0, scan.width, scan.height];
   const lines = passage[article.slug];
@@ -105,29 +102,26 @@ function Doubt({ children }: { children: React.ReactNode }) {
 }
 
 /** One clipping fills the screen, then what it says. */
-function ClippingScene({ step, id = step.id, title, articles, nth, open = false, children }: {
+function ClippingScene({ step, id = step.id, title, articles, children }: {
   step: LifeEvent;
   id?: string;
   title: string;
   articles: Map<string, Article>;
-  nth?: number;
-  /** The doubt is what the scene is about, so it is not behind a tap. */
-  open?: boolean;
   children?: React.ReactNode;
 }) {
   // Time to look, and then to read the words.
-  const seconds = Math.min(9, 3 + Math.round(`${title} ${step.text} ${(open && step.doubt) || ""}`.split(/\s+/).length / 4));
+  const seconds = Math.min(8, 3 + Math.round(`${title} ${step.text}`.split(/\s+/).length / 4));
   const sources = step.sources.map(slug => articles.get(slug)).filter((article): article is Article => Boolean(article));
   return (
     <section id={id} className="scene scene-long" data-scene data-seconds={seconds} aria-labelledby={`${id}-title`}>
       <div className="stage">
-        <Page article={sources[0]} nth={nth} />
+        <Page article={sources[0]} />
         <div className="film-words">
           <p className="film-when">{step.when}{step.place ? `, ${step.place}` : ""}</p>
           <h2 id={`${id}-title`} className="grand">{title}</h2>
           {step.result && <p className="film-result">{withFifths(step.result)}</p>}
           <p>{typeset(step.text)}</p>
-          {step.doubt && (open ? <p className="doubt">{typeset(step.doubt)}</p> : <Doubt>{typeset(step.doubt)}</Doubt>)}
+          {step.doubt && <Doubt>{typeset(step.doubt)}</Doubt>}
           {children}
           <div className="film-sources"><SourceLinks articles={sources} /></div>
         </div>
@@ -178,7 +172,7 @@ export default async function HomePage() {
       </section>
 
       {/* After Play: the same face again, and it turns to colour. */}
-      <section id="face" className="scene scene-long" data-scene data-match data-seconds="10.5" data-flight="9" aria-labelledby="face-title">
+      <section id="face" className="scene scene-long" data-scene data-match data-still="0.3" data-seconds="10.5" data-flight="9" aria-labelledby="face-title">
         <div className="stage">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="film-photograph" src={face?.original || portrait.src} width={706} height={894} alt={portrait.reads} loading="lazy" decoding="async" />
@@ -202,6 +196,7 @@ export default async function HomePage() {
                 </>
               )}
             </p>
+            <p className="film-more">The grey marks on the picture are from the newspaper library&rsquo;s scan.</p>
             <div className="film-sources"><SourceLinks articles={[articles.get(portraitSlug)].filter((article): article is Article => Boolean(article))} /></div>
           </div>
         </div>
@@ -268,7 +263,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section id="picked" className="scene scene-long film-picked" data-scene data-seconds="10" data-flight="7" aria-labelledby="picked-title">
+      <section id="picked" className="scene scene-long film-picked" data-scene data-seconds="9" data-flight="5.5" aria-labelledby="picked-title">
         <div className="stage">
           <ol>
             {picked.map((item, index) => (
@@ -302,7 +297,7 @@ export default async function HomePage() {
         <span id="railway-1937" />
       </ClippingScene>
 
-      <section id="silence" className="scene scene-long film-silence" data-scene data-seconds="8" aria-labelledby="silence-title">
+      <section id="silence" className="scene scene-long film-silence" data-scene data-seconds="7" aria-labelledby="silence-title">
         <div className="stage">
           <div>
             <h2 id="silence-title" className="grand">1941 to 1948</h2>
@@ -314,10 +309,28 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <ClippingScene step={event("cup-1949")} title="A cup for the women." articles={articles} />
-      <ClippingScene step={event("hockey-1953")} id="maybe-him" title="Is this him, playing hockey?" articles={articles} open>
-        <p id="tour-1949" className="film-more"><Link id="hockey-1953" className="link" href="/timeline#tour-1949">He may also be on a list for Singapore, Christmas 1949</Link></p>
-      </ClippingScene>
+      <section id="maybe-him" className="scene scene-long film-picked film-traces" data-scene data-seconds="9" data-flight="4.5" aria-labelledby="maybe-title">
+        <div className="stage">
+          <ol>
+            {["cup-1949", "tour-1949", "hockey-1953"].map(event).map((item, index) => (
+              <li key={item.id} id={item.id} style={{ "--n": index } as React.CSSProperties}>
+                <Link href={`/articles/${item.sources[0]}`} className="cutting"><Cutting crop={item.crop} /></Link>
+                <p>{item.when.replace(/^17 | and .*$/g, "")}</p>
+              </li>
+            ))}
+          </ol>
+          <div className="film-words">
+            <p className="film-when">1949 to 1954</p>
+            <h2 id="maybe-title" className="grand">Is this him?</h2>
+            <p>
+              A Mr. Saroop Singh of the Malayan Railway gave a cup for the first Malayan Sikh Ladies Athletic Meet. A Saroop
+              Singh is on a list for Singapore at Christmas, and one scored at hockey.
+            </p>
+            <p className="doubt">The railway fits, so we think the cup was his. The others print only the name.</p>
+            <p className="film-more"><Link className="link" href="/timeline#cup-1949">Read each one</Link></p>
+          </div>
+        </div>
+      </section>
 
       <section id="places" className="scene film-places" data-scene data-hold data-seconds="8" aria-labelledby="places-title">
         <div className="page">

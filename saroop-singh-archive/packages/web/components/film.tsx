@@ -70,6 +70,14 @@ function restOf(scene: HTMLElement) {
 
 const noChange = () => () => {};
 
+/** Playing, some scenes show less and so are shorter. The one on the screen stays where it is all the same. */
+function holding(scene: HTMLElement | undefined, change: () => void) {
+  const before = scene?.getBoundingClientRect().top || 0;
+  change();
+  const moved = (scene?.getBoundingClientRect().top || 0) - before;
+  if (Math.abs(moved) > 1) window.scrollBy({ top: moved, behavior: "instant" });
+}
+
 /**
  * The story as a film. `--t` says how far a scene is, from 0 to 1. The reader turns the reel by
  * scrolling, and each scene is readable by the time it fills the screen; or the film plays, and then
@@ -80,7 +88,7 @@ const noChange = () => () => {};
 export function Film({ chapters, children }: { chapters: Chapter[]; children: ReactNode }) {
   const reel = useRef<HTMLElement>(null);
   const dark = useRef<HTMLDivElement>(null);
-  const drive = useRef<{ scene: HTMLElement; t: number } | null>(null);
+  const drive = useRef<{ scene: HTMLElement; t: number; held?: number } | null>(null);
   const redraw = useRef(() => {});
   const remeasure = useRef(() => {});
   /** How far each scene has drifted while it was read. A paused film stays where it is; out of sight, a scene starts afresh. */
@@ -88,6 +96,10 @@ export function Film({ chapters, children }: { chapters: Chapter[]; children: Re
   /** The chapter a tap or a key asked for, until the film stands there. */
   const heading = useRef<number | null>(null);
   const hop = useRef(0);
+  /** The film jumped there by itself, so the menu has no reason to come back. */
+  const jumped = useRef(false);
+  /** The chapter that was picked and not yet left: Play shows it from its beginning. */
+  const picked = useRef<number | null>(null);
   const [here, setHere] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [take, setTake] = useState(0);
@@ -138,8 +150,12 @@ export function Film({ chapters, children }: { chapters: Chapter[]; children: Re
       // Over the story itself the menu needs a ground to stand on.
       document.documentElement.classList.toggle("film-moved", y > 40);
       if (y < 40) document.documentElement.classList.remove("film-away");
-      else if (Math.abs(y - last) > 6) document.documentElement.classList.toggle("film-away", y > last);
+      else if (Math.abs(y - last) > 6) document.documentElement.classList.toggle("film-away", jumped.current || y > last);
+      jumped.current = false;
       if (Math.abs(y - last) > 6 || y < 40) last = y;
+      // A picture that was stopped halfway is let go once the reader moves on.
+      if (drive.current?.held !== undefined && Math.abs(y - drive.current.held) > 6) drive.current = null;
+      if (picked.current !== null && Math.abs(y - restOf(scenes()[picked.current])) > 6) picked.current = null;
       ask();
     };
     const measure = () => {
@@ -179,7 +195,8 @@ export function Film({ chapters, children }: { chapters: Chapter[]; children: Re
     let frame = 0;
     let awake: WakeLockSentinel | undefined;
     hop.current++;
-    page.classList.add("film-playing");
+    const inSight = () => scenes().findLast(scene => scene.getBoundingClientRect().top <= window.innerHeight * 0.5);
+    holding(inSight(), () => page.classList.add("film-playing"));
     // Playing, a scene has fewer words, so the camera has more room.
     remeasure.current();
     // The phone stays awake while the film plays. One that won't simply dims as usual.
@@ -202,14 +219,18 @@ export function Film({ chapters, children }: { chapters: Chapter[]; children: Re
     };
     /** From scene to scene the film cuts through black, so nobody sees two halves of two pictures. From his face to his face it cuts straight. */
     const cut = async (scene: HTMLElement) => {
-      const straight = "match" in scene.dataset;
-      if (!straight) curtain?.setAttribute("data-closed", "");
+      const before = reel.current?.querySelector(".film-opening .film-face");
+      // Only from the opening: there the same picture goes on, at the size it has reached.
+      const straight = "match" in scene.dataset && Boolean(before) && window.scrollY < 40;
+      if (straight && before) scene.style.setProperty("--from", getComputedStyle(before).scale);
+      else curtain?.setAttribute("data-closed", "");
       await Promise.all([pause(straight ? 0 : 0.24), Promise.race([ready(scene), pause(2)])]);
       if (over) return;
       heading.current = null;
       drifted.current.delete(scene);
       // The words of a clipping are already on their way when the curtain opens.
       drive.current = scene.querySelector(".stage") && !("hold" in scene.dataset) ? { scene, t: 0.14 } : null;
+      jumped.current = true;
       window.scrollTo({ top: restOf(scene), behavior: "instant" });
       redraw.current();
       await pause(0.05);
@@ -235,7 +256,8 @@ export function Film({ chapters, children }: { chapters: Chapter[]; children: Re
     };
     const show = async () => {
       const list = scenes();
-      const asked = heading.current;
+      const asked = heading.current ?? picked.current;
+      picked.current = null;
       let from = asked ?? Math.max(0, list.findLastIndex(scene => scene.offsetTop <= window.scrollY + 4));
       // Play in the last scene begins again.
       if (asked === null && from === list.length - 1) {
@@ -258,24 +280,28 @@ export function Film({ chapters, children }: { chapters: Chapter[]; children: Re
           if (!race.hasAttribute("data-running")) race.click();
           await pause(0.4);
           while (!over && race.hasAttribute("data-running")) await pause(0.15);
-          if (!over) await pause(1.5);
+          if (!over) await pause(1.2);
           if (!over && end > window.scrollY + 8) await travel(end, 1.2);
-          if (!over) await pause(2.5);
+          if (!over) await pause(2);
         } else if ("hold" in scene.dataset) {
           await stay(scene, seconds);
         } else if (scene.querySelector(".stage")) {
           const flight = Number(scene.dataset.flight) || 3.2;
           const voice = scene.querySelector("audio");
           const heard = voice ? hear(voice, seconds) : undefined;
-          if (!arrived) {
+          // Stopped halfway and carried on: the rest of the picture still comes.
+          const halfway = !arrived && drive.current?.scene === scene ? drive.current.t : 0;
+          if (!arrived && !halfway) {
             if (restOf(scene) > window.scrollY + 8) await travel(restOf(scene), 0.8);
             if (!over) await (heard || pause(1.5));
             continue;
           }
           const reeling = drive.current;
           if (reeling && !still) {
-            await during(flight, part => {
-              reeling.t = 0.14 + 0.86 * part;
+            const start = halfway || 0.14;
+            reeling.held = undefined;
+            await during(flight * (1 - start) / 0.86, part => {
+              reeling.t = start + (1 - start) * part;
               redraw.current();
             });
           }
@@ -335,7 +361,7 @@ export function Film({ chapters, children }: { chapters: Chapter[]; children: Re
       cancelAnimationFrame(frame);
       voices.forEach(voice => voice.pause());
       void awake?.release();
-      page.classList.remove("film-playing");
+      holding(inSight(), () => page.classList.remove("film-playing"));
       remeasure.current();
       curtain?.removeAttribute("data-closed");
       window.removeEventListener("wheel", stop);
@@ -343,13 +369,15 @@ export function Film({ chapters, children }: { chapters: Chapter[]; children: Re
       window.removeEventListener("touchmove", slid);
       window.removeEventListener("touchend", lifted);
       window.removeEventListener("touchcancel", lifted);
-      // Stopped halfway: the scene finishes quickly, so its words are there to read.
+      // Stopped halfway: the scene finishes quickly, so its words are there to read. His face in colour stays as it is.
       const reeling = drive.current;
+      const until = Number(reeling?.scene.dataset.still) || 1;
       const finish = () => {
         if (!reeling || drive.current !== reeling) return;
-        reeling.t = Math.min(1, reeling.t + 0.05);
+        reeling.t = Math.max(reeling.t, Math.min(until, reeling.t + 0.05));
         redraw.current();
-        if (reeling.t < 1) requestAnimationFrame(finish);
+        if (reeling.t < until) requestAnimationFrame(finish);
+        else if (until < 1 && reeling.t < 0.99) reeling.held = window.scrollY;
         else drive.current = null;
       };
       finish();
@@ -367,10 +395,12 @@ export function Film({ chapters, children }: { chapters: Chapter[]; children: Re
     await Promise.all([pause(0.25), Promise.race([ready(scene), pause(1.5)])]);
     if (mine !== hop.current) return;
     drive.current = null;
+    jumped.current = true;
     window.scrollTo({ top: restOf(scene), behavior: "instant" });
     await pause(0.06);
     if (mine !== hop.current) return;
     heading.current = null;
+    picked.current = index;
     dark.current?.removeAttribute("data-closed");
   }, [playing, scenes]);
 

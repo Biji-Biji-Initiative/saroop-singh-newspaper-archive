@@ -14,7 +14,12 @@ export function Header() {
   const isHere = (href: string) => pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
 
   // A page chosen from the menu, or reached with Back, is shown without the menu over it.
-  useEffect(() => menu.current?.close(), [pathname]);
+  // The new page begins at its top, not with a ring around the button that opened the menu.
+  useEffect(() => {
+    if (!menu.current?.open) return;
+    menu.current.close();
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  }, [pathname]);
 
   return (
     <header className="masthead">

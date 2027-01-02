@@ -175,7 +175,7 @@ export function Race() {
             ? "Both run at an even pace. The papers give only the finishing times."
             : realTime
               ? "In real time this takes just over two minutes, as it did that afternoon."
-              : "The whole race takes 16 seconds at this speed. Both run at an even pace on a 440-yard track, because the papers give only the finishing times."}
+              : "The whole race takes 16 seconds at this speed. Both run at an even pace, because the papers give only the finishing times."}
       </p>
     </div>
   );
