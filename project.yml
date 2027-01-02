@@ -55,9 +55,9 @@ secrets:
     vault: prod:/apps/saroop-singh-archive
     used_for: Emailing the family when a memory arrives. The key can only send from alerts@mereka.io.
   - name: OPENAI_API_KEY
-    vault: prod:/shared/ai/providers/openai/orgs/mereka-academy/apps/saroop-singh-archive
+    vault: prod:/shared/ai/providers/openai/orgs/mereka-dev/apps/saroop-singh-archive
     used_for: AI versions of photographs, made only by a signed-in family member. The copy the app reads is in prod:/apps/saroop-singh-archive.
-    monthly_cap_usd: 10
+    monthly_cap_usd: 5                # at OpenAI, in the archive's own project; it stops the calls
   - name: GEMINI_API_KEY
     vault: prod:/apps/saroop-singh-archive
     used_for: Nothing a page offers. One signed-in family address in the code, which marks faces, can still use it. It refuses photographs with children.
@@ -79,6 +79,6 @@ commands:                            # run in saroop-singh-archive/packages/web
 
 # The last release checked on the live address before this file was saved. A file can't name its own commit.
 verified:
-  at: 2027-01-02T02:35:00Z
-  commit: edfcec64fb4eb1a567ebe3094e007c4c7c4a1837
+  at: 2027-01-02T03:23:00Z
+  commit: 2764fbce593f8f5cb757dcdd5ae4be6a2d962932
   by: FuchsiaBirch

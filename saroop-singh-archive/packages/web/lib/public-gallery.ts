@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { archiveImages, restorationRuns } from "@/db/schema";
 import bundledPhotographs from "@/content/photographs.json";
 import { displaySizes, type DisplaySize } from "@/lib/photograph-display";
-import { cataloguedVersion, cataloguedVersionsOf, versionLabel } from "@/lib/photograph-versions";
+import { cataloguedVersion, cataloguedVersionsOf, closeness, versionLabel } from "@/lib/photograph-versions";
 import {
   loadPublishedIdentityTags,
   publicPeopleLabel,
@@ -182,7 +182,8 @@ export async function listPublicGalleryRecords(): Promise<PublicGalleryRecord[]>
       .sort((left, right) => {
         const leftRank = left.galleryRank ?? Number.MAX_SAFE_INTEGER;
         const rightRank = right.galleryRank ?? Number.MAX_SAFE_INTEGER;
-        return leftRank - rightRank || left.createdAt.localeCompare(right.createdAt) || left.id.localeCompare(right.id);
+        // The family's own order comes before ours.
+        return leftRank - rightRank || closeness(left.outputSha256) - closeness(right.outputSha256) || left.createdAt.localeCompare(right.createdAt) || left.id.localeCompare(right.id);
       })
       .map(run => {
         const provenance: PublicGalleryStudy["provenance"] = run.reviewStatus === "recovered-historical"

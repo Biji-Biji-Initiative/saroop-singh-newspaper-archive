@@ -36,13 +36,14 @@ const MEMORIES_HERE = 4;
 
 type Scan = { width: number; height: number; name?: number[]; names?: number[][] };
 
+/** The film opens with the day he is remembered for, and then goes back to how he got there. */
 const chapters: Chapter[] = [
   { id: "opening", label: "Saroop Singh" },
-  { id: "mile-1936", label: "1936, the first clipping" },
-  { id: "mile-1937", label: "1937, the mile" },
   { id: "half-mile-1937", label: "1937, the race" },
   { id: "record", label: "1937, the record" },
-  { id: "face", label: "1937, his picture in the paper" },
+  { id: "face", label: "1937, his face" },
+  { id: "mile-1936", label: "1936, third" },
+  { id: "mile-1937", label: "1937, the mile" },
   { id: "thomas", label: "M. Thomas" },
   { id: "railway-1937", label: "1937, the railway sports" },
   { id: "picked", label: "1938 to 1940" },
@@ -58,20 +59,27 @@ const chapters: Chapter[] = [
 
 const event = (id: string) => life.find(item => item.id === id) as LifeEvent;
 
-/** The newspaper within two scans that also show the library's own buttons, and his face in one of them. */
-const printed: Record<string, { paper: number[]; name?: number[] }> = {
-  [portraitSlug]: { paper: [70, 184, 425, 690], name: [205, 215, 315, 395] },
-  "1953-06-04_singapore-standard_selangor-hockey": { paper: [70, 198, 512, 410] },
+/** The newspaper within each scan, without the library's own buttons and the empty page around it. */
+const printed: Record<string, number[]> = {
+  "1936-07-18_straits-times_athletic-results-saroop-singh": [34, 42, 306, 506],
+  "1937-07-17_singapore-free-press_selangor-aa-meeting-opens": [669, 80, 978, 646],
+  [recordSlug]: [0, 0, 349, 318],
+  "1937-08-03_singapore-free-press_fmsr-annual-sports": [96, 204, 632, 722],
+  "1940-08-07_straits-times_st-john-ambulance-brigade-sports-saroop-singh": [58, 194, 476, 742],
+  "1949-04-17_indian-daily-mail_first-malayan-sikh-ladies-athletic-meet": [74, 132, 446, 574],
+  "1953-06-04_singapore-standard_selangor-hockey": [70, 198, 512, 410],
 };
+
+/** The version in the film: of the seventeen made of this photograph, the closest to it. */
+const COLOUR = "560f26bc";
 
 /** A newspaper page that the film flies over, from the whole of it to his name. */
 function Page({ article, nth = 0 }: { article?: Article; nth?: number }) {
   if (!article?.image) return null;
-  const part = printed[article.slug];
   const scan = (scans as Record<string, Scan>)[article.image.split("/").pop() || ""];
-  const name = part?.name || scan?.names?.[nth] || scan?.name;
+  const name = scan?.names?.[nth] || scan?.name;
   if (!scan || !name) return null;
-  const paper = part?.paper || [0, 0, scan.width, scan.height];
+  const paper = printed[article.slug] || [0, 0, scan.width, scan.height];
   return (
     // The whole scan, at its own size: the camera does the rest.
     // eslint-disable-next-line @next/next/no-img-element
@@ -85,22 +93,34 @@ function Page({ article, nth = 0 }: { article?: Article; nth?: number }) {
       decoding="async"
       data-name={name.join(",")}
       data-paper={paper.join(",")}
-      style={part && { clipPath: `inset(${paper[1]}px ${scan.width - paper[2]}px ${scan.height - paper[3]}px ${paper[0]}px)` }}
+      style={{ clipPath: `inset(${paper[1]}px ${scan.width - paper[2]}px ${scan.height - paper[3]}px ${paper[0]}px)` }}
     />
   );
 }
 
+/** What the clipping leaves open, one tap away. */
+function Doubt({ children }: { children: React.ReactNode }) {
+  return (
+    <details className="film-doubt">
+      <summary><span className="link">How sure is this?</span></summary>
+      <p>{children}</p>
+    </details>
+  );
+}
+
 /** One clipping fills the screen, then what it says. */
-function ClippingScene({ step, id = step.id, title, articles, nth, children }: {
+function ClippingScene({ step, id = step.id, title, articles, nth, open = false, children }: {
   step: LifeEvent;
   id?: string;
   title: string;
   articles: Map<string, Article>;
   nth?: number;
+  /** The doubt is what the scene is about, so it is not behind a tap. */
+  open?: boolean;
   children?: React.ReactNode;
 }) {
-  // Time for the flight, and then for reading the words aloud.
-  const seconds = 5 + Math.round(`${step.text} ${step.doubt || ""}`.split(/\s+/).length / 3);
+  // Time to look, and then to read the words.
+  const seconds = Math.min(10, 4 + Math.round(`${title} ${step.text} ${(open && step.doubt) || ""}`.split(/\s+/).length / 4));
   const sources = step.sources.map(slug => articles.get(slug)).filter((article): article is Article => Boolean(article));
   return (
     <section id={id} className="scene scene-long" data-scene data-seconds={seconds} aria-labelledby={`${id}-title`}>
@@ -111,7 +131,7 @@ function ClippingScene({ step, id = step.id, title, articles, nth, children }: {
           <h2 id={`${id}-title`} className="grand">{title}</h2>
           {step.result && <p className="film-result">{withFifths(step.result)}</p>}
           <p>{typeset(step.text)}</p>
-          {step.doubt && <p className="doubt">{typeset(step.doubt)}</p>}
+          {step.doubt && (open ? <p className="doubt">{typeset(step.doubt)}</p> : <Doubt>{typeset(step.doubt)}</Doubt>)}
           {children}
           <div className="film-sources"><SourceLinks articles={sources} /></div>
         </div>
@@ -124,13 +144,21 @@ export default async function HomePage() {
   const [list, memories, records] = await Promise.all([getAllArticles(), listPublicMemories(), listPublicGalleryRecords()]);
   const articles = new Map(list.map(article => [article.slug, article]));
   const picked = life.filter(item => item.brief);
-  // Only the original photographs: the story itself never shows a version made by a program.
+  const winner = records.find(record => record.studies.some(study => study.outputSha256?.startsWith(COLOUR)));
+  const colour = winner?.studies.find(study => study.outputSha256?.startsWith(COLOUR));
+  const face = winner && colour && {
+    id: winner.id,
+    original: winner.display?.at(-1)?.src || winner.originalImageUrl,
+    colour: colour.display?.at(-1)?.src || colour.url,
+    count: winner.studies.length,
+  };
+  // Of the family's own photographs the film shows only the originals.
   const faces = records.filter(record => !isPrinted(record) && !/group/i.test(record.title)).slice(0, 3);
   const shown = chapters.filter(({ id }) => (id !== "photographs" || faces.length > 0) && (id !== "remembered" || memories.length > 0));
 
   return (
     <Film chapters={shown}>
-      <section id="opening" className="scene scene-long film-opening" data-scene data-seconds="5">
+      <section id="opening" className="scene scene-long film-opening" data-scene data-hold data-seconds="3.2">
         <div className="stage">
           {/* The first picture on the page: fetched at once. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -143,15 +171,12 @@ export default async function HomePage() {
               800 metres, in {withFifths("2 min 6 4/5 sec")}.
             </p>
             <p className="film-buttons">
-              <a href="#mile-1936" data-play className="button button-marker">Play his story</a>
+              <a href="#half-mile-1937" data-play className="button button-marker">Play his story</a>
               <Link href="/gallery" className="button film-quiet">Photographs</Link>
             </p>
           </div>
         </div>
       </section>
-
-      <ClippingScene step={event("mile-1936")} title="A name enters the record." articles={articles} />
-      <ClippingScene step={event("mile-1937")} title="First in the mile." articles={articles} />
 
       <section id="half-mile-1937" className="scene film-race" data-scene data-seconds="18" aria-labelledby="race-title">
         <div className="page">
@@ -167,24 +192,41 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <ClippingScene step={{ ...event("half-mile-1937"), text: "Saroop Singh beat it by one second, and the Straits Times said it was the only record broken at the meeting. It liked how he ran too: “a beautifully easy action and an effortless stride with plenty in reserve at the finish.”", sources: [recordSlug] }} id="record" title="The record." articles={articles} />
+      <ClippingScene step={{ ...event("half-mile-1937"), text: "He beat it by one second, the only record broken at the meeting. The Straits Times liked how he ran too: “a beautifully easy action and an effortless stride with plenty in reserve at the finish.”", sources: [recordSlug] }} id="record" title="The record." articles={articles} />
 
-      <section id="face" className="scene scene-long" data-scene data-seconds="8" aria-labelledby="face-title">
+      <section id="face" className="scene scene-long" data-scene data-seconds="11" data-flight="7" aria-labelledby="face-title">
         <div className="stage">
-          <Page article={articles.get(portraitSlug)} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="film-photograph" src={face?.original || portrait.src} width={706} height={894} alt={portrait.reads} loading="lazy" decoding="async" />
+          {face && (
+            <>
+              {/* The one picture made by a program in the film. It says so on the picture and in the words. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="film-photograph film-colour" src={face.colour} width={896} height={1152} alt="The same photograph redrawn in colour by an AI program." loading="lazy" decoding="async" />
+              <p className="film-ai">AI version</p>
+            </>
+          )}
           <div className="film-words">
             <p className="film-when">Monday 19 July 1937</p>
             <h2 id="face-title" className="grand">His face in the paper.</h2>
             <p>
-              The Straits Times printed his photograph. He wears the vest of the V.I.O.B.A., the Victoria Institution Old
-              Boys&rsquo; Association.
+              The Straits Times printed his photograph two days after the race.
+              {face && (
+                <>
+                  {" "}The family asked an AI program to imagine it in colour.{" "}
+                  <Link className="link" href={`/gallery/${face.id}`}>See all {face.count} versions</Link>
+                </>
+              )}
             </p>
-            <SourceLinks articles={[articles.get(portraitSlug)].filter((article): article is Article => Boolean(article))} />
+            <div className="film-sources"><SourceLinks articles={[articles.get(portraitSlug)].filter((article): article is Article => Boolean(article))} /></div>
           </div>
         </div>
       </section>
 
-      <section id="thomas" className="scene scene-long" data-scene data-seconds="10" aria-labelledby="thomas-title">
+      <ClippingScene step={event("mile-1936")} title="A year before, he came third." articles={articles} />
+      <ClippingScene step={event("mile-1937")} title="The day before, he won the mile." articles={articles} />
+
+      <section id="thomas" className="scene scene-long" data-scene data-seconds="9" aria-labelledby="thomas-title">
         <div className="stage">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="film-photograph" src={milePhotograph.src} width={milePhotograph.width} height={milePhotograph.height} alt={milePhotograph.reads} loading="lazy" decoding="async" />
@@ -202,7 +244,7 @@ export default async function HomePage() {
                 ))}
               </tbody>
             </table>
-            <p className="doubt">The papers print only the name. We take every M. Thomas to be the same man.</p>
+            <Doubt>The papers print only the name. We take every M. Thomas to be the same man.</Doubt>
             <Link href={`/articles/${milePhotographSlug}`} className="film-caption"><Cutting crop={milePhotographCaption} /></Link>
           </div>
         </div>
@@ -230,21 +272,24 @@ export default async function HomePage() {
 
       <ClippingScene step={event("railway-1940")} title="Champion of the railway sports." articles={articles} />
 
-      <section id="silence" className="scene scene-long film-silence" data-scene data-seconds="6" aria-labelledby="silence-title">
+      <section id="silence" className="scene scene-long film-silence" data-scene data-seconds="9" aria-labelledby="silence-title">
         <div className="stage">
           <div>
             <h2 id="silence-title" className="grand">1941 to 1948</h2>
-            <p>Nothing. The archive holds no clipping from these eight years. If you know where he was, <Link className="link" href="/remember">please tell us</Link>.</p>
+            <p>
+              Nothing. Japan invaded Malaya in December 1941 and held it until September 1945, and the archive has no clipping of
+              him from these eight years. If you know where he was, <Link className="link" href="/remember">please tell us</Link>.
+            </p>
           </div>
         </div>
       </section>
 
       <ClippingScene step={event("cup-1949")} title="A cup for the women." articles={articles} />
-      <ClippingScene step={event("hockey-1953")} id="maybe-him" title="Is this him, playing hockey?" articles={articles}>
+      <ClippingScene step={event("hockey-1953")} id="maybe-him" title="Is this him, playing hockey?" articles={articles} open>
         <p id="tour-1949"><Link id="hockey-1953" className="link" href="/timeline#tour-1949">He may also be on a list for Singapore, Christmas 1949</Link></p>
       </ClippingScene>
 
-      <section id="places" className="scene film-places" data-scene data-seconds="10" aria-labelledby="places-title">
+      <section id="places" className="scene film-places" data-scene data-hold data-seconds="7" aria-labelledby="places-title">
         <div className="page">
           <h2 id="places-title" className="grand">Across Malaya.</h2>
           <p className="film-note">
@@ -256,7 +301,7 @@ export default async function HomePage() {
       </section>
 
       {faces.length > 0 && (
-        <section id="photographs" className="scene film-faces" data-scene data-seconds="9" aria-labelledby="faces-title">
+        <section id="photographs" className="scene film-faces" data-scene data-seconds="7" aria-labelledby="faces-title">
           <div className="page">
             <h2 id="faces-title" className="grand">Not everything unknown is lost.</h2>
             <p className="film-note">
@@ -293,21 +338,23 @@ export default async function HomePage() {
       )}
 
       <section id="unfinished" className="scene film-end" data-scene data-seconds="8" aria-labelledby="end-title">
-        <div className="page">
-          <div>
-            <h2 id="end-title" className="grand">Who can you return a name to?</h2>
-            <p className="film-note">
-              No clipping says where he was born or when he died, what his work on the railway was, or{" "}
-              <Link id="malayan-1937" className="link" href="/timeline#malayan-1937">whether he ran for the Malayan title</Link> in 1937. One line from you is enough. It goes to the family first, and nothing appears here
-              until they have read it.
-            </p>
-            <p className="film-buttons">
-              <Link href="/remember" className="button button-marker">Add a memory</Link>
-              <ShareLink path="/" label="Send his story" className="button film-quiet" text="Saroop Singh set the Selangor half-mile record in Kuala Lumpur in 1937. His family is collecting what people remember of him." />
-            </p>
-            <p className="film-note"><Link className="link" href="/timeline">Every step with its clippings</Link></p>
-          </div>
-          <div className="hidden min-[900px]:block"><ArchiveQr value={`${SITE_ORIGIN}/remember`} label="Scan to add a memory from a phone" size={200} /></div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="film-face" src={portrait.src} width={portrait.width} height={portrait.height} alt="" loading="lazy" decoding="async" />
+        <div className="film-title">
+          <h2 id="end-title" className="grand">Did anyone ever tell you about him?</h2>
+          <p className="film-first">
+            One line is enough: what he was like, where he worked, how he laughed. It goes to the family first, and nothing
+            appears here until they have read it.
+          </p>
+          <p className="film-buttons">
+            <Link href="/remember" className="button button-marker">Add a memory</Link>
+            <ShareLink path="/" label="Send his story" className="button film-quiet" text="Saroop Singh set the Selangor half-mile record in Kuala Lumpur in 1937. His family is collecting what people remember of him." />
+          </p>
+          <p className="film-first">
+            No clipping says where he was born, when he died or{" "}
+            <Link id="malayan-1937" className="link" href="/timeline#malayan-1937">whether he ran for the Malayan title</Link>.
+          </p>
+          <ArchiveQr value={`${SITE_ORIGIN}/remember`} label="Scan to add a memory from a phone" size={112} />
         </div>
       </section>
     </Film>

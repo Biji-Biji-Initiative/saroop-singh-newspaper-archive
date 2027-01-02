@@ -36,6 +36,8 @@ const WHOLE = [6, 4, 988, 438];
 const FINISH = [RIGHT - 290, MIDDLE + RADIUS - 75, 338, 150];
 /** Race seconds: when the view starts to move in on the finish, and how long that takes. */
 const CLOSE_IN = [14, 11];
+/** In the film nobody waits for sixteen seconds: faster round the laps, and slower where it is decided. */
+const filmSpeed = (seconds: number) => (seconds < HIS_TIME - CLOSE_IN[0] ? 13 : 5);
 
 function clock(seconds: number) {
   const fifths = Math.floor(seconds * 5 + 1e-6);
@@ -87,7 +89,8 @@ export function Race() {
     let last = performance.now();
     const step = (now: number) => {
       // A phone that was asleep picks the race up where it left it.
-      elapsed.current = Math.min(HIS_TIME, elapsed.current + (Math.min(now - last, 100) / 1000) * speed.current);
+      const pace = document.documentElement.classList.contains("film-playing") ? filmSpeed(elapsed.current) : speed.current;
+      elapsed.current = Math.min(HIS_TIME, elapsed.current + (Math.min(now - last, 100) / 1000) * pace);
       last = now;
       draw(elapsed.current);
       if (elapsed.current >= HIS_TIME) setState("done");
@@ -147,7 +150,7 @@ export function Race() {
         <li className="flex items-center gap-2"><span className="inline-block size-4 rounded-full bg-marker" aria-hidden="true" /><span>Saroop Singh, 2 min 6<span className="fifths">4/5</span> sec</span></li>
         <li className="flex items-center gap-2"><span className="inline-block size-3.5 rounded-full bg-sheet" aria-hidden="true" /><span>The old record, 2 min 7<span className="fifths">4/5</span> sec</span></li>
       </ul>
-      <div className="mt-5 flex flex-wrap items-center gap-3">
+      <div className="race-controls mt-5 flex flex-wrap items-center gap-3">
         <button type="button" data-run="" data-running={state === "running" ? "" : undefined} className="button button-marker min-w-44" onClick={state === "running" ? pause : run}>
           {state === "running" ? "Pause" : state === "paused" ? "Carry on" : state === "done" ? "Run it again" : "Run the race"}
         </button>

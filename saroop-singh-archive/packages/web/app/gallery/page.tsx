@@ -44,7 +44,10 @@ export default async function GalleryPage() {
         {versions > 0 && <><br /> <em>{countOf(versions, "version", "versions")}</em></>}
       </h1>
       <p className="premiere-lead">
-        Open one. Sideways is the next photograph{versions > 0 && ", up is the next version of it. Each says what it is"}.
+        Open one.{" "}
+        <span className="reel-touch">Swipe sideways for the next photograph{versions > 0 && ", and up for the colour versions of it"}.</span>
+        <span className="reel-mouse">The right arrow brings the next photograph{versions > 0 && ", and the down arrow the colour versions of it"}.</span>
+        {versions > 0 && " Each says how it was made."}
       </p>
       {inOrder.length === 0 ? <p className="mt-10">There are none on show at the moment.</p> : <PhotographWall photographs={inOrder} sections={sections} />}
     </main>

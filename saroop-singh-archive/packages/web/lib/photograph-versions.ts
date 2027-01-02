@@ -36,8 +36,22 @@ export function versionForDisplayFile(file: string): string | null {
   return byFile.get(file)?.sha256 || null;
 }
 
+/** Of the two newspaper pictures, the versions closest to the real photograph, closest first. */
+const closest = [
+  "560f26bc", "67afb84d", "b64db301", "98b2b1d4", "e811f40f", "2ac662a4", "f0c634b5",
+  "5cf423d2", "7589d160", "e5e413ef", "d6e54c47",
+];
+
+/** Where a version stands in its photograph's row: the closest ones first, the others as they came. */
+export function closeness(sha256: string | null | undefined): number {
+  const place = closest.indexOf((sha256 || "").slice(0, 8));
+  return place < 0 ? closest.length : place;
+}
+
 export function cataloguedVersionsOf(photograph: string): CataloguedVersion[] {
-  return versions.filter(version => version.photograph === photograph);
+  return versions
+    .filter(version => version.photograph === photograph)
+    .sort((left, right) => closeness(left.sha256) - closeness(right.sha256));
 }
 
 /** The small true label every version carries wherever it is shown. */
@@ -52,7 +66,7 @@ export function versionStory(sha256: string | null | undefined, model: string): 
   const version = cataloguedVersion(sha256);
   switch (version?.how) {
     case "gemini":
-      return "Google’s Gemini 2.5 Flash Image made this from the original in August 2025. The face, the clothes and the place behind are the program’s guess.";
+      return "Google’s Gemini 2.5 Flash Image made this from the original in August 2025. The face, the clothes, the letters on them and the place behind are the program’s guess.";
     case "gemini-app":
       return "An AI program coloured the original. The mark in the corner is Google Gemini’s. Nobody kept its instructions.";
     case "retouched-colour":

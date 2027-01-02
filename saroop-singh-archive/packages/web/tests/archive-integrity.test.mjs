@@ -165,11 +165,17 @@ test('an AI version is never shown without saying so, and none of them is in his
   assert.match(viewer, /\{picture\.label\}<\/b>/);
   assert.match(viewer, /\$\{picture\.label\} of: \$\{photograph\.title\}/, 'somebody who cannot see it is told too');
   assert.match(wall, /\{picture\.label\}/);
-  // The film ends with three of the family's photographs, and shows the originals only.
+  // The film shows three of the family's own photographs, and only the originals of them.
   const film = readFileSync(join(root, 'app/page.tsx'), 'utf8');
   assert.match(film, /size\?\.src \|\| record\.originalImageUrl/);
   assert.match(film, /!isPrinted\(record\) && !\/group\/i\.test\(record\.title\)/, 'the group photographs have children in them');
-  assert.doesNotMatch(film, /\.versions|\.restorations|versions\.json|photograph-versions/);
+  // Versions stand in the family's order; where they have set none, the closest to the photograph come first.
+  assert.match(readFileSync(join(root, 'lib/public-gallery.ts'), 'utf8'), /return leftRank - rightRank \|\| closeness\(/);
+  // One picture in it was made by a program: his portrait from the newspaper in colour, with its label on it.
+  assert.equal(film.match(/colour\.display/g).length, 1);
+  assert.match(film, /const COLOUR = "560f26bc"/);
+  assert.match(film, /src=\{face\.colour\}[\s\S]{0,200}<p className="film-ai">AI version<\/p>/);
+  assert.doesNotMatch(film, /\.restorations|versions\.json|photograph-versions/);
   for (const file of ['app/timeline/page.tsx', 'app/half-mile/page.tsx', 'app/articles/page.tsx', 'app/articles/[slug]/page.tsx']) {
     assert.doesNotMatch(readFileSync(join(root, file), 'utf8'), /listPublicGalleryRecords|versions\.json|photograph-versions/);
   }

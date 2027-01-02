@@ -33,7 +33,7 @@ function Stop({ event, articles }: { event: LifeEvent; articles: Map<string, Art
         <p className="gothic text-xl">{event.when}{event.place ? `, ${event.place}` : ""}</p>
         <h3 className={`headline mt-1 ${record ? "text-6xl sm:text-7xl" : "text-4xl sm:text-5xl"}`}>{unbroken(event.headline)}</h3>
         {event.result && (
-          <p className={`headline mt-2 ${record ? "text-6xl text-marker sm:text-8xl" : "text-4xl"}`}>{withFifths(event.result)}</p>
+          <p className={`headline mt-2 ${record ? "text-[clamp(2.6rem,13vw,3.75rem)] text-marker min-[900px]:text-[clamp(3rem,4.8vw,5rem)]" : "text-4xl"}`}>{withFifths(event.result)}</p>
         )}
         <p className="mt-4">{typeset(event.text)}</p>
         {event.doubt && <p className="doubt mt-4">{typeset(event.doubt)}</p>}
@@ -92,7 +92,7 @@ export default async function TimelinePage() {
                   {year === 1940 && (
                     <li className="pb-24 pt-10 min-[900px]:pb-40">
                       <p className="headline text-4xl text-lead sm:text-5xl">1941 to 1948</p>
-                      <p className="mt-2 max-w-[34rem]">Nothing. The archive holds no clipping from these eight years. If you know where he was, <Link className="link" href="/remember">please tell us</Link>.</p>
+                      <p className="mt-2 max-w-[34rem]">Nothing. Japan invaded Malaya in December 1941 and held it until September 1945, and the archive has no clipping of him from these eight years. If you know where he was, <Link className="link" href="/remember">please tell us</Link>.</p>
                     </li>
                   )}
                 </ol>

@@ -124,7 +124,7 @@
     font-family: var(--font-grand);
     font-weight: 600;
     letter-spacing: -0.02em;
-    line-height: 0.95;
+    line-height: 1;
     text-wrap: balance;
   }
 
@@ -423,8 +423,9 @@
   }
 
   /* ---- The story as a film ---- */
-  html:has(.film):not(.film-playing) {
-    scroll-snap-type: y proximity;
+  html:has(.film),
+  body:has(.film) {
+    background: var(--color-night);
   }
 
   /* While it plays, the film alone decides where the page stands. */
@@ -454,7 +455,6 @@
   .scene {
     position: relative;
     min-height: 100svh;
-    scroll-snap-align: start;
   }
 
   .stage {
@@ -509,6 +509,11 @@
     transform: translateY(calc((1 - clamp(0, (var(--t) - 0.18) * 5, 1)) * 2.5rem));
   }
 
+  .film .film-words .grand {
+    font-size: clamp(2.7rem, 11.5vw, 5.5rem);
+    line-height: 0.92;
+  }
+
   .film-words > p {
     max-width: 34rem;
     margin-top: 0.7rem;
@@ -523,6 +528,27 @@
 
   .film-sources {
     margin-top: 0.4rem;
+  }
+
+  .film-doubt summary {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    color: var(--color-ash);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .film-doubt summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .film-doubt p {
+    max-width: 34rem;
+    padding-bottom: 0.5rem;
+    color: var(--color-ash);
+    font-size: 1rem;
+    line-height: 1.45;
   }
 
   .film-words > .film-when,
@@ -580,6 +606,8 @@
     filter: grayscale(1) contrast(1.08);
     transform: scale(calc(1.02 + var(--t) * 0.16));
     transform-origin: 50% 20%;
+    scale: 1;
+    transition: scale 0.8s ease-out;
     mask-image: linear-gradient(#000 48%, transparent);
   }
 
@@ -596,6 +624,36 @@
 
   .film-title em {
     display: block;
+  }
+
+  /* Play answers at once: the small words go, his name stays, and the camera moves in on his face. */
+  .film-title > :not(.grand) {
+    transition: opacity 0.5s ease-out;
+  }
+
+  html.film-playing .film-opening .film-title > :not(.grand) {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  html.film-playing .film-opening .film-face {
+    scale: 1.32;
+    transition: scale 4s cubic-bezier(0.3, 0.1, 0.4, 1);
+  }
+
+  .film-cut {
+    position: fixed;
+    z-index: 15;
+    inset: 0;
+    background: var(--color-night);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.45s ease-out;
+  }
+
+  .film-cut[data-closed] {
+    opacity: 1;
+    transition: opacity 0.25s ease-in;
   }
 
   .film-tag {
@@ -625,6 +683,38 @@
     object-position: 50% 12%;
     filter: contrast(1.05);
     mask-image: linear-gradient(#000 78%, transparent);
+  }
+
+  /* The colours come over the newspaper's picture from left to right, and the label comes with them. */
+  .film-colour {
+    --turned: clamp(0, calc((var(--t) - 0.66) * 3.4), 1);
+    filter: none;
+    clip-path: inset(0 calc((1 - var(--turned)) * 100%) 0 0);
+  }
+
+  .film-ai {
+    position: absolute;
+    z-index: 1;
+    top: 4.5rem;
+    left: max(1.25rem, env(safe-area-inset-left));
+    border-radius: 999px;
+    background: rgb(8 12 10 / 0.82);
+    padding: 0.3rem 0.9rem;
+    color: var(--color-gold);
+    font-family: var(--font-headline);
+    font-size: 1.15rem;
+    letter-spacing: 0.03em;
+    line-height: 1.4;
+    opacity: clamp(0, calc((var(--t) - 0.68) * 12), 1);
+  }
+
+  /* While the film plays, the race needs no buttons. */
+  .race-controls {
+    transition: opacity 0.4s;
+  }
+
+  html.film-playing .race-controls {
+    opacity: 0;
   }
 
   .film-race [data-clock] {
@@ -703,7 +793,7 @@
   }
 
   .film-picked {
-    padding-block: 5rem 3rem;
+    padding-block: 5rem 6rem;
   }
 
   .film-picked ol {
@@ -770,9 +860,26 @@
     transform: translateY(calc((1 - var(--t)) * (2rem + var(--n) * 2.5rem)));
   }
 
-  .film-end > .page {
-    display: grid;
-    gap: 2.5rem;
+  /* The film ends where it began, with his face. */
+  .film-end {
+    align-items: end;
+    overflow: clip;
+    padding-block: 0;
+  }
+
+  .film-end .film-face {
+    height: 60svh;
+    mask-image: linear-gradient(#000 45%, rgb(0 0 0 / 0.25) 78%, transparent);
+  }
+
+  .film-end .film-title {
+    padding-top: 45svh;
+  }
+
+  .film .film-end .grand {
+    max-width: 11ch;
+    font-size: clamp(2.9rem, 12vw, 6rem);
+    line-height: 0.92;
   }
 
   .film-end figure {
@@ -791,7 +898,7 @@
     align-items: center;
     column-gap: 0.75rem;
     padding: 0.25rem max(0.75rem, env(safe-area-inset-right)) max(0.25rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
-    background: rgb(8 12 10 / 0.92);
+    background: #080c0a;
     color: var(--color-cream);
   }
 
@@ -850,13 +957,6 @@
 
   .film-bar li a[aria-current] {
     background-size: 100% 7px;
-  }
-
-  /* An iPhone can't give a page the whole screen. */
-  @supports (-webkit-touch-callout: none) {
-    .film-full {
-      display: none !important;
-    }
   }
 
   body:has(.film) footer {
@@ -1051,16 +1151,12 @@
 
   @media (prefers-reduced-motion: no-preference) {
     .scene-long {
-      height: 200svh;
+      height: 150svh;
     }
 
     .scene-long .stage {
       position: sticky;
       top: 0;
-    }
-
-    .film-opening {
-      height: 150svh;
     }
   }
 
@@ -1078,7 +1174,17 @@
     }
 
     .film .film-words .grand {
-      font-size: clamp(3.5rem, 6vw, 6.5rem);
+      font-size: clamp(3.2rem, 4.9vw, 6rem);
+    }
+
+    .film-words .film-result {
+      font-size: clamp(2.6rem, 3.6vw, 4.25rem);
+    }
+
+    .film-ai {
+      top: 5.5rem;
+      right: 2rem;
+      left: auto;
     }
 
     .film-face {
@@ -1142,13 +1248,27 @@
       gap: 1.25rem;
     }
 
-    .film-end > .page {
-      grid-template-columns: minmax(0, 1fr) auto;
+    .film-end {
       align-items: center;
+    }
+
+    .film-end .film-face {
+      height: 100%;
+      mask-image: linear-gradient(90deg, transparent, #000 38%);
+    }
+
+    .film-end .film-title {
+      width: 50%;
+      padding-top: 4.5rem;
+    }
+
+    .film .film-end .grand {
+      font-size: clamp(3.5rem, 6vw, 7rem);
     }
 
     .film-end figure {
       display: inline-flex;
+      margin-top: 1.5rem;
     }
 
     .film-bar {
@@ -1356,7 +1476,7 @@
     font-size: clamp(3.6rem, 15vw, 9rem);
     font-weight: 500;
     letter-spacing: -0.025em;
-    line-height: 0.86;
+    line-height: 0.92;
     text-wrap: balance;
   }
 
@@ -2432,8 +2552,8 @@
     position: sticky;
     top: 0;
     z-index: 2;
-    background: var(--color-paper);
-    padding-block: 0.7rem 0.25rem;
+    background: linear-gradient(var(--color-paper) 82%, transparent);
+    padding-block: 0.7rem 1rem;
     font-family: var(--font-headline);
     font-size: 3.6rem;
     font-weight: 400;
