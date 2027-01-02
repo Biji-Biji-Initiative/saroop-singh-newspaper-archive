@@ -10,15 +10,19 @@ come from the database and are refreshed when the family publishes something, or
 | `app/page.tsx`, `components/film.tsx` | His story as a film: scenes that hold still while the page goes by, or play by themselves |
 | `app/timeline` | His life year by year, every step with its clipping |
 | `app/half-mile` | The race |
+| `app/people`, `app/mysteries`, `app/methodology` | Everyone the clippings name, the open questions, and how we know |
 | `app/articles`, `content/articles/published` | The clippings |
 | `app/gallery`, `content/photographs.json` | The photographs, with smaller copies for phones |
-| `app/remember`, `app/memory-receipt` | The memory form, and the private page that shows whether it was read |
+| `app/remember`, `app/memory-receipt` | Six ways to add a memory, and the private page that shows whether it was read |
+| `app/contribute`, `app/contribution-receipt` | Up to twelve photographs at once, and their private page |
+| `app/family-day`, `app/premiere` | The invitation with a card to print, and the opening for a big screen |
+| `components/layout/pages.ts` | The list of pages that the menu and the footer share |
 | `app/studio` | The family's private side: reading memories, naming people, publishing |
 | `data/knowledge/chapters.ts` | The words of the story, each tied to its clipping |
 | `components/picture-viewer.tsx` | Full screen for clippings and photographs |
 | `db/schema.ts`, `drizzle` | The database and its updates, which run when the app starts |
 
-Older addresses such as `/story`, `/people` and `/contribute` send people to the page that replaced them.
+The older address `/story` leads to the film on the home page.
 
 ## Working on it
 
@@ -37,6 +41,8 @@ The settings are listed in [the release guide](../../DEPLOYMENT-GUIDE.md#setting
 
 ## Rules the code keeps
 
+- **No child's photograph goes to an AI service.** `lib/restoration-contract.ts` lists the known ones, and `lib/restoration-service.ts`
+  refuses them and every photograph for which nobody has said that there is no child in it.
 - **Originals are never changed.** Uploads are stored under the checksum of their contents, and smaller copies are separate files.
 - **Nothing publishes itself.** A memory, a name for a face or a photograph becomes public only when a signed-in family member
   decides it.

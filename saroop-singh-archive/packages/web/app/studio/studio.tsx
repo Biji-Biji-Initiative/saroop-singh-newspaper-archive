@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { RestorationCompare } from "@/components/restoration-compare";
 import { displayUrl } from "@/lib/photograph-display";
-import { buildRestorationPrompt, RESTORATION_MODELS, type RestorationRecipe } from "@/lib/restoration-contract";
+import { buildRestorationPrompt, hasKnownChildren, RESTORATION_MODELS, type RestorationRecipe } from "@/lib/restoration-contract";
 
 type Version = {
   id: string;
@@ -112,6 +112,7 @@ export function Studio({ displayName, initialImageId, commissioning = false, can
   const [kind, setKind] = useState<RestorationRecipe>("conservative");
   const [facts, setFacts] = useState("");
   const [agreement, setAgreement] = useState("");
+  const [noChildren, setNoChildren] = useState(false);
   const scrolled = useRef(false);
   const chosen = photographs?.find(photograph => photograph.id === chosenId);
 
@@ -141,6 +142,7 @@ export function Studio({ displayName, initialImageId, commissioning = false, can
     setCompared({});
     setFacts("");
     setAgreement("");
+    setNoChildren(false);
     setSaid(null);
     requestAnimationFrame(() => {
       document.getElementById("photograph")?.scrollIntoView();
@@ -217,8 +219,9 @@ export function Studio({ displayName, initialImageId, commissioning = false, can
   }
 
   async function make(photograph: Photograph) {
+    if (!noChildren) return setSaid({ where: "make", text: "Tick the box first.", wrong: true });
     await send("make", "Making it. This takes about a minute, so please keep the page open.", "It is ready, above. Compare it with the original before you decide anything.", "/api/studio/restore", "POST", {
-      imageId: photograph.id, model: PROGRAM, recipe: kind, notes: facts,
+      imageId: photograph.id, model: PROGRAM, recipe: kind, notes: facts, noChildren,
     });
   }
 
@@ -382,7 +385,9 @@ export function Studio({ displayName, initialImageId, commissioning = false, can
             {!noAi && (
               <div className="mt-10 max-w-2xl">
                 <h4 className="headline text-3xl">Make a new one</h4>
-                {canMakeVersions ? (
+                {hasKnownChildren(photograph.originalSha256) ? (
+                  <p className="mt-3">There are children in this photograph, so it isn&rsquo;t sent to an AI service.</p>
+                ) : canMakeVersions ? (
                   <>
                     <fieldset className="mt-4 space-y-3">
                       <legend className="sr-only">What the program should do</legend>
@@ -396,6 +401,10 @@ export function Studio({ displayName, initialImageId, commissioning = false, can
                     <label className="gothic mt-6 block text-2xl" htmlFor="facts">Anything it should know (optional)</label>
                     <textarea id="facts" rows={2} className="field mt-1 resize-y" value={facts} onChange={event => setFacts(event.target.value)} aria-describedby="facts-hint" />
                     <p id="facts-hint" className="mt-1 text-base text-lead">Only what you are sure of, such as “keep the writing in the corner”.</p>
+                    <label className="mt-5 flex cursor-pointer items-start gap-3">
+                      <input type="checkbox" className="mt-1.5 size-6 shrink-0 accent-ink" checked={noChildren} onChange={event => setNoChildren(event.target.checked)} />
+                      <span>There is no child in this photograph. If there is, it may not be sent.</span>
+                    </label>
                     <button type="button" className="button mt-5" disabled={busy} onClick={() => make(photograph)}>Make an AI version</button>
                     <Answer said={said} at="make" />
                     <p className="mt-4 text-base text-lead">

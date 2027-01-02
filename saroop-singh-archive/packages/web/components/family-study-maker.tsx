@@ -53,6 +53,7 @@ export function FamilyStudyMaker({
   const [recipe, setRecipe] = useState<RestorationRecipe>("conservative");
   const [model, setModel] = useState<RestorationModel>("gpt-image-2.6-sunburst");
   const [notes, setNotes] = useState("");
+  const [noChildren, setNoChildren] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const selectedModel = useMemo(
@@ -72,7 +73,7 @@ export function FamilyStudyMaker({
       const response = await fetch("/api/family/studies", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ imageId: image.id, model, recipe, notes }),
+        body: JSON.stringify({ imageId: image.id, model, recipe, notes, noChildren }),
       });
       const result = await response.json() as { data?: FamilyStudy; error?: { code?: string; message?: string } };
       if (response.status === 409 && result.error?.code === "STUDY_IN_PROGRESS" && result.data?.status === "processing") {
@@ -123,6 +124,7 @@ export function FamilyStudyMaker({
       <p className="mt-2 text-xs leading-5 text-emerald-950/65">{selectedModel.commissioningNote}</p>
     </div>
 
+    <label className="mt-4 flex cursor-pointer items-start gap-3 text-sm"><input type="checkbox" checked={noChildren} onChange={event => setNoChildren(event.target.checked)} className="mt-0.5 size-5 shrink-0" /><span>There is no child in this photograph.</span></label>
     <button type="button" onClick={createStudy} disabled={busy} className="mt-4 flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-emerald-900 px-4 text-base font-semibold text-white shadow-sm transition hover:bg-emerald-950 disabled:opacity-60">
       {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <WandSparkles className="h-5 w-5" />}
       {busy ? `Creating with ${selectedModel.label}…` : selectedChoice.actionLabel}

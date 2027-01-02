@@ -162,6 +162,11 @@ test("identifications require a subject, a name, and either an anchor or positio
 });
 
 test("a contributed photograph never opts itself in to AI", () => {
+  const form = read("app/contribute/contribution-form.tsx");
+  assert.match(form, /const \[mayUseAi, setMayUseAi\] = useState\(false\);/, "the box starts empty");
+  assert.match(form, /if \(mayUseAi\) \{\s*parcel\.set\("aiProcessingConsent", "yes"\);/);
+  assert.equal((form.match(/"aiProcessingConsent"/g) || []).length, 1, "nothing else may say yes");
+  assert.match(form, /Photographs with children in them are never sent/);
   const route = read("app/api/contribute/route.ts");
   assert.match(route, /const aiConsentGranted = form\.get\("aiProcessingConsent"\) === "yes"/);
   assert.match(

@@ -3,6 +3,7 @@ import { getAllArticles } from "@/lib/articles";
 import { displaySizes } from "@/lib/photograph-display";
 import { listPublicGalleryRecords } from "@/lib/public-gallery";
 import { listPublicMemories } from "@/lib/public-memories";
+import { inViewingOrder, isPrinted } from "@/lib/viewer-photographs";
 import { Cutting } from "@/components/clipping";
 import { Memories } from "@/components/memories";
 import { ShareLink } from "@/components/share-family";
@@ -19,7 +20,9 @@ export const metadata: Metadata = {
 
 export default async function RememberPage() {
   const [records, articles, memories] = await Promise.all([listPublicGalleryRecords(), getAllArticles(), listPublicMemories()]);
-  const photos = records.map(record => {
+  // The faces without a name come first. The newspapers already named the two that were printed.
+  const inOrder = inViewingOrder(records);
+  const photos = [...inOrder.filter(record => !isPrinted(record)), ...inOrder.filter(isPrinted)].map(record => {
     const sizes = displaySizes(record.original.sha256);
     const best = sizes?.[Math.min(1, sizes.length - 1)];
     return {

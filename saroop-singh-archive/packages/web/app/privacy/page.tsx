@@ -36,6 +36,14 @@ export default function PrivacyPage() {
           </p>
           <p>What you remember is kept as your account, with your name beside it for the family. It isn&rsquo;t treated as proven.</p>
         </Part>
+        <Part id="ai" title="Photographs and AI">
+          <p>
+            A photograph you send is not given to any AI service unless you tick that box when you{" "}
+            <Link className="link" href="/contribute">send photographs</Link>. Then the family may send a copy of it, and the notes
+            you wrote with it, to OpenAI to have a version made. The photograph itself stays as it is. Photographs with children in
+            them are not sent, whatever was ticked.
+          </p>
+        </Part>
         <Part id="link" title="Your private link">
           <p>
             After sending, you get a link that shows whether your memory has been read. It shows nothing you wrote. Anyone who
@@ -54,7 +62,7 @@ export default function PrivacyPage() {
             with the same form</Link> and say which one it was. A person in the family reads every note.
           </p>
         </Part>
-        <p className="text-base text-lead">Last changed 29 December 2026.</p>
+        <p className="text-base text-lead">Last changed 2 January 2027.</p>
       </div>
     </main>
   );

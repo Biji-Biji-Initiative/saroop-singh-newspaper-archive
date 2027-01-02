@@ -17,6 +17,7 @@ import {
   validateRestorationAspectRatio,
   type RestorationModel,
 } from "@/lib/archive-server";
+import { hasKnownChildren } from "@/lib/restoration-contract";
 
 const OPENAI_IMAGE_TIMEOUT_MS = 150_000;
 const GEMINI_IMAGE_TIMEOUT_MS = 110_000;
@@ -61,6 +62,7 @@ export async function createRestorationDerivative({
   model,
   recipe,
   notes,
+  noChildren,
   createdBy,
   familyWorkspaceHash,
 }: {
@@ -68,6 +70,8 @@ export async function createRestorationDerivative({
   model: RestorationModel;
   recipe: RestorationRecipe;
   notes?: string;
+  /** The person asking has said that no child is in the photograph. */
+  noChildren: boolean;
   createdBy: string;
   familyWorkspaceHash?: string;
 }) {
@@ -75,6 +79,8 @@ export async function createRestorationDerivative({
   if (!image) throw new RestorationRequestError("Photograph not found.", 404);
   const eligibilityError = imageEligibilityError(image);
   if (eligibilityError) throw new RestorationRequestError(eligibilityError, 409);
+  if (hasKnownChildren(image.originalSha256)) throw new RestorationRequestError("There are children in this photograph, so it isn't sent to an AI service.", 409);
+  if (!noChildren) throw new RestorationRequestError("Say first that there is no child in this photograph.", 409);
 
   const modelConfig = MODEL_REGISTRY[model];
   const apiKey = modelConfig.provider === "openai" ? process.env.OPENAI_API_KEY : process.env.GEMINI_API_KEY;

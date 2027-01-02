@@ -340,7 +340,7 @@ function FullScreen({ photographs, start, onClose }: { photographs: ViewerPhotog
               <button type="button" aria-label="Stop comparing" onClick={() => setCompare("off")}><X /></button>
             </div>
           ))}
-          <p><b data-original={version === 0 || undefined}>{picture.label}</b>{versions > 0 && <span>{version === 0 ? count(versions) : `${version} of ${versions}`}</span>}</p>
+          <p><b data-original={version === 0 || undefined}>{picture.label}</b>{picture.rating && <span role="img" aria-label={`The family gives it ${picture.rating} of 5`}>{"★".repeat(picture.rating)}</span>}{versions > 0 && <span>{version === 0 ? count(versions) : `${version} of ${versions}`}</span>}</p>
         </div>
         {versions > 0 && <Strip key={photograph.id} photograph={photograph} version={version} starred={starred} onChoose={index => reel.go(at.photo, index)} />}
       </div>

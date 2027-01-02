@@ -19,6 +19,9 @@ export default async function ArticlesPage() {
     cite: citation(article),
     year: (article.date || article.placed)?.slice(0, 4) || "No date",
     words: searchable([article.title, article.headline, citation(article), article.location, article.content, ...(article.people || [])].join(" ")),
+    paper: article.publication && !/unknown|not visible/i.test(article.publication) ? article.publication : "",
+    place: article.location && !/unknown|not (?:visible|known)/i.test(article.location) ? article.location.split(", ").at(-1) || "" : "",
+    people: (article.people || []).filter(name => !/saroop singh/i.test(name)),
     crop: cropBySlug[article.slug] || null,
   }));
 

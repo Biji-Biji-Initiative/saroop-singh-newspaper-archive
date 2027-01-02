@@ -76,6 +76,18 @@ test("rejects restoration outputs with material crop or aspect drift", () => {
   assert.equal(MAX_RESTORATION_ASPECT_RATIO_DRIFT, 0.02);
 });
 
+test("a photograph with children in it is never sent to an AI service", async () => {
+  const { hasKnownChildren } = await import("../lib/restoration-contract.ts");
+  const photographs = JSON.parse(readFileSync(join(root, "content/photographs.json"), "utf8"));
+  const refused = photographs.filter(item => hasKnownChildren(item.original.sha256)).map(item => item.title);
+  assert.deepEqual(refused, photographs.filter(item => /group portrait/i.test(item.title)).map(item => item.title));
+  assert.equal(refused.length, 2);
+  const service = readFileSync(join(root, "lib/restoration-service.ts"), "utf8");
+  for (const check of ["if (hasKnownChildren(image.originalSha256)) throw", "if (!noChildren) throw"]) {
+    assert.ok(service.includes(check) && service.indexOf(check) < service.indexOf("fetch("), "refused before anything is sent");
+  }
+});
+
 test("family restorations require recorded affirmative consent and Gemini is stateless", () => {
   const schema = readFileSync(join(root, "db/schema.ts"), "utf8");
   const migration = readFileSync(join(root, "drizzle/0006_lowly_mac_gargan.sql"), "utf8");

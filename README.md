@@ -9,7 +9,11 @@ This is the website his family keeps about him: **[saroop.mereka.dev](https://sa
 - **[The clippings](https://saroop.mereka.dev/articles)**, each with its scan, its words typed out and what we can't tell from it
 - **[The photographs](https://saroop.mereka.dev/gallery)**, most of them of people nobody has named yet. Open one and swipe: sideways for
   the next photograph, up for the versions the family made of it, 71 in all
+- **[People](https://saroop.mereka.dev/people)** the papers name, and the **[unanswered questions](https://saroop.mereka.dev/mysteries)**
 - **[Add a memory](https://saroop.mereka.dev/remember)**, with no account. One line is enough.
+- **[Send photographs](https://saroop.mereka.dev/contribute)**, up to twelve at once
+- **[Family day](https://saroop.mereka.dev/family-day)**: the invitation, a card to print and the opening for a big screen
+- **[How we know](https://saroop.mereka.dev/methodology)**: sources, originals, and what AI may not do
 
 ## How we keep it true
 

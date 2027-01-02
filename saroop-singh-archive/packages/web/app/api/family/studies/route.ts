@@ -107,7 +107,7 @@ export async function POST(request: Request) {
   const workspace = getFamilyWorkspace();
   if (!workspace) return familyWorkspaceUnavailable();
 
-  const body = await request.json() as { imageId?: unknown; model?: unknown; recipe?: unknown; notes?: unknown };
+  const body = await request.json() as { imageId?: unknown; model?: unknown; recipe?: unknown; notes?: unknown; noChildren?: unknown };
   const imageId = typeof body.imageId === "string" ? body.imageId : "";
   const requestedModel = typeof body.model === "string" ? body.model : "gpt-image-2.6-sunburst";
   if (!imageIdPattern.test(imageId)) {
@@ -169,6 +169,7 @@ export async function POST(request: Request) {
       model: requestedModel,
       recipe,
       notes,
+      noChildren: body.noChildren === true,
       createdBy: actor,
       familyWorkspaceHash: workspace.hash,
     });

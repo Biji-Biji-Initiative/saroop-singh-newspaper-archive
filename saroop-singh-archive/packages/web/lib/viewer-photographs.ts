@@ -11,6 +11,8 @@ export type ViewerPicture = {
   label: string;
   story: string;
   instructions: string | null;
+  /** One to five, or null when the family hasn't said. */
+  rating: number | null;
   thumb: string;
   src: string;
   srcSet?: string;
@@ -94,6 +96,7 @@ export function forViewer(record: PublicGalleryRecord): ViewerPhotograph {
         label: printed ? "From the newspaper" : record.sourceProvenance.startsWith("derived crop") ? "Cut from a larger photograph" : "The family’s photograph",
         story: "This is the real one. Nothing in it has been redrawn.",
         instructions: null,
+        rating: null,
         ...files(sizes, record.originalImageUrl),
         width,
         height,
@@ -108,6 +111,7 @@ export function forViewer(record: PublicGalleryRecord): ViewerPhotograph {
           label: study.label,
           story: versionStory(study.outputSha256, study.model),
           instructions: version?.prompt || null,
+          rating: study.familyRating,
           ...files(study.display, study.url),
           width: version?.width || width,
           height: version?.height || height,

@@ -27,6 +27,8 @@ export type PublicGalleryStudy = {
   createdAt: string;
   reviewedAt: string | null;
   outputSha256: string | null;
+  /** One to five, given by the family in their studio. */
+  familyRating: number | null;
 };
 
 export type PublicGalleryRecord = {
@@ -79,6 +81,7 @@ function bundledRecords(): PublicGalleryRecord[] {
       createdAt: "",
       reviewedAt: null,
       outputSha256: version.sha256,
+      familyRating: null,
     })),
     identityTags: [],
     hasIiifManifest: true,
@@ -203,6 +206,7 @@ export async function listPublicGalleryRecords(): Promise<PublicGalleryRecord[]>
           createdAt: run.createdAt,
           reviewedAt: run.reviewedAt,
           outputSha256: run.outputSha256,
+          familyRating: run.familyRating,
         };
       });
     return {

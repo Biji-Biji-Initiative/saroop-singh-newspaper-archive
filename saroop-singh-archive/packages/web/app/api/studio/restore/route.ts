@@ -12,7 +12,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "Untrusted request origin." }, { status: 403 });
   }
   const user = await requireArchiveAdmin("/studio");
-  const body = await request.json() as { imageId?: string; model?: unknown; recipe?: unknown; notes?: unknown };
+  const body = await request.json() as { imageId?: string; model?: unknown; recipe?: unknown; notes?: unknown; noChildren?: unknown };
   const requestedModel = typeof body.model === "string" ? body.model : "gpt-image-2.6-sunburst";
   if (!body.imageId || !validRestorationModel(requestedModel)) {
     return Response.json({ error: "Unsupported restoration model." }, { status: 400 });
@@ -25,6 +25,7 @@ export async function POST(request: Request) {
       model,
       recipe,
       notes: typeof body.notes === "string" ? body.notes : "",
+      noChildren: body.noChildren === true,
       createdBy: user.email,
     });
     return Response.json({ id: result.id, outputUrl: result.url });

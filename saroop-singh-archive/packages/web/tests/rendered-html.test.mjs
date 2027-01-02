@@ -139,14 +139,6 @@ test("old addresses lead somewhere useful and unknown ones say so", async () => 
   const visit = path => fetch(`${origin}${path}`, { redirect: "manual" });
   const moved = {
     "/story": "/",
-    "/premiere": "/",
-    "/mysteries": "/gallery",
-    "/methodology": "/about",
-    "/people": "/articles",
-    "/people/saroop-singh": "/",
-    "/people/m-thomas": "/articles?find=M.%20Thomas",
-    "/family-day": "/remember",
-    "/contribute": "/remember",
     "/articles/1957-07-15_straits-times_sikh-runners-state-record-half-mile":
       "/articles/1937-07-19_straits-times_selangor-athletic-championships-full-page",
   };
@@ -180,13 +172,14 @@ test("the old address sends people to the same page here", async () => {
 test("every page a reader can open answers, and none of them leaks an address or links out", async () => {
   const sitemapText = await (await fetch(`${origin}/sitemap.xml`)).text();
   const pages = [...sitemapText.matchAll(/<loc>https:\/\/archive\.example\.test([^<]*)<\/loc>/g)].map(match => match[1] || "/");
-  assert.equal(pages.length, 31, "seven pages and 24 clippings");
-  for (const path of [...pages, "/gallery", "/gallery/ai-versions"]) {
+  assert.equal(pages.length, 36, "twelve pages and 24 clippings");
+  for (const path of [...pages, "/gallery", "/gallery/ai-versions", "/mysteries", "/premiere", "/people/m-thomas"]) {
     const response = await fetch(`${origin}${path}`);
     assert.equal(response.status, 200, `${path} must open`);
     const html = (await response.text()).replace(/<script[\s\S]*?<\/script>/g, "");
     assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, `${path} needs one main heading`);
-    assert.doesNotMatch(html, /mailto:|<a [^>]*href="https?:/, `${path} must not publish an email address or link out`);
+    // The one way out is the WhatsApp invitation, which carries only our own words and address.
+    assert.doesNotMatch(html, /mailto:|<a [^>]*href="https?:(?!\/\/wa\.me\/\?text=)/, `${path} must not publish an email address or link out`);
   }
 });
 
@@ -502,6 +495,15 @@ test("persists private family workflows behind signed Studio and AI consent gate
   });
   assert.equal(refusedStudy.status, 403);
   assert.equal((await refusedStudy.json()).error.code, "FAMILY_IMAGE_MAKING_OFF");
+
+  // The studio asks each time whether a child is in the photograph. Only after a clear no does it get as far as the missing key.
+  const askStudio = noChildren => fetch(`${origin}/api/studio/restore`, {
+    method: "POST",
+    headers: { ...automationHeaders, origin: publicOrigin, "content-type": "application/json" },
+    body: JSON.stringify({ imageId: publishedSourceId, recipe: "conservative", noChildren }),
+  });
+  for (const unclear of [undefined, false, "yes"]) assert.equal((await askStudio(unclear)).status, 409);
+  assert.equal((await askStudio(true)).status, 503);
 
   const version = await fetch(`${origin}/version.json`);
   assert.equal(version.status, 200);

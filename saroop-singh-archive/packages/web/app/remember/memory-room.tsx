@@ -9,6 +9,17 @@ import { dropDraft, held, hold, keepDraft, keptDraft } from "./draft";
 export type PhotoSubject = { id: string; title: string; src: string; width: number; height: number };
 export type ClippingSubject = { slug: string; title: string };
 
+type Way = "story" | "identify" | "voice" | "photograph" | "reverse" | "correction";
+
+const ways: { way: Way; title: string; note: string }[] = [
+  { way: "story", title: "Tell a story", note: "One line is enough" },
+  { way: "identify", title: "Name a face", note: "Tap somebody you know" },
+  { way: "voice", title: "Record your voice", note: "In any language" },
+  { way: "photograph", title: "Add a photograph", note: "The best copy you have" },
+  { way: "reverse", title: "The back of one", note: "Names, dates, stamps" },
+  { way: "correction", title: "Put something right", note: "A name, a date, a word" },
+];
+
 const LONGEST_RECORDING = 300;
 const LARGEST_FILE = 50 * 1024 * 1024;
 const EXAMPLE = "This is an example, not a real memory. Yours can be as short as this.";
@@ -26,7 +37,13 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
   const [problem, setProblem] = useState<{ text: string; at?: string } | null>(null);
   const [sent, setSent] = useState<{ name: string; receiptUrl: string | null } | null>(null);
 
-  const [speaking, setSpeaking] = useState(Boolean(held.voice) && !about);
+  // A photograph or a clipping says by itself what is asked. Otherwise the reader chooses, or a link has chosen.
+  const [picked, setPicked] = useState<Way | null>(held.voice && !about ? "voice" : null);
+  const way: Way = photo ? "identify" : clipping ? "correction" : picked ?? ways.find(item => item.way === asked.get("kind"))?.way ?? "story";
+  const speaking = way === "voice";
+  const picture = way === "photograph" || way === "reverse";
+  // A face needs its photograph and a correction its clipping, so that one is chosen first.
+  const choosing = !practice && ((way === "identify" && !photo) || (way === "correction" && !clipping));
   const [recording, setRecording] = useState(false);
   const [seconds, setSeconds] = useState(0);
   const [voice, setVoice] = useState<Blob | null>(held.voice);
@@ -63,7 +80,7 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
       picture.files = chosen.files;
     }
     setAnchor(draft.anchor);
-  }, [about, address, practice, sent, speaking]);
+  }, [about, address, practice, sent, way]);
 
   // What is wrong is said right above the box it is about, and both are brought into view.
   useEffect(() => {
@@ -128,10 +145,18 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
     if (problem?.at === "file") setProblem(null);
   }
 
+  function choose(next: Way) {
+    keep();
+    if (recording) recorder.current?.stop();
+    setProblem(null);
+    setPicked(next);
+    window.history.replaceState(window.history.state, "", next === "story" ? window.location.pathname : `?kind=${next}`);
+  }
+
   function startPractice() {
     keep();
     setPractice(true);
-    setSpeaking(false);
+    setPicked("story");
     setProblem(null);
     const fields = form.current?.elements;
     if (!fields) return;
@@ -162,6 +187,9 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
     if (photo && !speaking) {
       if (!person && !text("story")) return complain("Type the person's name, or what you remember about the photograph.", "proposedName");
       if (person && !anchor && !text("positionDescription")) return complain("Tap that person in the photograph, or say where they are standing.", "positionDescription");
+    } else if (picture) {
+      const chosen = typed.get("file");
+      if (!(chosen instanceof File) || !chosen.size) return complain("Choose the photograph first.", "file");
     } else if (speaking ? !voice : !text("story")) {
       return speaking ? complain("Record your memory first, or type it instead.", "voice") : complain("Write what you remember. One line is enough.", "story");
     }
@@ -195,7 +223,7 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
         memory.set("anchorY", String(anchor.y));
       }
     } else {
-      memory.set("kind", clipping ? "correction" : "story");
+      memory.set("kind", clipping ? "correction" : picture ? way : "story");
     }
     // Only what the reader opened this page from is attached. Nothing is guessed.
     if (photo) memory.set("subjectId", photo.id);
@@ -225,7 +253,6 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
     setPractice(false);
     setAnchor(null);
     setVoice(held.voice);
-    setSpeaking(false);
   }
 
   if (sent) {
@@ -260,7 +287,75 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
     );
   }
 
+  const pictureBox = (
+    <div>
+      <label className="gothic block text-2xl" htmlFor="file">
+        {way === "reverse" ? "A picture of the back" : way === "photograph" ? "The photograph" : "A photograph (optional)"}
+      </label>
+      {problemAt("file")}
+      <input id="file" name="file" type="file" accept="image/jpeg,image/png,image/webp" onChange={choosePhotograph} className="field mt-1 cursor-pointer file:mr-4 file:rounded-full file:border-0 file:bg-ink file:px-4 file:py-1.5 file:text-sheet" {...wrong("file")} />
+      <p className="mt-1 text-base text-lead">
+        The family keeps it with your words. It isn&rsquo;t put on this site with them.
+        {way === "photograph" && <> <Link className="link" href="/contribute">Have several? Send up to twelve at once</Link>.</>}
+      </p>
+    </div>
+  );
+
+  const chooser = !photo && !clipping && !practice && (
+    <ul className="ways mt-7" aria-label="What would you like to give?">
+      {ways.map(item => (
+        <li key={item.way}>
+          <button type="button" aria-pressed={way === item.way} onClick={() => choose(item.way)}>
+            <strong>{item.title}</strong>
+            <span>{item.note}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+
+  if (choosing) {
+    return (
+      <div className="max-w-2xl">
+        {chooser}
+        {way === "identify" ? (
+          <section className="mt-8" aria-labelledby="which">
+            <h2 id="which" className="headline text-4xl">Which photograph?</h2>
+            <ul className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
+              {photos.map(item => (
+                <li key={item.id}>
+                  <a href={`/remember?photo=${item.id}`} className="group block">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={item.src} width={item.width} height={item.height} alt="" loading="lazy" decoding="async" className="aspect-[4/5] w-full rounded object-cover object-top" />
+                    <span className="mt-2 block leading-tight"><span className="link">{item.title}</span></span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : (
+          <section className="mt-8" aria-labelledby="which">
+            <h2 id="which" className="headline text-4xl">Which clipping?</h2>
+            <ul className="mt-3">
+              {clippings.map(item => (
+                <li key={item.slug} className="border-t border-rule">
+                  <a href={`/remember?clipping=${item.slug}`} className="block min-h-11 py-2.5"><span className="link">{item.title}</span></a>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-5">
+              Is it about a photograph, or about these pages?{" "}
+              <button type="button" className="cursor-pointer" onClick={() => choose("story")}><span className="link">Write it in your own words</span></button>
+            </p>
+          </section>
+        )}
+      </div>
+    );
+  }
+
   return (
+    <div>
+    {chooser}
     <form ref={form} onSubmit={submit} onInput={() => keep()} noValidate className="mt-8 max-w-2xl scroll-mt-4 space-y-7" aria-busy={busy}>
       {practice ? (
         <p className="bg-marker p-4" role="status">
@@ -312,6 +407,8 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
         </fieldset>
       )}
 
+      {picture && pictureBox}
+
       {speaking ? (
         <div>
           <p className="gothic text-2xl">Say what you remember, in any language</p>
@@ -326,33 +423,29 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
           </div>
           {voice && !recording && <audio controls src={voiceUrl} className="mt-4 w-full" />}
           <p className="mt-3 text-base text-lead">Up to five minutes. You can listen before you send it.</p>
-          <button type="button" className="mt-2 min-h-11 cursor-pointer" onClick={() => { if (recording) recorder.current?.stop(); setSpeaking(false); }}>
+          <button type="button" className="mt-2 min-h-11 cursor-pointer" onClick={() => choose("story")}>
             <span className="link">Type it instead</span>
           </button>
         </div>
       ) : (
         <div>
           <label className="gothic block text-2xl" htmlFor="story">
-            {clipping ? "What should be added or put right?" : photo ? "Anything else you remember (optional)" : "What do you remember?"}
+            {clipping
+              ? "What should be added or put right?"
+              : photo
+                ? "Anything else you remember (optional)"
+                : way === "reverse"
+                  ? "Which photograph is it, and what does it say? (optional)"
+                  : way === "photograph"
+                    ? "Who, where and when, if you know (optional)"
+                    : "What do you remember?"}
           </label>
           {problemAt("story")}
-          <textarea id="story" name="story" rows={photo ? 3 : 6} maxLength={8000} className="field mt-1" {...wrong("story")} />
-          {!photo && !clipping && (
-            <button type="button" className="mt-1 min-h-11 cursor-pointer" onClick={() => setSpeaking(true)}>
-              <span className="link">Record your voice instead</span>
-            </button>
-          )}
+          <textarea id="story" name="story" rows={photo || picture ? 3 : 6} maxLength={8000} className="field mt-1" {...wrong("story")} />
         </div>
       )}
 
-      {!photo && !speaking && (
-        <div>
-          <label className="gothic block text-2xl" htmlFor="file">A photograph (optional)</label>
-          {problemAt("file")}
-          <input id="file" name="file" type="file" accept="image/jpeg,image/png,image/webp" onChange={choosePhotograph} className="field mt-1 cursor-pointer file:mr-4 file:border-0 file:bg-ink file:px-3 file:py-1.5 file:text-sheet" {...wrong("file")} />
-          <p className="mt-1 text-base text-lead">The family keeps it with your words. It isn&rsquo;t put on this site with them.</p>
-        </div>
-      )}
+      {!photo && !speaking && !picture && pictureBox}
 
       <div>
         <label className="gothic block text-2xl" htmlFor="claimantName">Your name</label>
@@ -405,5 +498,6 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
         )}
       </div>
     </form>
+    </div>
   );
 }

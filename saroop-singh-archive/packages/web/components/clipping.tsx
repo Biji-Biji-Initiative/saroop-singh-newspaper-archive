@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import type { Crop } from "@/data/knowledge/chapters";
+import { cropBySlug, type Crop } from "@/data/knowledge/chapters";
 import type { Article } from "@/types";
 
 const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -51,6 +51,25 @@ export function Cutting({ crop, eager = false }: { crop: Crop; eager?: boolean }
       decoding="async"
       className="block h-auto w-full"
     />
+  );
+}
+
+/** Clippings one under the other, each with the lines that name him. */
+export function ClippingRows({ articles }: { articles: Article[] }) {
+  return (
+    <ul className="space-y-10">
+      {articles.map(article => (
+        <li key={article.slug}>
+          <Link href={`/articles/${article.slug}`} className="group grid gap-3 min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] min-[900px]:items-start min-[900px]:gap-10">
+            <span className="block">
+              <span className="gothic block text-lg text-lead">{citation(article)}</span>
+              <span className="headline mt-1 block text-3xl sm:text-4xl"><span className="group-hover:bg-marker">{article.title}</span></span>
+            </span>
+            {cropBySlug[article.slug] && <span className="cutting"><Cutting crop={cropBySlug[article.slug]} /></span>}
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }
 

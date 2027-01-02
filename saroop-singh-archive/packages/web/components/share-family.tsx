@@ -1,6 +1,16 @@
 "use client";
 
 import { useState } from "react";
+import { absoluteSiteUrl } from "@/lib/site";
+
+/** Opens WhatsApp with the words and the link already in the message. The person chooses who gets it. */
+export function WhatsAppLink({ path, text, label, className = "button" }: { path: string; text: string; label: string; className?: string }) {
+  return (
+    <a className={className} href={`https://wa.me/?text=${encodeURIComponent(`${text} ${absoluteSiteUrl(path)}`)}`} target="_blank" rel="noreferrer">
+      {label}
+    </a>
+  );
+}
 
 /** Opens the phone's own share sheet. Where there isn't one, it copies the link instead. */
 export function ShareLink({ path, text, label, className = "button" }: { path: string; text: string; label: string; className?: string }) {

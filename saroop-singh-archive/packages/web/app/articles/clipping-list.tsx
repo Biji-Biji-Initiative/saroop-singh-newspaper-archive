@@ -11,10 +11,30 @@ export type ClippingRow = {
   cite: string;
   year: string;
   words: string;
+  paper: string;
+  place: string;
+  people: string[];
   crop: { src: string; width: number; height: number; reads: string } | null;
 };
 
-export function ClippingList({ rows }: { rows: ClippingRow[] }) {
+/** The choices a filter offers: what stands in the clippings, the most frequent first. */
+function choices(values: string[], least = 1) {
+  const times = new Map<string, number>();
+  for (const value of values) if (value) times.set(value, (times.get(value) || 0) + 1);
+  return [...times].filter(([, number]) => number >= least).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+}
+
+export function ClippingList({ rows: every }: { rows: ClippingRow[] }) {
+  const [paper, setPaper] = useState("");
+  const [place, setPlace] = useState("");
+  const [person, setPerson] = useState("");
+  const rows = every.filter(row => (!paper || row.paper === paper) && (!place || row.place === place) && (!person || row.people.includes(person)));
+  const filters = [
+    { id: "paper", label: "Newspaper", value: paper, set: setPaper, all: "All newspapers", options: choices(every.map(row => row.paper)) },
+    { id: "place", label: "Place", value: place, set: setPlace, all: "All places", options: choices(every.map(row => row.place)) },
+    { id: "person", label: "Also named", value: person, set: setPerson, all: "Anyone", options: choices(every.flatMap(row => row.people), 2) },
+  ];
+  const filtered = Boolean(paper || place || person);
   // Links such as /articles?find=Thomas open with the search already done.
   const asked = useAddressSearch().get("find") || "";
   const [typed, setFind] = useState<string | null>(null);
@@ -64,8 +84,22 @@ export function ClippingList({ rows }: { rows: ClippingRow[] }) {
             : "Try a name, a place or a race: Thomas, Ipoh, relay."}
         </p>
       </form>
-      {shown.length === 0 && (
-        <button type="button" className="button mt-4" onClick={() => setFind("")}>Show all {rows.length} clippings</button>
+      <div role="group" aria-label="Filters" className="mt-4 grid max-w-4xl gap-4 sm:grid-cols-3">
+        {filters.map(filter => (
+          <label key={filter.id} className="block">
+            <span className="gothic text-xl">{filter.label}</span>
+            <select value={filter.value} onChange={event => filter.set(event.target.value)} className="field mt-1">
+              <option value="">{filter.all}</option>
+              {filter.options.map(([value, number]) => <option key={value} value={value}>{value} ({number})</option>)}
+            </select>
+          </label>
+        ))}
+      </div>
+      {(filtered || shown.length === 0) && (
+        <p className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
+          <span role="status">{shown.length === 1 ? "1 clipping" : `${shown.length} clippings`}</span>
+          <button type="button" className="button" onClick={() => { setFind(""); setPaper(""); setPlace(""); setPerson(""); }}>Show all {every.length}</button>
+        </p>
       )}
       {years.map(year => (
         <section key={year} className="mt-10 border-t-[3px] border-ink pt-4" aria-label={year}>

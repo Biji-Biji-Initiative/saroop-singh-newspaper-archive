@@ -12,6 +12,14 @@ const articleFiles = readdirSync(articleDir).filter(file => file.endsWith('.md')
 const readingPages = [
   'app/page.tsx',
   'app/timeline/page.tsx',
+  'app/people/page.tsx',
+  'app/people/[slug]/page.tsx',
+  'app/mysteries/page.tsx',
+  'app/family-day/page.tsx',
+  'app/premiere/page.tsx',
+  'app/methodology/page.tsx',
+  'app/contribute/page.tsx',
+  'app/contribute/contribution-form.tsx',
   'components/film.tsx',
   'app/half-mile/page.tsx',
   'app/half-mile/race.tsx',
@@ -100,6 +108,8 @@ test('reading pages are prepared in advance and dropped whenever the public reco
     'app/gallery/page.tsx',
     'app/gallery/[id]/page.tsx',
     'app/remember/page.tsx',
+    'app/mysteries/page.tsx',
+    'app/people/[slug]/page.tsx',
   ];
   for (const file of fromTheDatabase) {
     const source = readFileSync(join(root, file), 'utf8');
@@ -179,7 +189,7 @@ test('the menu is plain links that work before any script runs', () => {
   const header = readFileSync(join(root, 'components/layout/header.tsx'), 'utf8');
   const footer = readFileSync(join(root, 'components/layout/footer.tsx'), 'utf8');
   const pages = readFileSync(join(root, 'components/layout/pages.ts'), 'utf8');
-  for (const path of ['/', '/articles', '/gallery', '/timeline', '/half-mile', '/remember', '/about']) {
+  for (const path of ['/', '/articles', '/gallery', '/timeline', '/half-mile', '/people', '/mysteries', '/remember', '/contribute', '/family-day', '/methodology', '/about']) {
     assert.ok(pages.includes(`href: "${path}"`), `the menu must link to ${path}`);
   }
   // "Menu" opens over the page. Without a script it is a link to the same list at the foot of the page.
@@ -316,10 +326,10 @@ test('Back returns to the story after a jump within a page', () => {
 });
 
 test('family photographs of unnamed people are kept out of search engines', () => {
-  for (const file of ['app/gallery/page.tsx', 'app/gallery/[id]/page.tsx']) {
+  for (const file of ['app/gallery/page.tsx', 'app/gallery/[id]/page.tsx', 'app/mysteries/page.tsx']) {
     assert.match(readFileSync(join(root, file), 'utf8'), /robots: \{ index: false/);
   }
-  assert.doesNotMatch(readFileSync(join(root, 'app/sitemap.ts'), 'utf8'), /listPublicGalleryRecords|"\/gallery/);
+  assert.doesNotMatch(readFileSync(join(root, 'app/sitemap.ts'), 'utf8'), /listPublicGalleryRecords|"\/(?:gallery|mysteries)/);
 });
 
 test('memories are bounded before they are stored', () => {

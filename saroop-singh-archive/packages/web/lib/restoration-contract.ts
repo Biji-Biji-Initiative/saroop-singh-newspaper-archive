@@ -12,6 +12,19 @@ export const RESTORATION_RECIPES = {
 
 export type RestorationRecipe = keyof typeof RESTORATION_RECIPES;
 
+/**
+ * Photographs in the archive with children in them. No AI service gets one, whoever asks.
+ * For any other photograph the family says, each time, that no child is in it.
+ */
+const WITH_CHILDREN = new Set([
+  "8a88efa082c87d8f399ca83ae6c15cd2a61440e0da14a2374eaf97138fbfda47",
+  "bb21470c4b9375e8f6d1e47088e4447753842d7f27e236691044c00d2457198d",
+]);
+
+export function hasKnownChildren(sha256: string | null | undefined): boolean {
+  return Boolean(sha256 && WITH_CHILDREN.has(sha256));
+}
+
 export const RESTORATION_PROMPT_VERSION = "preservation-v5-2026-07";
 
 export const RESTORATION_MODELS = {

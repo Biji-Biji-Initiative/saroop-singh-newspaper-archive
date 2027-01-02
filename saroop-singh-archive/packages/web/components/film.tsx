@@ -168,9 +168,12 @@ export function Film({ chapters, children }: { chapters: Chapter[]; children: Re
       setPlaying(true);
     };
     const page = reel.current;
+    // The big-screen page opens the film already running.
+    const opened = window.location.hash === "#play" ? window.setTimeout(() => setPlaying(true), 600) : 0;
     document.addEventListener("fullscreenchange", changed);
     page?.addEventListener("click", begin);
     return () => {
+      window.clearTimeout(opened);
       document.removeEventListener("fullscreenchange", changed);
       page?.removeEventListener("click", begin);
     };
