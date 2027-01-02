@@ -46,6 +46,13 @@
     text-size-adjust: 100%;
   }
 
+  /* On a large screen everything grows with it, so nothing is lost in the middle of an empty page. */
+  @media (min-width: 1440px) {
+    html {
+      font-size: calc(100% + (100vw - 1440px) * 0.00625);
+    }
+  }
+
   /* A jump along his life is seen as a run down the lane. Back returns at once. */
   @media (prefers-reduced-motion: no-preference) {
     html.jumping {
@@ -444,6 +451,10 @@
     transition: translate 0.3s;
   }
 
+  html.film-moved body:has(.film) .masthead {
+    background: rgb(13 19 16 / 0.96);
+  }
+
   html.film-away:not(.film-hand) .masthead:not(:focus-within) {
     translate: 0 -110%;
   }
@@ -492,6 +503,19 @@
     will-change: transform;
     background: #fff;
     box-shadow: 0 2rem 6rem rgb(0 0 0 / 0.6);
+  }
+
+  .film-page img {
+    display: block;
+    max-width: none;
+  }
+
+  /* Once the camera has arrived, everything but the lines about him goes dark. */
+  .film-dim {
+    position: absolute;
+    inset: 0;
+    background: rgb(13 19 16 / 0.72);
+    opacity: clamp(0, calc((var(--t) - 0.66) * 4), 1);
   }
 
   .film-words {
@@ -627,6 +651,21 @@
     mask-image: linear-gradient(#000 48%, transparent);
   }
 
+  .film-opening .film-face {
+    transform: scale(1.06);
+  }
+
+  .film-credit {
+    margin-top: 0.3rem;
+    color: var(--color-ash);
+    font-size: 0.85rem;
+    line-height: 1.4;
+  }
+
+  .film-credit span {
+    display: none;
+  }
+
   .film-title {
     position: relative;
     align-self: end;
@@ -706,10 +745,14 @@
     transform-origin: 50% 0;
   }
 
+  .film-pair {
+    object-position: 50% 0;
+  }
+
   /* The colours pass over the newspaper's picture from left to right with their label. The real picture has the last word. */
   .film-colour {
     filter: none;
-    clip-path: inset(0 calc((1 - clamp(0, (var(--t) - 0.52) * 7, 1)) * 100%) 0 calc(clamp(0, (var(--t) - 0.86) * 8, 1) * 100%));
+    clip-path: inset(0 calc((1 - clamp(0, (var(--t) - 0.3) * 8, 1)) * 100%) 0 calc(clamp(0, (var(--t) - 0.89) * 10, 1) * 100%));
   }
 
   .film-ai {
@@ -725,7 +768,7 @@
     font-size: 1.15rem;
     letter-spacing: 0.03em;
     line-height: 1.4;
-    opacity: min(clamp(0, calc((var(--t) - 0.54) * 12), 1), clamp(0, calc((0.97 - var(--t)) * 12), 1));
+    opacity: min(clamp(0, calc((var(--t) - 0.31) * 12), 1), clamp(0, calc((0.98 - var(--t)) * 12), 1));
   }
 
   /* While the film plays, a scene says one thing. Paused, it shows what that stands on, and the race its buttons. */
@@ -856,7 +899,10 @@
     position: relative;
     width: 84%;
     margin-bottom: 0.4rem;
+    /* The newest one is in the light, and at the end all five are. */
+    --past: calc(clamp(0, (var(--t) - 0.24 - var(--n) * 0.1) * 8, 1) * (1 - clamp(0, (var(--t) - 0.82) * 7, 1)));
     opacity: var(--down);
+    filter: brightness(calc(1 - var(--past) * 0.62));
     transform: translateY(calc((1 - var(--down)) * -3rem)) rotate(calc((var(--n) - 2) * 0.6deg));
   }
 
@@ -1515,9 +1561,10 @@
       left: auto;
     }
 
+    /* Wider than the space it has, so the black frame of the print stays outside. */
     .film-face {
       left: 42%;
-      width: 58%;
+      width: 61%;
       height: 100%;
       object-position: 50% 15%;
       mask-image: linear-gradient(90deg, transparent, #000 38%);
@@ -1529,7 +1576,7 @@
     }
 
     .film-title .grand {
-      font-size: clamp(8rem, 17vw, 17rem);
+      font-size: clamp(7rem, min(17vw, 26svh), 17rem);
     }
 
     .film-tag {
@@ -1571,10 +1618,33 @@
       font-size: 1.35rem;
     }
 
+    .film-credit {
+      margin-top: 1.6rem;
+      font-size: 0.95rem;
+    }
+
+    .film-credit span {
+      display: inline;
+    }
+
+    .film-race {
+      padding-block: 2rem 4.5rem;
+    }
+
     .film-race > .page {
-      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      width: min(94vw, 118rem);
+      max-width: none;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2.3fr);
       align-items: center;
-      gap: 4rem;
+      gap: 3.5rem;
+    }
+
+    .film-race .grand {
+      font-size: clamp(3rem, 4.3vw, 7rem);
+    }
+
+    .film-race svg {
+      max-height: min(52svh, 100svh - 27rem);
     }
 
     .film-race > .page > div:first-child {
@@ -1585,7 +1655,7 @@
       top: 50%;
       right: 4vw;
       left: 47%;
-      max-width: 44rem;
+      max-width: min(44rem, 76svh);
       margin-inline: auto;
       translate: 0 -52%;
     }
@@ -1914,10 +1984,23 @@
     margin-top: 1.4rem;
   }
 
+  /* The search is a small round button beside the title until somebody uses it. */
   .wall-tools label {
-    position: relative;
-    flex: 1 1 16rem;
-    max-width: 26rem;
+    position: absolute;
+    top: 1.6rem;
+    right: 1.25rem;
+    width: min(20rem, 100% - 2.5rem);
+    transition: width 0.2s ease-out;
+  }
+
+  .wall-tools label:has(input:placeholder-shown):not(:focus-within) {
+    width: 3.1rem;
+    overflow: hidden;
+    border-radius: 999px;
+  }
+
+  .wall-tools label:has(input:placeholder-shown):not(:focus-within) input::placeholder {
+    color: transparent;
   }
 
   .wall-tools label svg {
@@ -2137,14 +2220,44 @@
   }
 
   @media (min-width: 900px) {
+    /* Two columns that each fill up from the top, so a wide photograph leaves no hole beside a tall one. */
     .wall {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      align-items: start;
+      display: block;
+      columns: 2;
+      column-gap: 3.5rem;
+    }
+
+    .wall > li {
+      break-inside: avoid;
+      padding-bottom: 4rem;
+    }
+
+    .wall-tools label {
+      top: 4rem;
     }
 
     .wall-starred {
       columns: 4;
     }
+  }
+
+  /* A short answer to a tap, above everything else, and then gone. */
+  .toast {
+    position: fixed;
+    z-index: 60;
+    right: 1rem;
+    bottom: calc(4.25rem + env(safe-area-inset-bottom));
+    left: 1rem;
+    width: fit-content;
+    max-width: 30rem;
+    margin-inline: auto;
+    border-radius: 1rem;
+    background: var(--color-marker);
+    padding: 0.8rem 1.25rem;
+    color: var(--color-ink);
+    font-size: 1.05rem;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
   }
 
   /* ---- One picture fills the screen; sideways is another photograph, up is another version ---- */
@@ -2916,10 +3029,6 @@
   }
 
   .year-label {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    background: linear-gradient(var(--color-paper) 82%, transparent);
     padding-block: 0.7rem 1rem;
     font-family: var(--font-headline);
     font-size: 3.6rem;
@@ -2974,10 +3083,10 @@
 
     /* The year stands level with its first entry, and leaves with its last one. */
     .year-label {
-      align-self: start;
+      position: sticky;
       top: 1rem;
+      align-self: start;
       margin-bottom: 9rem;
-      background: none;
       padding-block: 1.2rem 0;
       font-size: 6rem;
     }
@@ -2995,7 +3104,11 @@
     }
 
     .stop-brief {
-      padding-block: 1rem 1.6rem;
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      align-items: start;
+      column-gap: 2.5rem;
+      padding-block: 1rem 2.4rem;
     }
 
     .stop-record {

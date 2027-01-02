@@ -38,16 +38,13 @@ export default async function GalleryPage() {
   ];
 
   return (
-    <main className="premiere page pb-24 pt-7 sm:pt-16">
-      <h1 className="grand grand-line">
-        {countOf(inOrder.length, "photograph", "photographs")}
-        {versions > 0 && <><br /> <em>{countOf(versions, "version", "versions")}</em></>}
-      </h1>
+    <main className="premiere page relative pb-24 pt-7 sm:pt-16">
+      <h1 className="grand grand-line max-sm:text-[13vw]">{countOf(inOrder.length, "photograph", "photographs")}</h1>
       <p className="premiere-lead">
         Open one.{" "}
         <span className="reel-touch">Swipe sideways for the next photograph{versions > 0 && ", and up for the colour versions of it"}.</span>
         <span className="reel-mouse">The right arrow brings the next photograph{versions > 0 && ", and the down arrow the colour versions of it"}.</span>
-        {versions > 0 && " Each says how it was made."}
+        {versions > 0 && ` There are ${versions}, and each says how it was made.`}
       </p>
       {inOrder.length === 0 ? <p className="mt-10">There are none on show at the moment.</p> : <PhotographWall photographs={inOrder} sections={sections} />}
     </main>

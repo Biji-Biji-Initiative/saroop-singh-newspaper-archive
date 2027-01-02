@@ -37,7 +37,7 @@ const FINISH = [RIGHT - 290, MIDDLE + RADIUS - 75, 338, 150];
 /** Race seconds: when the view starts to move in on the finish, and how long that takes. */
 const CLOSE_IN = [14, 11];
 /** In the film nobody waits for sixteen seconds: faster round the laps, and slower where it is decided. */
-const filmSpeed = (seconds: number) => (seconds < HIS_TIME - CLOSE_IN[0] ? 13 : 5);
+const filmSpeed = (seconds: number) => (seconds < HIS_TIME - CLOSE_IN[0] ? 17 : 5);
 
 function clock(seconds: number) {
   const fifths = Math.floor(seconds * 5 + 1e-6);
@@ -175,7 +175,7 @@ export function Race() {
             ? "Both run at an even pace. The papers give only the finishing times."
             : realTime
               ? "In real time this takes just over two minutes, as it did that afternoon."
-              : "The whole race takes 16 seconds at this speed."}
+              : "The whole race takes 16 seconds at this speed. Both run at an even pace on a 440-yard track, because the papers give only the finishing times."}
       </p>
     </div>
   );

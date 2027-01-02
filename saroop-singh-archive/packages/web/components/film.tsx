@@ -17,7 +17,7 @@ function fly(stage: HTMLElement, page: HTMLElement, covered: number, t: number, 
   const [x0, y0, x1, y1] = (page.dataset.paper || "").split(",").map(Number);
   const width = x1 - x0;
   const height = y1 - y0;
-  const [, top, , bottom] = (page.dataset.name || "").split(",").map(Number);
+  const [, top, , bottom] = (page.dataset.passage || page.dataset.name || "").split(",").map(Number);
   const W = stage.clientWidth;
   const H = stage.clientHeight;
   const wide = W >= 900;
@@ -30,7 +30,14 @@ function fly(stage: HTMLElement, page: HTMLElement, covered: number, t: number, 
   const e = smooth(clamp(t / 0.62));
   const size = whole * 0.84 * (close / (whole * 0.84)) ** e;
   const middle = (pane.top + pane.bottom) / 2;
-  const end = (d1 - d0) * close <= pane.bottom - pane.top
+  const edge = (pane.bottom - pane.top) * 0.16;
+  const end = page.dataset.passage
+    // The lines about him stand in the middle. What else is on the paper is dark by then.
+    // The paper still fills most of the space, so no clipping hangs in the dark.
+    ? (d1 - d0) * close <= pane.bottom - pane.top
+      ? middle - ((top + bottom) / 2) * close
+      : Math.min(pane.top + edge - d0 * close, Math.max(pane.bottom - edge - d1 * close, middle - ((top + bottom) / 2) * close))
+    : (d1 - d0) * close <= pane.bottom - pane.top
     ? middle - ((d0 + d1) / 2) * close
     // His name in the middle, and no gap above the first line or below the last one.
     : Math.min(pane.top - d0 * close, Math.max(pane.bottom - d1 * close, middle - ((top + bottom) / 2) * close));
@@ -47,7 +54,7 @@ const pause = (seconds: number) => new Promise<void>(done => window.setTimeout(d
 
 /** The next picture is loaded and unpacked before the cut to it. */
 function ready(scene?: HTMLElement) {
-  const pictures = [...(scene?.querySelectorAll<HTMLImageElement>("img.film-page, img.film-photograph, img.film-face") || [])];
+  const pictures = [...(scene?.querySelectorAll<HTMLImageElement>(".film-page img, img.film-photograph, img.film-face") || [])];
   return Promise.all(pictures.map(picture => {
     picture.loading = "eager";
     return picture.decode().catch(() => undefined);
@@ -128,6 +135,8 @@ export function Film({ chapters, children }: { chapters: Chapter[]; children: Re
     let last = window.scrollY;
     const turned = () => {
       const y = window.scrollY;
+      // Over the story itself the menu needs a ground to stand on.
+      document.documentElement.classList.toggle("film-moved", y > 40);
       if (y < 40) document.documentElement.classList.remove("film-away");
       else if (Math.abs(y - last) > 6) document.documentElement.classList.toggle("film-away", y > last);
       if (Math.abs(y - last) > 6 || y < 40) last = y;
@@ -155,7 +164,7 @@ export function Film({ chapters, children }: { chapters: Chapter[]; children: Re
       cancelAnimationFrame(frame);
       sizes.disconnect();
       window.removeEventListener("scroll", turned);
-      document.documentElement.classList.remove("film-away");
+      document.documentElement.classList.remove("film-away", "film-moved");
       window.removeEventListener("resize", measure);
     };
   }, [scenes]);
@@ -191,10 +200,11 @@ export function Film({ chapters, children }: { chapters: Chapter[]; children: Re
       const from = window.scrollY;
       return during(still ? 0.01 : seconds, part => window.scrollTo({ top: from + (to - from) * ease(part), behavior: "instant" }));
     };
-    /** From scene to scene the film cuts through black, so nobody sees two halves of two pictures. */
+    /** From scene to scene the film cuts through black, so nobody sees two halves of two pictures. From his face to his face it cuts straight. */
     const cut = async (scene: HTMLElement) => {
-      curtain?.setAttribute("data-closed", "");
-      await Promise.all([pause(0.24), Promise.race([ready(scene), pause(2)])]);
+      const straight = "match" in scene.dataset;
+      if (!straight) curtain?.setAttribute("data-closed", "");
+      await Promise.all([pause(straight ? 0 : 0.24), Promise.race([ready(scene), pause(2)])]);
       if (over) return;
       heading.current = null;
       drifted.current.delete(scene);

@@ -33,13 +33,13 @@ export const metadata: Metadata = { alternates: { canonical: "/" } };
 /** `paper` is the newspaper within the scan, without the library's own buttons and the empty page around it. */
 type Scan = { width: number; height: number; name?: number[]; names?: number[][]; paper?: number[][] };
 
-/** The film opens with the day he is remembered for, and then tells the rest in order. */
+/** The film opens with his face and the day he is remembered for, and then tells the rest in order. */
 const chapters: Chapter[] = [
   { id: "opening", label: "Saroop Singh" },
-  { id: "half-mile-1937", label: "1937, the race" },
-  { id: "record", label: "1937, the record" },
   { id: "face", label: "1937, his face" },
   { id: "their-words", label: "From the family" },
+  { id: "half-mile-1937", label: "1937, the race" },
+  { id: "record", label: "1937, the record" },
   { id: "thomas", label: "He and M. Thomas" },
   { id: "picked", label: "1938 to 1940, picked" },
   { id: "railway-1940", label: "1940, champion" },
@@ -57,6 +57,14 @@ const event = (id: string) => life.find(item => item.id === id) as LifeEvent;
 /** Where the camera ends, when that is not the whole of the newspaper: the column with the headline and his picture. */
 const closer: Record<string, number[]> = { [wholePageSlug]: [432, 46, 634, 404] };
 
+/** The lines about him in each clipping. The camera ends on them, and the rest of the paper goes dark. */
+const passage: Record<string, number[]> = {
+  [wholePageSlug]: [432, 50, 636, 159],
+  "1940-08-07_straits-times_st-john-ambulance-brigade-sports-saroop-singh": [58, 657, 476, 703],
+  "1949-04-17_indian-daily-mail_first-malayan-sikh-ladies-athletic-meet": [70, 535, 446, 570],
+  "1953-06-04_singapore-standard_selangor-hockey": [70, 337, 512, 387],
+};
+
 /** The version in the film: of the seventeen made of this photograph, the closest to it. */
 const COLOUR = "560f26bc";
 
@@ -67,22 +75,22 @@ function Page({ article, nth = 0 }: { article?: Article; nth?: number }) {
   const name = scan?.names?.[nth] || scan?.name;
   if (!scan || !name) return null;
   const paper = scan.paper?.[0] || [0, 0, scan.width, scan.height];
+  const lines = passage[article.slug];
+  const corners = ([x0, y0, x1, y1]: number[]) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]].map(([x, y]) => `${x}px ${y}px`).join(", ");
   return (
     // The whole scan, at its own size: the camera does the rest.
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
+    <div
       className="film-page"
-      src={article.image}
-      width={scan.width}
-      height={scan.height}
-      alt=""
-      loading="lazy"
-      decoding="async"
       data-name={name.join(",")}
       data-paper={paper.join(",")}
       data-closer={closer[article.slug]?.join(",")}
-      style={{ clipPath: `inset(${paper[1]}px ${scan.width - paper[2]}px ${scan.height - paper[3]}px ${paper[0]}px)` }}
-    />
+      data-passage={lines?.join(",")}
+      style={{ width: scan.width, height: scan.height, clipPath: `inset(${paper[1]}px ${scan.width - paper[2]}px ${scan.height - paper[3]}px ${paper[0]}px)` }}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={article.image} width={scan.width} height={scan.height} alt="" loading="lazy" decoding="async" />
+      {lines && <span className="film-dim" style={{ clipPath: `polygon(evenodd, ${corners(paper)}, ${corners(lines)})` }} />}
+    </div>
   );
 }
 
@@ -108,7 +116,7 @@ function ClippingScene({ step, id = step.id, title, articles, nth, open = false,
   children?: React.ReactNode;
 }) {
   // Time to look, and then to read the words.
-  const seconds = Math.min(10, 4 + Math.round(`${title} ${step.text} ${(open && step.doubt) || ""}`.split(/\s+/).length / 4));
+  const seconds = Math.min(9, 3 + Math.round(`${title} ${step.text} ${(open && step.doubt) || ""}`.split(/\s+/).length / 4));
   const sources = step.sources.map(slug => articles.get(slug)).filter((article): article is Article => Boolean(article));
   return (
     <section id={id} className="scene scene-long" data-scene data-seconds={seconds} aria-labelledby={`${id}-title`}>
@@ -148,7 +156,7 @@ export default async function HomePage() {
 
   return (
     <Film chapters={shown}>
-      <section id="opening" className="scene scene-long film-opening" data-scene data-hold data-seconds="3.2">
+      <section id="opening" className="scene film-opening" data-scene data-hold data-seconds="2.4">
         <div className="stage">
           {/* The first picture on the page: fetched at once. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -157,17 +165,53 @@ export default async function HomePage() {
             <h1 className="grand">Saroop <em>Singh</em></h1>
             <p className="film-tag">A runner in the record. A family memory.</p>
             <p className="film-first">
-              He ran for Selangor, the state around Kuala Lumpur. In July 1937 he broke its record for the half-mile, about
-              800 metres, in {withFifths("2 min 6 4/5 sec")}.
+              He ran for Selangor, the state around Kuala Lumpur. In July 1937 he broke its record for the half-mile.
             </p>
             <p className="film-buttons">
               <a href="#half-mile-1937" data-play className="button button-marker">Play his story</a>
               <Link href="/gallery" className="button film-quiet">Photographs</Link>
               <span className="film-length">{own?.voice ? "Two minutes, with a voice from the family" : "Two minutes, no sound"}</span>
             </p>
+            <p className="film-credit"><span>The Straits Times, 1937. </span>The grey marks are the newspaper library&rsquo;s.</p>
           </div>
         </div>
       </section>
+
+      {/* After Play: the same face again, and it turns to colour. */}
+      <section id="face" className="scene scene-long" data-scene data-match data-seconds="10.5" data-flight="9" aria-labelledby="face-title">
+        <div className="stage">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="film-photograph" src={face?.original || portrait.src} width={706} height={894} alt={portrait.reads} loading="lazy" decoding="async" />
+          {face && (
+            <>
+              {/* The one picture made by a program in the film. It says so on the picture and in the words. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="film-photograph film-colour" src={face.colour} width={896} height={1152} alt="The same photograph redrawn in colour by an AI program." loading="lazy" decoding="async" />
+              <p className="film-ai">AI version</p>
+            </>
+          )}
+          <div className="film-words">
+            <p className="film-when">Monday 19 July 1937</p>
+            <h2 id="face-title" className="grand">His face in the paper.</h2>
+            <p>
+              Two days earlier he had broken a record.
+              {face && (
+                <>
+                  {" "}The family asked an AI program to imagine him in colour.{" "}
+                  <Link className="link film-more" href={`/gallery/${face.id}`}>See all {face.count} versions</Link>
+                </>
+              )}
+            </p>
+            <div className="film-sources"><SourceLinks articles={[articles.get(portraitSlug)].filter((article): article is Article => Boolean(article))} /></div>
+          </div>
+        </div>
+      </section>
+
+      {own && (
+        <section id="their-words" className="scene scene-long" data-scene data-seconds={Math.min(18, 5 + Math.round(own.words.split(/\s+/).length / 3))} aria-labelledby="their-words-title">
+          <FamilyWords {...own} picture={portrait} titleId="their-words-title" more="/remember#remembered" />
+        </section>
+      )}
 
       <section id="half-mile-1937" className="scene film-race" data-scene data-seconds="18" aria-labelledby="race-title">
         <div className="page">
@@ -175,8 +219,7 @@ export default async function HomePage() {
             <p className="film-when">{event("half-mile-1937").when}, Kuala Lumpur</p>
             <h2 id="race-title" className="grand">Two laps against the old record.</h2>
             <p className="film-note">
-              Fauja Singh held it, at {withFifths("2 min 7 4/5 sec")}. The papers give only the finishing times, so we spread
-              each one evenly over a 440-yard track. <Link className="link" href="/half-mile">How four papers told it</Link>
+              Fauja Singh held it, at {withFifths("2 min 7 4/5 sec")}. <Link className="link" href="/half-mile">How four papers told it</Link>
             </p>
           </div>
           <Race />
@@ -198,55 +241,23 @@ export default async function HomePage() {
         <p id="mile-1937" className="film-more">He had won the mile on Friday and the half-mile on Saturday.</p>
       </ClippingScene>
 
-      <section id="face" className="scene scene-long" data-scene data-seconds="12" data-flight="9" aria-labelledby="face-title">
+      <section id="thomas" className="scene scene-long" data-scene data-seconds="9" aria-labelledby="thomas-title">
         <div className="stage">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="film-photograph" src={face?.original || portrait.src} width={706} height={894} alt={portrait.reads} loading="lazy" decoding="async" />
-          {face && (
-            <>
-              {/* The one picture made by a program in the film. It says so on the picture and in the words. */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className="film-photograph film-colour" src={face.colour} width={896} height={1152} alt="The same photograph redrawn in colour by an AI program." loading="lazy" decoding="async" />
-              <p className="film-ai">AI version</p>
-            </>
-          )}
-          <div className="film-words">
-            <p className="film-when">The same page</p>
-            <h2 id="face-title" className="grand">His face in the paper.</h2>
-            <p>
-              This is the photograph as it was printed. The grey marks on it are the newspaper library&rsquo;s.
-              {face && (
-                <>
-                  {" "}The family asked an AI program to imagine him in colour.{" "}
-                  <Link className="link film-more" href={`/gallery/${face.id}`}>See all {face.count} versions</Link>
-                </>
-              )}
-            </p>
-            <div className="film-sources"><SourceLinks articles={[articles.get(portraitSlug)].filter((article): article is Article => Boolean(article))} /></div>
-          </div>
-        </div>
-      </section>
-
-      {own && (
-        <section id="their-words" className="scene scene-long" data-scene data-seconds={Math.min(18, 5 + Math.round(own.words.split(/\s+/).length / 3))} aria-labelledby="their-words-title">
-          <FamilyWords {...own} picture={portrait} titleId="their-words-title" more="/remember#remembered" />
-        </section>
-      )}
-
-      <section id="thomas" className="scene scene-long" data-scene data-seconds="10" aria-labelledby="thomas-title">
-        <div className="stage">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="film-photograph" src={milePhotograph.src} width={milePhotograph.width} height={milePhotograph.height} alt={milePhotograph.reads} loading="lazy" decoding="async" />
-          <p className="film-who">On the right, number 48: Saroop Singh</p>
+          <img className="film-photograph film-pair" src={milePhotograph.src} width={milePhotograph.width} height={milePhotograph.height} alt={milePhotograph.reads} loading="lazy" decoding="async" />
           <div className="film-words">
             <p className="film-when">1936 and 1937</p>
             <h2 id="thomas-title" className="grand">Thomas won. Then it was his turn.</h2>
-            <table className="film-table">
+            <p id="mile-1936">
+              M. Thomas, on the left, won the mile in 1936. In this photograph Saroop Singh, number 48, has beaten him.
+            </p>
+            <p className="film-more min-[900px]:hidden"><Link className="link" href="/people/m-thomas">Their three races</Link></p>
+            <table className="film-table film-more max-[899px]:hidden">
               <thead><tr><td /><th scope="col">Saroop Singh</th><th scope="col">M. Thomas</th></tr></thead>
-              <tbody id="mile-1936">
+              <tbody>
                 {withThomas.map(meeting => (
                   <tr key={meeting.source}>
-                    <th scope="row"><Link href={`/articles/${meeting.source}`}><span className="link">{meeting.race}, {meeting.year}</span></Link> <small className="film-more">{meeting.when}</small></th>
+                    <th scope="row"><Link href={`/articles/${meeting.source}`}><span className="link">{meeting.race}, {meeting.year}</span></Link> <small>{meeting.when}</small></th>
                     {[meeting.his, meeting.thomas].map((place, index) => <td key={index} data-first={place === 1 ? "" : undefined}>{["", "1st", "2nd", "3rd"][place]}</td>)}
                   </tr>
                 ))}
@@ -257,7 +268,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section id="picked" className="scene scene-long film-picked" data-scene data-seconds="12" data-flight="6" aria-labelledby="picked-title">
+      <section id="picked" className="scene scene-long film-picked" data-scene data-seconds="10" data-flight="7" aria-labelledby="picked-title">
         <div className="stage">
           <ol>
             {picked.map((item, index) => (
@@ -291,7 +302,7 @@ export default async function HomePage() {
         <span id="railway-1937" />
       </ClippingScene>
 
-      <section id="silence" className="scene scene-long film-silence" data-scene data-seconds="9" aria-labelledby="silence-title">
+      <section id="silence" className="scene scene-long film-silence" data-scene data-seconds="8" aria-labelledby="silence-title">
         <div className="stage">
           <div>
             <h2 id="silence-title" className="grand">1941 to 1948</h2>
@@ -308,7 +319,7 @@ export default async function HomePage() {
         <p id="tour-1949" className="film-more"><Link id="hockey-1953" className="link" href="/timeline#tour-1949">He may also be on a list for Singapore, Christmas 1949</Link></p>
       </ClippingScene>
 
-      <section id="places" className="scene film-places" data-scene data-hold data-seconds="9" aria-labelledby="places-title">
+      <section id="places" className="scene film-places" data-scene data-hold data-seconds="8" aria-labelledby="places-title">
         <div className="page">
           <h2 id="places-title" className="grand">Across Malaya.</h2>
           <p className="film-note">

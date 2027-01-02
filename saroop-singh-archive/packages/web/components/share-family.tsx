@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { absoluteSiteUrl } from "@/lib/site";
 
 /** Opens WhatsApp with the words and the link already in the message. The person chooses who gets it. */
@@ -15,6 +15,13 @@ export function WhatsAppLink({ path, text, label, className = "button" }: { path
 /** Opens the phone's own share sheet. Where there isn't one, it copies the link instead. */
 export function ShareLink({ path, text, label, className = "button" }: { path: string; text: string; label: string; className?: string }) {
   const [note, setNote] = useState("");
+
+  useEffect(() => {
+    // A link that has to be copied by hand stays there.
+    if (!note.startsWith("Link copied")) return;
+    const gone = window.setTimeout(() => setNote(""), 8000);
+    return () => window.clearTimeout(gone);
+  }, [note]);
 
   async function share() {
     const url = new URL(path, window.location.origin).toString();
@@ -38,7 +45,7 @@ export function ShareLink({ path, text, label, className = "button" }: { path: s
   return (
     <>
       <button type="button" className={className} onClick={share}>{label}</button>
-      <span role="status" className="text-base [overflow-wrap:anywhere]">{note}</span>
+      <span role="status" className={note ? "toast" : "sr-only"}>{note}</span>
     </>
   );
 }

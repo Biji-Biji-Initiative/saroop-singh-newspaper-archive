@@ -9,6 +9,13 @@ export const metadata: Metadata = {
   alternates: { canonical: "/people" },
 };
 
+/** The men he ran against, as the results print them. */
+const rivals = [
+  { slug: "m-thomas", words: "Beat him in the mile in 1936, and came behind him in 1937." },
+  { slug: "fauja-singh", words: "Held the Selangor half-mile record until Saroop Singh took it." },
+  { slug: "mewa-singh", words: "Second behind him in the record half-mile." },
+];
+
 export default async function PeoplePage() {
   const people = await getPeopleIndex();
   const saroop = people.find(person => person.slug === "saroop-singh");
@@ -35,6 +42,20 @@ export default async function PeoplePage() {
             </span>
           </Link>
         )}
+        <h2 className="headline mt-14 text-4xl sm:text-6xl">The men he ran against</h2>
+        <ul className="mt-6 grid gap-x-10 sm:grid-cols-3">
+          {rivals.map(({ slug, words }) => {
+            const rival = people.find(person => person.slug === slug);
+            return rival && (
+              <li key={slug} className="border-t-[3px] border-ink">
+                <Link href={`/people/${slug}`} className="group block py-4">
+                  <span className="headline text-4xl"><span className="group-hover:bg-marker">{rival.name}</span></span>
+                  <span className="mt-2 block">{words}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
         <h2 className="headline mt-14 text-4xl sm:text-6xl">Named more than once</h2>
         <ul className="mt-6 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
           {again.map(person => (

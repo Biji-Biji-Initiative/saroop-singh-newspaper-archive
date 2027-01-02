@@ -17,9 +17,13 @@ function BriefStop({ event, articles }: { event: LifeEvent; articles: Map<string
   const sources = event.sources.map(slug => articles.get(slug)).filter((article): article is Article => Boolean(article));
   return (
     <li id={event.id} className="stop-brief scroll-mt-24">
-      <p className="gothic text-xl">{event.when}{event.place ? `, ${event.place}` : ""}</p>
-      <p className="mt-1 max-w-[38rem]">{typeset(event.text)}</p>
-      <SourceLinks articles={sources} />
+      <div>
+        <p className="gothic text-xl">{event.when}{event.place ? `, ${event.place}` : ""}</p>
+        <p className="mt-1 max-w-[38rem]">{typeset(event.text)}</p>
+        <SourceLinks articles={sources} />
+      </div>
+      {/* On a phone six cuttings in a row would be a long way to scroll. */}
+      <Link href={`/articles/${event.sources[0]}`} className="cutting hidden min-[900px]:block"><Cutting crop={event.crop} /></Link>
     </li>
   );
 }
