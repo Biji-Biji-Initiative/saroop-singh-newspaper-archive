@@ -1,0 +1,71 @@
+import catalogue from "@/content/versions.json";
+import type { DisplaySize } from "@/lib/photograph-display";
+
+/**
+ * Every version the family has made of its photographs, matched to the full-size file
+ * by checksum. The web copies are in the repository, so the prepared pages show all of
+ * them from the first visit, and a phone is sent 90 KB instead of 1.6 MB.
+ */
+export type CataloguedVersion = {
+  id: string;
+  photograph: string;
+  sha256: string;
+  name: string;
+  tint: string;
+  /** What was done: redrawn by an AI program, or only sharpened. */
+  how: string;
+  /** The instructions it was made with, in content/version-prompts.json. */
+  prompt: string | null;
+  width: number;
+  height: number;
+  display: DisplaySize[];
+};
+
+const versions: CataloguedVersion[] = catalogue.versions;
+const bySha = new Map(versions.map(version => [version.sha256, version]));
+const byFile = new Map(
+  versions.flatMap(version => version.display.map(size => [size.src.replace("/photographs/", ""), version] as const)),
+);
+
+export function cataloguedVersion(sha256: string | null | undefined): CataloguedVersion | null {
+  return (sha256 && bySha.get(sha256)) || null;
+}
+
+/** The checksum of the version a web-sized file was made from, or null when the name is not one of ours. */
+export function versionForDisplayFile(file: string): string | null {
+  return byFile.get(file)?.sha256 || null;
+}
+
+export function cataloguedVersionsOf(photograph: string): CataloguedVersion[] {
+  return versions.filter(version => version.photograph === photograph);
+}
+
+/** The small true label every version carries wherever it is shown. */
+export function versionLabel(sha256: string | null | undefined): string {
+  const version = cataloguedVersion(sha256);
+  if (!version) return "AI version";
+  return version.how === "sharpened" ? `Edited copy, ${version.tint}` : `AI version, ${version.tint}`;
+}
+
+/** One plain sentence or two on how a version came to be. */
+export function versionStory(sha256: string | null | undefined, model: string): string {
+  const version = cataloguedVersion(sha256);
+  switch (version?.how) {
+    case "gemini":
+      return "Google’s Gemini 2.5 Flash Image made this from the original in August 2025. The face, the clothes and the place behind are the program’s guess.";
+    case "gemini-app":
+      return "An AI program coloured the original. The mark in the corner is Google Gemini’s. Nobody kept its instructions.";
+    case "retouched-colour":
+      return "The first colour version, made with AI, with its contrast and sharpness changed afterwards.";
+    case "sharpened":
+      return "The original with its contrast and sharpness changed. Nothing in it was redrawn.";
+    default:
+      return `Made by the family with ${model}, from the original. What the program could not see, it guessed.`;
+  }
+}
+
+/** The largest web copy of a version that only exists as one, for the archive's own file route. */
+export function webCopyFor(objectKey: string): string | null {
+  const sha256 = objectKey.match(/^recovered-versions\/([a-f0-9]{64})\.webp$/)?.[1];
+  return cataloguedVersion(sha256)?.display.at(-1)?.src.replace("/photographs/", "") || null;
+}

@@ -30,20 +30,23 @@ test("media authorization resolves the complete object key instead of assuming a
 });
 
 test("photographs are shown whole, in light copies, with their size reserved", () => {
-  for (const file of ["app/gallery/page.tsx", "app/gallery/[id]/page.tsx"]) {
-    const page = read(file);
-    assert.match(page, /srcSet=\{sizes\?\.map/);
-    assert.match(page, /className="block h-auto w-full"/);
-    assert.match(page, /height=\{largest\?\.height/);
-    assert.doesNotMatch(page, /object-cover/);
-  }
+  const page = read("app/gallery/[id]/page.tsx");
+  assert.match(page, /srcSet=\{sizes\?\.map/);
+  assert.match(page, /className="block h-auto w-full"/);
+  assert.match(page, /height=\{largest\?\.height/);
+  const wall = read("app/gallery/photograph-wall.tsx");
+  assert.match(wall, /srcSet=\{original\.srcSet\}/);
+  assert.match(wall, /width=\{original\.width\}\s*height=\{original\.height\}/);
+  assert.match(read("app/globals.css"), /\.plate img \{\s*display: block;\s*width: 100%;\s*height: auto;/);
+  for (const source of [page, wall]) assert.doesNotMatch(source, /object-cover/);
 });
 
 test("a photograph page shows the original and says plainly that AI versions are guesses", () => {
   const photograph = read("app/gallery/[id]/page.tsx");
   assert.match(photograph, /src=\{largest\?\.src \|\| record\.originalImageUrl\}/);
   assert.match(photograph, /Download the original file/);
-  assert.match(photograph, /They are guesses, not photographs/);
+  assert.match(photograph, /The first picture is the original/);
+  assert.match(photograph, /An AI version guesses at what it can&rsquo;t see, faces too/);
   assert.match(photograph, /\/remember\?photo=\$\{record\.id\}/);
 });
 
@@ -182,7 +185,7 @@ test("the clipping viewer finds his name and works without a pinch", () => {
   const viewer = read("components/picture-viewer.tsx");
   const scans = JSON.parse(read("content/scans.json"));
   assert.match(read("app/articles/[slug]/evidence-lens.tsx"), /<PictureViewer/);
-  assert.match(read("app/gallery/[id]/page.tsx"), /<PictureViewer/);
+  assert.match(read("app/gallery/[id]/page.tsx"), /<OpenPicture/);
   assert.match(viewer, /Find his name/);
   for (const label of ["Closer", "Further out"]) assert.match(viewer, new RegExp(`aria-label="${label}"`));
   assert.match(viewer, />Close</);

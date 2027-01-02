@@ -6,14 +6,15 @@ This is the website his family keeps about him: **[saroop.mereka.dev](https://sa
 - **[His story](https://saroop.mereka.dev)**, year by year, from the newspapers that printed his name
 - **[The record half-mile](https://saroop.mereka.dev/half-mile)**, run again against the old record
 - **[The clippings](https://saroop.mereka.dev/articles)**, each with its scan, its words typed out and what we can't tell from it
-- **[The photographs](https://saroop.mereka.dev/gallery)**, most of them of people nobody has named yet
+- **[The photographs](https://saroop.mereka.dev/gallery)**, most of them of people nobody has named yet. Open one and swipe: sideways for
+  the next photograph, up for the versions the family made of it, 71 in all
 - **[Add a memory](https://saroop.mereka.dev/remember)**, with no account. One line is enough.
 
 ## How we keep it true
 
 - Every fact about him comes from a clipping and links to it. Where the papers disagree or say nothing, the page says so.
-- Photographs are shown as they are. Versions made with AI are on [a page of their own](https://saroop.mereka.dev/gallery/ai-versions),
-  headed "These are not photographs", and his story uses none of them.
+- The original always comes first. Every version made of it carries a label that says what it is, such as "AI version, colour", and can be
+  laid over the original to see what changed. His story uses none of them.
 - A memory goes to the family first. Nothing appears on the site until they have reviewed it.
 
 To correct something or add a clipping, see [CONTRIBUTING.md](CONTRIBUTING.md).

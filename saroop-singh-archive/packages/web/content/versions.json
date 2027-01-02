@@ -1,0 +1,1993 @@
+{
+  "note": "Every version made of the family's photographs, matched by the checksum of the full-size file. The web copies are in content/photographs. Names and instructions come from the notes saved when they were made.",
+  "versions": [
+    {
+      "id": "gemini-sikh-couple-portrait-1980s-family-photo-restoration-1",
+      "photograph": "0b82b090-67fe-4971-998c-391fc4cdce26",
+      "sha256": "063ad476898427c4c6090d77303a5bb850b13adc41f8da98fbeb3b86286eeaad",
+      "name": "Rebuilt in 3D",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "prompt1",
+      "width": 832,
+      "height": 1248,
+      "display": [
+        {
+          "src": "/photographs/063ad476-160.webp",
+          "width": 160,
+          "height": 240
+        },
+        {
+          "src": "/photographs/063ad476-640.webp",
+          "width": 640,
+          "height": 960
+        },
+        {
+          "src": "/photographs/063ad476-832.webp",
+          "width": 832,
+          "height": 1248
+        }
+      ]
+    },
+    {
+      "id": "gemini-sikh-couple-portrait-1980s-family-photo-restoration-2",
+      "photograph": "0b82b090-67fe-4971-998c-391fc4cdce26",
+      "sha256": "ff7c62a0d7e6894a0d735cf20edcc1bd9cc552eabf3c891daa8796df966ff676",
+      "name": "Hyper-real",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "prompt2",
+      "width": 832,
+      "height": 1248,
+      "display": [
+        {
+          "src": "/photographs/ff7c62a0-160.webp",
+          "width": 160,
+          "height": 240
+        },
+        {
+          "src": "/photographs/ff7c62a0-640.webp",
+          "width": 640,
+          "height": 960
+        },
+        {
+          "src": "/photographs/ff7c62a0-832.webp",
+          "width": 832,
+          "height": 1248
+        }
+      ]
+    },
+    {
+      "id": "gemini-sikh-couple-portrait-1980s-family-photo-restoration-3",
+      "photograph": "0b82b090-67fe-4971-998c-391fc4cdce26",
+      "sha256": "6bc4c5f5e6b3422427bb57ad85f5ea0e7cde766e6c6269640f9fe7c83d2172ae",
+      "name": "Reshot today",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "prompt3",
+      "width": 832,
+      "height": 1248,
+      "display": [
+        {
+          "src": "/photographs/6bc4c5f5-160.webp",
+          "width": 160,
+          "height": 240
+        },
+        {
+          "src": "/photographs/6bc4c5f5-640.webp",
+          "width": 640,
+          "height": 960
+        },
+        {
+          "src": "/photographs/6bc4c5f5-832.webp",
+          "width": 832,
+          "height": 1248
+        }
+      ]
+    },
+    {
+      "id": "gemini-sikh-couple-portrait-1980s-family-photo-restoration-4",
+      "photograph": "0b82b090-67fe-4971-998c-391fc4cdce26",
+      "sha256": "a4e583a15fdae9ef2ca4ee8547d90f06395c70d4bb728890e33815b3224d1e80",
+      "name": "Newly shot",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "prompt4",
+      "width": 832,
+      "height": 1248,
+      "display": [
+        {
+          "src": "/photographs/a4e583a1-160.webp",
+          "width": 160,
+          "height": 240
+        },
+        {
+          "src": "/photographs/a4e583a1-640.webp",
+          "width": 640,
+          "height": 960
+        },
+        {
+          "src": "/photographs/a4e583a1-832.webp",
+          "width": 832,
+          "height": 1248
+        }
+      ]
+    },
+    {
+      "id": "gemini-sikh-couple-portrait-1980s-family-photo-restoration-5",
+      "photograph": "0b82b090-67fe-4971-998c-391fc4cdce26",
+      "sha256": "6323020259f2843335353b1ad1cd452a59941cc2b2489a8ac36ac56026a13bd0",
+      "name": "Modern colour",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "prompt5",
+      "width": 832,
+      "height": 1248,
+      "display": [
+        {
+          "src": "/photographs/63230202-160.webp",
+          "width": 160,
+          "height": 240
+        },
+        {
+          "src": "/photographs/63230202-640.webp",
+          "width": 640,
+          "height": 960
+        },
+        {
+          "src": "/photographs/63230202-832.webp",
+          "width": 832,
+          "height": 1248
+        }
+      ]
+    },
+    {
+      "id": "gemini-sikh-couple-portrait-1980s-family-photo-restoration-6",
+      "photograph": "0b82b090-67fe-4971-998c-391fc4cdce26",
+      "sha256": "f75ccb078c15180296dd4ea87d66d6cb72c8b59fc2b944cfb62856fc1940e6e4",
+      "name": "Golden hour",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "prompt6",
+      "width": 832,
+      "height": 1248,
+      "display": [
+        {
+          "src": "/photographs/f75ccb07-160.webp",
+          "width": 160,
+          "height": 240
+        },
+        {
+          "src": "/photographs/f75ccb07-640.webp",
+          "width": 640,
+          "height": 960
+        },
+        {
+          "src": "/photographs/f75ccb07-832.webp",
+          "width": 832,
+          "height": 1248
+        }
+      ]
+    },
+    {
+      "id": "recovered-a5f121d2e5186941",
+      "photograph": "164c301b-5499-48d3-9acf-58b1a3ea3d20",
+      "sha256": "a5f121d2e51869412b4c7ce4450646dfdd8839d827cf2a597b2fb61bdf7752fa",
+      "name": "Cinematic gold",
+      "tint": "sepia",
+      "how": "gemini",
+      "prompt": "cinematic-golden-hour-vintage-photo-restoration",
+      "width": 864,
+      "height": 1184,
+      "display": [
+        {
+          "src": "/photographs/a5f121d2-160.webp",
+          "width": 160,
+          "height": 219
+        },
+        {
+          "src": "/photographs/a5f121d2-640.webp",
+          "width": 640,
+          "height": 877
+        },
+        {
+          "src": "/photographs/a5f121d2-864.webp",
+          "width": 864,
+          "height": 1184
+        }
+      ]
+    },
+    {
+      "id": "recovered-6a20c557f3d81cd0",
+      "photograph": "164c301b-5499-48d3-9acf-58b1a3ea3d20",
+      "sha256": "6a20c557f3d81cd0929d60cbbef477f2c9edebbc76878a3638bed61bd311531c",
+      "name": "Modern reshoot",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "hyper-realistic-modern-reshoot-of-vintage-scene",
+      "width": 864,
+      "height": 1184,
+      "display": [
+        {
+          "src": "/photographs/6a20c557-160.webp",
+          "width": 160,
+          "height": 219
+        },
+        {
+          "src": "/photographs/6a20c557-640.webp",
+          "width": 640,
+          "height": 877
+        },
+        {
+          "src": "/photographs/6a20c557-864.webp",
+          "width": 864,
+          "height": 1184
+        }
+      ]
+    },
+    {
+      "id": "recovered-1464f4451743c5f6",
+      "photograph": "164c301b-5499-48d3-9acf-58b1a3ea3d20",
+      "sha256": "1464f4451743c5f6f81e0999f350025ddcffc2e1c0497d57509d100a2c083282",
+      "name": "3D blueprint",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "photorealistic-3d-scene-reconstruction-from-vintage-photo-blueprint",
+      "width": 864,
+      "height": 1184,
+      "display": [
+        {
+          "src": "/photographs/1464f445-160.webp",
+          "width": 160,
+          "height": 219
+        },
+        {
+          "src": "/photographs/1464f445-640.webp",
+          "width": 640,
+          "height": 877
+        },
+        {
+          "src": "/photographs/1464f445-864.webp",
+          "width": 864,
+          "height": 1184
+        }
+      ]
+    },
+    {
+      "id": "recovered-528bc38af15e957d",
+      "photograph": "164c301b-5499-48d3-9acf-58b1a3ea3d20",
+      "sha256": "528bc38af15e957d5b40cc92aea3c1f9ceabb437ae37fc72e6c2d574ce35571a",
+      "name": "Digital artwork",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "vintage-blueprint-to-digital-hyper-realism-a-modern-restoration",
+      "width": 864,
+      "height": 1184,
+      "display": [
+        {
+          "src": "/photographs/528bc38a-160.webp",
+          "width": 160,
+          "height": 219
+        },
+        {
+          "src": "/photographs/528bc38a-640.webp",
+          "width": 640,
+          "height": 877
+        },
+        {
+          "src": "/photographs/528bc38a-864.webp",
+          "width": 864,
+          "height": 1184
+        }
+      ]
+    },
+    {
+      "id": "recovered-a5fdde5838bf2486",
+      "photograph": "164c301b-5499-48d3-9acf-58b1a3ea3d20",
+      "sha256": "a5fdde5838bf24867d218e9108ede1fe22d6b7cf07dff6c8654c3fad928c0fa3",
+      "name": "Digital blueprint",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "vintage-blueprint-to-hyper-realistic-digital-restoration",
+      "width": 864,
+      "height": 1184,
+      "display": [
+        {
+          "src": "/photographs/a5fdde58-160.webp",
+          "width": 160,
+          "height": 219
+        },
+        {
+          "src": "/photographs/a5fdde58-640.webp",
+          "width": 640,
+          "height": 877
+        },
+        {
+          "src": "/photographs/a5fdde58-864.webp",
+          "width": 864,
+          "height": 1184
+        }
+      ]
+    },
+    {
+      "id": "recovered-92f80b621eca5b94",
+      "photograph": "164c301b-5499-48d3-9acf-58b1a3ea3d20",
+      "sha256": "92f80b621eca5b9426e3c012a835426c37c20572ab3c68e4c72d7543fd784500",
+      "name": "Modern remake",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "vintage-photo-remake-hyper-realistic-modern-portrait-restoration",
+      "width": 864,
+      "height": 1184,
+      "display": [
+        {
+          "src": "/photographs/92f80b62-160.webp",
+          "width": 160,
+          "height": 219
+        },
+        {
+          "src": "/photographs/92f80b62-640.webp",
+          "width": 640,
+          "height": 877
+        },
+        {
+          "src": "/photographs/92f80b62-864.webp",
+          "width": 864,
+          "height": 1184
+        }
+      ]
+    },
+    {
+      "id": "recovered-fa1750b63b03e162",
+      "photograph": "164c301b-5499-48d3-9acf-58b1a3ea3d20",
+      "sha256": "fa1750b63b03e162e2d1d4f29a732e8c58a4ce391d558e007e08ae5abbda25f7",
+      "name": "Golden reshoot",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "vintage-photo-reshoot-cinematic-golden-hour-restoration",
+      "width": 864,
+      "height": 1184,
+      "display": [
+        {
+          "src": "/photographs/fa1750b6-160.webp",
+          "width": 160,
+          "height": 219
+        },
+        {
+          "src": "/photographs/fa1750b6-640.webp",
+          "width": 640,
+          "height": 877
+        },
+        {
+          "src": "/photographs/fa1750b6-864.webp",
+          "width": 864,
+          "height": 1184
+        }
+      ]
+    },
+    {
+      "id": "recovered-623c9a57f73cd94a",
+      "photograph": "164c301b-5499-48d3-9acf-58b1a3ea3d20",
+      "sha256": "623c9a57f73cd94a730b974ae406d3b6bdd4f816d96fcbcbe46a1c779ab13902",
+      "name": "Photo-real colour",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "vintage-photo-restoration-photorealistic-color-image-with-modern-detail",
+      "width": 864,
+      "height": 1184,
+      "display": [
+        {
+          "src": "/photographs/623c9a57-160.webp",
+          "width": 160,
+          "height": 219
+        },
+        {
+          "src": "/photographs/623c9a57-640.webp",
+          "width": 640,
+          "height": 877
+        },
+        {
+          "src": "/photographs/623c9a57-864.webp",
+          "width": 864,
+          "height": 1184
+        }
+      ]
+    },
+    {
+      "id": "recovered-7164ca38590d3064",
+      "photograph": "164c301b-5499-48d3-9acf-58b1a3ea3d20",
+      "sha256": "7164ca38590d30649096a0e038e2ac126ca567a91d2d3ac7f1c7c4f3850bfa95",
+      "name": "Modern portrait",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "vintage-photo-to-modern-hyper-realistic-portrait-restoration",
+      "width": 864,
+      "height": 1184,
+      "display": [
+        {
+          "src": "/photographs/7164ca38-160.webp",
+          "width": 160,
+          "height": 219
+        },
+        {
+          "src": "/photographs/7164ca38-640.webp",
+          "width": 640,
+          "height": 877
+        },
+        {
+          "src": "/photographs/7164ca38-864.webp",
+          "width": 864,
+          "height": 1184
+        }
+      ]
+    },
+    {
+      "id": "recovered-1e5c182914b4093f",
+      "photograph": "164c301b-5499-48d3-9acf-58b1a3ea3d20",
+      "sha256": "1e5c182914b4093f4c23c5917709078294cf52fb248848dcc5534ebdf11b7919",
+      "name": "3D reconstruction",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "vintage-photo-to-photorealistic-3d-scene-reconstruction",
+      "width": 864,
+      "height": 1184,
+      "display": [
+        {
+          "src": "/photographs/1e5c1829-160.webp",
+          "width": 160,
+          "height": 219
+        },
+        {
+          "src": "/photographs/1e5c1829-640.webp",
+          "width": 640,
+          "height": 877
+        },
+        {
+          "src": "/photographs/1e5c1829-864.webp",
+          "width": 864,
+          "height": 1184
+        }
+      ]
+    },
+    {
+      "id": "recovered-d12741b6ba1dfb99",
+      "photograph": "164c301b-5499-48d3-9acf-58b1a3ea3d20",
+      "sha256": "d12741b6ba1dfb999afe062cbb2d7f35d2025ee1898935389fa6257e7aef699f",
+      "name": "Modern photoshoot",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "vintage-scene-modern-photoshoot-hyper-realistic-restoration",
+      "width": 864,
+      "height": 1184,
+      "display": [
+        {
+          "src": "/photographs/d12741b6-160.webp",
+          "width": 160,
+          "height": 219
+        },
+        {
+          "src": "/photographs/d12741b6-640.webp",
+          "width": 640,
+          "height": 877
+        },
+        {
+          "src": "/photographs/d12741b6-864.webp",
+          "width": 864,
+          "height": 1184
+        }
+      ]
+    },
+    {
+      "id": "gemini-saroop-singh-running1-restoration-1",
+      "photograph": "2b11ef96-33b6-487a-b5fa-0d27fdd09890",
+      "sha256": "d6e54c475650119de5acd5c8226a7c596a1639f44853d1cb199db525d4bb5142",
+      "name": "Rebuilt in 3D",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "prompt1",
+      "width": 896,
+      "height": 1152,
+      "display": [
+        {
+          "src": "/photographs/d6e54c47-160.webp",
+          "width": 160,
+          "height": 206
+        },
+        {
+          "src": "/photographs/d6e54c47-640.webp",
+          "width": 640,
+          "height": 823
+        },
+        {
+          "src": "/photographs/d6e54c47-896.webp",
+          "width": 896,
+          "height": 1152
+        }
+      ]
+    },
+    {
+      "id": "gemini-saroop-singh-running1-restoration-2",
+      "photograph": "2b11ef96-33b6-487a-b5fa-0d27fdd09890",
+      "sha256": "47e738cdf13723136741a4aa4c16f048a994e1bf5423d10bb0243fa375fa81c8",
+      "name": "Hyper-real",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "prompt2",
+      "width": 896,
+      "height": 1152,
+      "display": [
+        {
+          "src": "/photographs/47e738cd-160.webp",
+          "width": 160,
+          "height": 206
+        },
+        {
+          "src": "/photographs/47e738cd-640.webp",
+          "width": 640,
+          "height": 823
+        },
+        {
+          "src": "/photographs/47e738cd-896.webp",
+          "width": 896,
+          "height": 1152
+        }
+      ]
+    },
+    {
+      "id": "gemini-saroop-singh-running1-restoration-3",
+      "photograph": "2b11ef96-33b6-487a-b5fa-0d27fdd09890",
+      "sha256": "7589d160ebdd570c6ef0b042c7ae58d257d61a099f5e9f4dab0e22a9cdae68b2",
+      "name": "Reshot today",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "prompt3",
+      "width": 896,
+      "height": 1152,
+      "display": [
+        {
+          "src": "/photographs/7589d160-160.webp",
+          "width": 160,
+          "height": 206
+        },
+        {
+          "src": "/photographs/7589d160-640.webp",
+          "width": 640,
+          "height": 823
+        },
+        {
+          "src": "/photographs/7589d160-896.webp",
+          "width": 896,
+          "height": 1152
+        }
+      ]
+    },
+    {
+      "id": "gemini-saroop-singh-running1-restoration-4",
+      "photograph": "2b11ef96-33b6-487a-b5fa-0d27fdd09890",
+      "sha256": "d1650eeaf5f8fe5123d5a2cdb57538b443a9854801d858597f540517f4c83e87",
+      "name": "Newly shot",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "prompt4",
+      "width": 896,
+      "height": 1152,
+      "display": [
+        {
+          "src": "/photographs/d1650eea-160.webp",
+          "width": 160,
+          "height": 206
+        },
+        {
+          "src": "/photographs/d1650eea-640.webp",
+          "width": 640,
+          "height": 823
+        },
+        {
+          "src": "/photographs/d1650eea-896.webp",
+          "width": 896,
+          "height": 1152
+        }
+      ]
+    },
+    {
+      "id": "gemini-saroop-singh-running1-restoration-5",
+      "photograph": "2b11ef96-33b6-487a-b5fa-0d27fdd09890",
+      "sha256": "e5e413efb7aaad9f055b99bbc60e94d99bc9f340461ae4ce5695e94a3acc37a9",
+      "name": "Modern colour",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "prompt5",
+      "width": 896,
+      "height": 1152,
+      "display": [
+        {
+          "src": "/photographs/e5e413ef-160.webp",
+          "width": 160,
+          "height": 206
+        },
+        {
+          "src": "/photographs/e5e413ef-640.webp",
+          "width": 640,
+          "height": 823
+        },
+        {
+          "src": "/photographs/e5e413ef-896.webp",
+          "width": 896,
+          "height": 1152
+        }
+      ]
+    },
+    {
+      "id": "gemini-saroop-singh-running1-restoration-6",
+      "photograph": "2b11ef96-33b6-487a-b5fa-0d27fdd09890",
+      "sha256": "5cf423d2ef174e13245b0756d01bde5d66c615b19e5389d2510bac1113dc11c7",
+      "name": "Golden hour",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "prompt6",
+      "width": 896,
+      "height": 1152,
+      "display": [
+        {
+          "src": "/photographs/5cf423d2-160.webp",
+          "width": 160,
+          "height": 206
+        },
+        {
+          "src": "/photographs/5cf423d2-640.webp",
+          "width": 640,
+          "height": 823
+        },
+        {
+          "src": "/photographs/5cf423d2-896.webp",
+          "width": 896,
+          "height": 1152
+        }
+      ]
+    },
+    {
+      "id": "gemini-saroop-singh-running2-restoration-1",
+      "photograph": "403133f1-a5fc-4f99-8316-27a25b1680ae",
+      "sha256": "2f9cec57968873a389ad78279d6e0e15cfafb80edb1974222821b319f97264b6",
+      "name": "Rebuilt in 3D",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "prompt1",
+      "width": 896,
+      "height": 1152,
+      "display": [
+        {
+          "src": "/photographs/2f9cec57-160.webp",
+          "width": 160,
+          "height": 206
+        },
+        {
+          "src": "/photographs/2f9cec57-640.webp",
+          "width": 640,
+          "height": 823
+        },
+        {
+          "src": "/photographs/2f9cec57-896.webp",
+          "width": 896,
+          "height": 1152
+        }
+      ]
+    },
+    {
+      "id": "gemini-saroop-singh-running2-restoration-2",
+      "photograph": "403133f1-a5fc-4f99-8316-27a25b1680ae",
+      "sha256": "c5c564fab0a38661bed86847128df8201315a1883bdfa6142ab361ac364db292",
+      "name": "Hyper-real",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "prompt2",
+      "width": 896,
+      "height": 1152,
+      "display": [
+        {
+          "src": "/photographs/c5c564fa-160.webp",
+          "width": 160,
+          "height": 206
+        },
+        {
+          "src": "/photographs/c5c564fa-640.webp",
+          "width": 640,
+          "height": 823
+        },
+        {
+          "src": "/photographs/c5c564fa-896.webp",
+          "width": 896,
+          "height": 1152
+        }
+      ]
+    },
+    {
+      "id": "gemini-saroop-singh-running2-restoration-3",
+      "photograph": "403133f1-a5fc-4f99-8316-27a25b1680ae",
+      "sha256": "f0c634b50f8bb1699d1bf2402e33c814c3809477dc1512c3f22079db5d947e71",
+      "name": "Reshot today",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "prompt3",
+      "width": 896,
+      "height": 1152,
+      "display": [
+        {
+          "src": "/photographs/f0c634b5-160.webp",
+          "width": 160,
+          "height": 206
+        },
+        {
+          "src": "/photographs/f0c634b5-640.webp",
+          "width": 640,
+          "height": 823
+        },
+        {
+          "src": "/photographs/f0c634b5-896.webp",
+          "width": 896,
+          "height": 1152
+        }
+      ]
+    },
+    {
+      "id": "gemini-saroop-singh-running2-restoration-4",
+      "photograph": "403133f1-a5fc-4f99-8316-27a25b1680ae",
+      "sha256": "14f52f68d381de64de3d34987b60ceaaddab870849a0a8afe05e5df36c24c04a",
+      "name": "Newly shot",
+      "tint": "part in colour",
+      "how": "gemini",
+      "prompt": "prompt4",
+      "width": 896,
+      "height": 1152,
+      "display": [
+        {
+          "src": "/photographs/14f52f68-160.webp",
+          "width": 160,
+          "height": 206
+        },
+        {
+          "src": "/photographs/14f52f68-640.webp",
+          "width": 640,
+          "height": 823
+        },
+        {
+          "src": "/photographs/14f52f68-896.webp",
+          "width": 896,
+          "height": 1152
+        }
+      ]
+    },
+    {
+      "id": "gemini-saroop-singh-running2-restoration-5",
+      "photograph": "403133f1-a5fc-4f99-8316-27a25b1680ae",
+      "sha256": "b64db3018d4c4c3550e787ffd7381d8ac536f157ab0d692c24741e4ef6727f2c",
+      "name": "Modern colour",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "prompt5",
+      "width": 896,
+      "height": 1152,
+      "display": [
+        {
+          "src": "/photographs/b64db301-160.webp",
+          "width": 160,
+          "height": 206
+        },
+        {
+          "src": "/photographs/b64db301-640.webp",
+          "width": 640,
+          "height": 823
+        },
+        {
+          "src": "/photographs/b64db301-896.webp",
+          "width": 896,
+          "height": 1152
+        }
+      ]
+    },
+    {
+      "id": "gemini-saroop-singh-running2-restoration-6",
+      "photograph": "403133f1-a5fc-4f99-8316-27a25b1680ae",
+      "sha256": "e811f40f559e4fb332a05fe0f5e0ccfd6d42e01077f7b88460aab374dd657663",
+      "name": "Golden hour",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "prompt6",
+      "width": 896,
+      "height": 1152,
+      "display": [
+        {
+          "src": "/photographs/e811f40f-160.webp",
+          "width": 160,
+          "height": 206
+        },
+        {
+          "src": "/photographs/e811f40f-640.webp",
+          "width": 640,
+          "height": 823
+        },
+        {
+          "src": "/photographs/e811f40f-896.webp",
+          "width": 896,
+          "height": 1152
+        }
+      ]
+    },
+    {
+      "id": "recovered-45e84e5150e9f483",
+      "photograph": "403133f1-a5fc-4f99-8316-27a25b1680ae",
+      "sha256": "45e84e5150e9f4830adff30452a2fffe7e1a2a7b328026f075e1fb271571ac9b",
+      "name": "Cinematic gold",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "cinematic-golden-hour-vintage-photo-restoration",
+      "width": 896,
+      "height": 1152,
+      "display": [
+        {
+          "src": "/photographs/45e84e51-160.webp",
+          "width": 160,
+          "height": 206
+        },
+        {
+          "src": "/photographs/45e84e51-640.webp",
+          "width": 640,
+          "height": 823
+        },
+        {
+          "src": "/photographs/45e84e51-896.webp",
+          "width": 896,
+          "height": 1152
+        }
+      ]
+    },
+    {
+      "id": "recovered-d9bd4d6f0106b44e",
+      "photograph": "403133f1-a5fc-4f99-8316-27a25b1680ae",
+      "sha256": "d9bd4d6f0106b44e3be22891ef4a5ee4e34b7b79c9776534ca223842959fe386",
+      "name": "Modern reshoot",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "hyper-realistic-modern-reshoot-of-vintage-scene",
+      "width": 896,
+      "height": 1152,
+      "display": [
+        {
+          "src": "/photographs/d9bd4d6f-160.webp",
+          "width": 160,
+          "height": 206
+        },
+        {
+          "src": "/photographs/d9bd4d6f-640.webp",
+          "width": 640,
+          "height": 823
+        },
+        {
+          "src": "/photographs/d9bd4d6f-896.webp",
+          "width": 896,
+          "height": 1152
+        }
+      ]
+    },
+    {
+      "id": "recovered-4b4bd1f34835e831",
+      "photograph": "403133f1-a5fc-4f99-8316-27a25b1680ae",
+      "sha256": "4b4bd1f34835e831ae80d5d0cbeb8ef5abc3da574c7634d0e9a1bdf0db6fcac6",
+      "name": "3D blueprint",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "photorealistic-3d-scene-reconstruction-from-vintage-photo-blueprint",
+      "width": 896,
+      "height": 1152,
+      "display": [
+        {
+          "src": "/photographs/4b4bd1f3-160.webp",
+          "width": 160,
+          "height": 206
+        },
+        {
+          "src": "/photographs/4b4bd1f3-640.webp",
+          "width": 640,
+          "height": 823
+        },
+        {
+          "src": "/photographs/4b4bd1f3-896.webp",
+          "width": 896,
+          "height": 1152
+        }
+      ]
+    },
+    {
+      "id": "recovered-560f26bc66681d27",
+      "photograph": "403133f1-a5fc-4f99-8316-27a25b1680ae",
+      "sha256": "560f26bc66681d278fde1395fcc757323126b1b4ac6361078e0bedf6b424a876",
+      "name": "Digital artwork",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "vintage-blueprint-to-digital-hyper-realism-a-modern-restoration",
+      "width": 896,
+      "height": 1152,
+      "display": [
+        {
+          "src": "/photographs/560f26bc-160.webp",
+          "width": 160,
+          "height": 206
+        },
+        {
+          "src": "/photographs/560f26bc-640.webp",
+          "width": 640,
+          "height": 823
+        },
+        {
+          "src": "/photographs/560f26bc-896.webp",
+          "width": 896,
+          "height": 1152
+        }
+      ]
+    },
+    {
+      "id": "recovered-98b2b1d4e8275abe",
+      "photograph": "403133f1-a5fc-4f99-8316-27a25b1680ae",
+      "sha256": "98b2b1d4e8275abe634a4d0dc988acbd6ef1233b5de3414eb83d3726db4c76f5",
+      "name": "Digital blueprint",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "vintage-blueprint-to-hyper-realistic-digital-restoration",
+      "width": 896,
+      "height": 1152,
+      "display": [
+        {
+          "src": "/photographs/98b2b1d4-160.webp",
+          "width": 160,
+          "height": 206
+        },
+        {
+          "src": "/photographs/98b2b1d4-640.webp",
+          "width": 640,
+          "height": 823
+        },
+        {
+          "src": "/photographs/98b2b1d4-896.webp",
+          "width": 896,
+          "height": 1152
+        }
+      ]
+    },
+    {
+      "id": "recovered-6a9cf775a2840da9",
+      "photograph": "403133f1-a5fc-4f99-8316-27a25b1680ae",
+      "sha256": "6a9cf775a2840da942213098a2a98d68c316abf864a7eb82b0c1a121c71d4fe5",
+      "name": "Modern remake",
+      "tint": "part in colour",
+      "how": "gemini",
+      "prompt": "vintage-photo-remake-hyper-realistic-modern-portrait-restoration",
+      "width": 896,
+      "height": 1152,
+      "display": [
+        {
+          "src": "/photographs/6a9cf775-160.webp",
+          "width": 160,
+          "height": 206
+        },
+        {
+          "src": "/photographs/6a9cf775-640.webp",
+          "width": 640,
+          "height": 823
+        },
+        {
+          "src": "/photographs/6a9cf775-896.webp",
+          "width": 896,
+          "height": 1152
+        }
+      ]
+    },
+    {
+      "id": "recovered-713e318ed4d196e7",
+      "photograph": "403133f1-a5fc-4f99-8316-27a25b1680ae",
+      "sha256": "713e318ed4d196e7c4f763b10a84c5157be9e57b52d1e7500ce6687116f85a57",
+      "name": "Golden reshoot",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "vintage-photo-reshoot-cinematic-golden-hour-restoration",
+      "width": 896,
+      "height": 1152,
+      "display": [
+        {
+          "src": "/photographs/713e318e-160.webp",
+          "width": 160,
+          "height": 206
+        },
+        {
+          "src": "/photographs/713e318e-640.webp",
+          "width": 640,
+          "height": 823
+        },
+        {
+          "src": "/photographs/713e318e-896.webp",
+          "width": 896,
+          "height": 1152
+        }
+      ]
+    },
+    {
+      "id": "recovered-67afb84d3c7870a9",
+      "photograph": "403133f1-a5fc-4f99-8316-27a25b1680ae",
+      "sha256": "67afb84d3c7870a98c13573001950880c8042110618ca01dc9809c61b8dae0ca",
+      "name": "Photo-real colour",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "vintage-photo-restoration-photorealistic-color-image-with-modern-detail",
+      "width": 896,
+      "height": 1152,
+      "display": [
+        {
+          "src": "/photographs/67afb84d-160.webp",
+          "width": 160,
+          "height": 206
+        },
+        {
+          "src": "/photographs/67afb84d-640.webp",
+          "width": 640,
+          "height": 823
+        },
+        {
+          "src": "/photographs/67afb84d-896.webp",
+          "width": 896,
+          "height": 1152
+        }
+      ]
+    },
+    {
+      "id": "recovered-e28857e4c8b502d4",
+      "photograph": "403133f1-a5fc-4f99-8316-27a25b1680ae",
+      "sha256": "e28857e4c8b502d4938508c57fc369c9b9d0834a3b7c2805fa18770437578205",
+      "name": "Modern portrait",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "vintage-photo-to-modern-hyper-realistic-portrait-restoration",
+      "width": 896,
+      "height": 1152,
+      "display": [
+        {
+          "src": "/photographs/e28857e4-160.webp",
+          "width": 160,
+          "height": 206
+        },
+        {
+          "src": "/photographs/e28857e4-640.webp",
+          "width": 640,
+          "height": 823
+        },
+        {
+          "src": "/photographs/e28857e4-896.webp",
+          "width": 896,
+          "height": 1152
+        }
+      ]
+    },
+    {
+      "id": "recovered-2ac662a47e347fc5",
+      "photograph": "403133f1-a5fc-4f99-8316-27a25b1680ae",
+      "sha256": "2ac662a47e347fc5d09be4a8e98186a7ea12856e3b0c5602f8505fd9484e8aa3",
+      "name": "3D reconstruction",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "vintage-photo-to-photorealistic-3d-scene-reconstruction",
+      "width": 896,
+      "height": 1152,
+      "display": [
+        {
+          "src": "/photographs/2ac662a4-160.webp",
+          "width": 160,
+          "height": 206
+        },
+        {
+          "src": "/photographs/2ac662a4-640.webp",
+          "width": 640,
+          "height": 823
+        },
+        {
+          "src": "/photographs/2ac662a4-896.webp",
+          "width": 896,
+          "height": 1152
+        }
+      ]
+    },
+    {
+      "id": "recovered-8b0ae951bde63702",
+      "photograph": "403133f1-a5fc-4f99-8316-27a25b1680ae",
+      "sha256": "8b0ae951bde637027278f6e09dfdeaba97ed1413df413180d6ba6b9cf59e20bf",
+      "name": "Modern photoshoot",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "vintage-scene-modern-photoshoot-hyper-realistic-restoration",
+      "width": 896,
+      "height": 1152,
+      "display": [
+        {
+          "src": "/photographs/8b0ae951-160.webp",
+          "width": 160,
+          "height": 206
+        },
+        {
+          "src": "/photographs/8b0ae951-640.webp",
+          "width": 640,
+          "height": 823
+        },
+        {
+          "src": "/photographs/8b0ae951-896.webp",
+          "width": 896,
+          "height": 1152
+        }
+      ]
+    },
+    {
+      "id": "gemini-extended-family-portrait-1970s-group-restoration-1",
+      "photograph": "b527f5e7-9f05-43ac-8b52-31a239103339",
+      "sha256": "5c220c923d3dee7630b119358ce9ad0bc44e288000d63bb3fc265c4ab1b88a95",
+      "name": "Rebuilt in 3D",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "prompt1",
+      "width": 1184,
+      "height": 864,
+      "display": [
+        {
+          "src": "/photographs/5c220c92-160.webp",
+          "width": 160,
+          "height": 117
+        },
+        {
+          "src": "/photographs/5c220c92-640.webp",
+          "width": 640,
+          "height": 467
+        },
+        {
+          "src": "/photographs/5c220c92-1184.webp",
+          "width": 1184,
+          "height": 864
+        }
+      ]
+    },
+    {
+      "id": "gemini-extended-family-portrait-1970s-group-restoration-2",
+      "photograph": "b527f5e7-9f05-43ac-8b52-31a239103339",
+      "sha256": "f0eb99faec5a8fc1613359b7d78ef8767ffb6b7e3abd388da23e203dd69b08a5",
+      "name": "Hyper-real",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "prompt2",
+      "width": 1184,
+      "height": 864,
+      "display": [
+        {
+          "src": "/photographs/f0eb99fa-160.webp",
+          "width": 160,
+          "height": 117
+        },
+        {
+          "src": "/photographs/f0eb99fa-640.webp",
+          "width": 640,
+          "height": 467
+        },
+        {
+          "src": "/photographs/f0eb99fa-1184.webp",
+          "width": 1184,
+          "height": 864
+        }
+      ]
+    },
+    {
+      "id": "gemini-extended-family-portrait-1970s-group-restoration-3",
+      "photograph": "b527f5e7-9f05-43ac-8b52-31a239103339",
+      "sha256": "30e22526f7c394ad2ccd679adc85dbe7049317822dda37d83a03d9e5d0b9dc7c",
+      "name": "Reshot today",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "prompt3",
+      "width": 1184,
+      "height": 864,
+      "display": [
+        {
+          "src": "/photographs/30e22526-160.webp",
+          "width": 160,
+          "height": 117
+        },
+        {
+          "src": "/photographs/30e22526-640.webp",
+          "width": 640,
+          "height": 467
+        },
+        {
+          "src": "/photographs/30e22526-1184.webp",
+          "width": 1184,
+          "height": 864
+        }
+      ]
+    },
+    {
+      "id": "gemini-extended-family-portrait-1970s-group-restoration-4",
+      "photograph": "b527f5e7-9f05-43ac-8b52-31a239103339",
+      "sha256": "203a5fa7d0f462d2c21d2dfbd3e1cba41618b5947a6b12226ebc8fbc2d6f7efe",
+      "name": "Newly shot",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "prompt4",
+      "width": 1184,
+      "height": 864,
+      "display": [
+        {
+          "src": "/photographs/203a5fa7-160.webp",
+          "width": 160,
+          "height": 117
+        },
+        {
+          "src": "/photographs/203a5fa7-640.webp",
+          "width": 640,
+          "height": 467
+        },
+        {
+          "src": "/photographs/203a5fa7-1184.webp",
+          "width": 1184,
+          "height": 864
+        }
+      ]
+    },
+    {
+      "id": "gemini-extended-family-portrait-1970s-group-restoration-5",
+      "photograph": "b527f5e7-9f05-43ac-8b52-31a239103339",
+      "sha256": "fe50ba9b571daeaa84fd37aa7e342b59544ff336faf7ff3f1b64448354f4cfe9",
+      "name": "Modern colour",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "prompt5",
+      "width": 1184,
+      "height": 864,
+      "display": [
+        {
+          "src": "/photographs/fe50ba9b-160.webp",
+          "width": 160,
+          "height": 117
+        },
+        {
+          "src": "/photographs/fe50ba9b-640.webp",
+          "width": 640,
+          "height": 467
+        },
+        {
+          "src": "/photographs/fe50ba9b-1184.webp",
+          "width": 1184,
+          "height": 864
+        }
+      ]
+    },
+    {
+      "id": "gemini-extended-family-portrait-1970s-group-restoration-6",
+      "photograph": "b527f5e7-9f05-43ac-8b52-31a239103339",
+      "sha256": "f6c3e3368303c271cc3eb9bc243be8ffab838f1530b5c36ac7212ce19fa823ba",
+      "name": "Golden hour",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "prompt6",
+      "width": 1184,
+      "height": 864,
+      "display": [
+        {
+          "src": "/photographs/f6c3e336-160.webp",
+          "width": 160,
+          "height": 117
+        },
+        {
+          "src": "/photographs/f6c3e336-640.webp",
+          "width": 640,
+          "height": 467
+        },
+        {
+          "src": "/photographs/f6c3e336-1184.webp",
+          "width": 1184,
+          "height": 864
+        }
+      ]
+    },
+    {
+      "id": "gemini-sardar-and-sardarni-india-1950s-portrait-restoration-1",
+      "photograph": "b9c8894f-d427-4bad-aa4e-3e3d85e28c0c",
+      "sha256": "d5593feb41e1335cfc08c26eb31855a595a9079bfb8a80316b566f91768cc0a2",
+      "name": "Rebuilt in 3D",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "prompt1",
+      "width": 1024,
+      "height": 1024,
+      "display": [
+        {
+          "src": "/photographs/d5593feb-160.webp",
+          "width": 160,
+          "height": 160
+        },
+        {
+          "src": "/photographs/d5593feb-640.webp",
+          "width": 640,
+          "height": 640
+        },
+        {
+          "src": "/photographs/d5593feb-1024.webp",
+          "width": 1024,
+          "height": 1024
+        }
+      ]
+    },
+    {
+      "id": "gemini-sardar-and-sardarni-india-1950s-portrait-restoration-2",
+      "photograph": "b9c8894f-d427-4bad-aa4e-3e3d85e28c0c",
+      "sha256": "9ffc8d94b171cf5a0a591b3531d12ad64c038584ad800c31cddc6a98b7d5f850",
+      "name": "Hyper-real",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "prompt2",
+      "width": 1024,
+      "height": 1024,
+      "display": [
+        {
+          "src": "/photographs/9ffc8d94-160.webp",
+          "width": 160,
+          "height": 160
+        },
+        {
+          "src": "/photographs/9ffc8d94-640.webp",
+          "width": 640,
+          "height": 640
+        },
+        {
+          "src": "/photographs/9ffc8d94-1024.webp",
+          "width": 1024,
+          "height": 1024
+        }
+      ]
+    },
+    {
+      "id": "gemini-sardar-and-sardarni-india-1950s-portrait-restoration-3",
+      "photograph": "b9c8894f-d427-4bad-aa4e-3e3d85e28c0c",
+      "sha256": "91448a2ad8f0c2adb5a3817a55d2bb29f764041587b1c19263ce803f6d39a178",
+      "name": "Reshot today",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "prompt3",
+      "width": 1024,
+      "height": 1024,
+      "display": [
+        {
+          "src": "/photographs/91448a2a-160.webp",
+          "width": 160,
+          "height": 160
+        },
+        {
+          "src": "/photographs/91448a2a-640.webp",
+          "width": 640,
+          "height": 640
+        },
+        {
+          "src": "/photographs/91448a2a-1024.webp",
+          "width": 1024,
+          "height": 1024
+        }
+      ]
+    },
+    {
+      "id": "gemini-sardar-and-sardarni-india-1950s-portrait-restoration-4",
+      "photograph": "b9c8894f-d427-4bad-aa4e-3e3d85e28c0c",
+      "sha256": "4b10a5643f8d4743e9583f7bf96282060828c07103dfadf9994268d7821e840d",
+      "name": "Newly shot",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "prompt4",
+      "width": 1024,
+      "height": 1024,
+      "display": [
+        {
+          "src": "/photographs/4b10a564-160.webp",
+          "width": 160,
+          "height": 160
+        },
+        {
+          "src": "/photographs/4b10a564-640.webp",
+          "width": 640,
+          "height": 640
+        },
+        {
+          "src": "/photographs/4b10a564-1024.webp",
+          "width": 1024,
+          "height": 1024
+        }
+      ]
+    },
+    {
+      "id": "gemini-sardar-and-sardarni-india-1950s-portrait-restoration-5",
+      "photograph": "b9c8894f-d427-4bad-aa4e-3e3d85e28c0c",
+      "sha256": "798b1f1d2c022e0a929616c7e54dd1ed61d6b6e067791f3643686c309aca1777",
+      "name": "Modern colour",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "prompt5",
+      "width": 1024,
+      "height": 1024,
+      "display": [
+        {
+          "src": "/photographs/798b1f1d-160.webp",
+          "width": 160,
+          "height": 160
+        },
+        {
+          "src": "/photographs/798b1f1d-640.webp",
+          "width": 640,
+          "height": 640
+        },
+        {
+          "src": "/photographs/798b1f1d-1024.webp",
+          "width": 1024,
+          "height": 1024
+        }
+      ]
+    },
+    {
+      "id": "gemini-sardar-and-sardarni-india-1950s-portrait-restoration-6",
+      "photograph": "b9c8894f-d427-4bad-aa4e-3e3d85e28c0c",
+      "sha256": "e06f747995eb905ad78a0695547272eebcbda3bfe377611dedef6f2c44023c2e",
+      "name": "Golden hour",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "prompt6",
+      "width": 1024,
+      "height": 1024,
+      "display": [
+        {
+          "src": "/photographs/e06f7479-160.webp",
+          "width": 160,
+          "height": 160
+        },
+        {
+          "src": "/photographs/e06f7479-640.webp",
+          "width": 640,
+          "height": 640
+        },
+        {
+          "src": "/photographs/e06f7479-1024.webp",
+          "width": 1024,
+          "height": 1024
+        }
+      ]
+    },
+    {
+      "id": "recovered-dae3cef7e7ec135e",
+      "photograph": "b9c8894f-d427-4bad-aa4e-3e3d85e28c0c",
+      "sha256": "dae3cef7e7ec135e1a4b12e7481e50852b037f0f1b73edb90593f0ab91a2b418",
+      "name": "First colour",
+      "tint": "colour",
+      "how": "gemini-app",
+      "prompt": null,
+      "width": 1024,
+      "height": 1024,
+      "display": [
+        {
+          "src": "/photographs/dae3cef7-160.webp",
+          "width": 160,
+          "height": 160
+        },
+        {
+          "src": "/photographs/dae3cef7-640.webp",
+          "width": 640,
+          "height": 640
+        },
+        {
+          "src": "/photographs/dae3cef7-1024.webp",
+          "width": 1024,
+          "height": 1024
+        }
+      ]
+    },
+    {
+      "id": "recovered-ec73a38bc0866d47",
+      "photograph": "b9c8894f-d427-4bad-aa4e-3e3d85e28c0c",
+      "sha256": "ec73a38bc0866d476e926d9c821cba2afcf54cca1b09d3b465e3f9a221add53e",
+      "name": "Basic clean-up",
+      "tint": "colour",
+      "how": "retouched-colour",
+      "prompt": null,
+      "width": 1024,
+      "height": 1024,
+      "display": [
+        {
+          "src": "/photographs/ec73a38b-160.webp",
+          "width": 160,
+          "height": 160
+        },
+        {
+          "src": "/photographs/ec73a38b-640.webp",
+          "width": 640,
+          "height": 640
+        },
+        {
+          "src": "/photographs/ec73a38b-1024.webp",
+          "width": 1024,
+          "height": 1024
+        }
+      ]
+    },
+    {
+      "id": "recovered-7c829eea5de142e9",
+      "photograph": "b9c8894f-d427-4bad-aa4e-3e3d85e28c0c",
+      "sha256": "7c829eea5de142e98c864d3abe062e0aba1be9586a3284b8d3fdba4ccf433644",
+      "name": "Damage repair",
+      "tint": "colour",
+      "how": "retouched-colour",
+      "prompt": null,
+      "width": 1024,
+      "height": 1024,
+      "display": [
+        {
+          "src": "/photographs/7c829eea-160.webp",
+          "width": 160,
+          "height": 160
+        },
+        {
+          "src": "/photographs/7c829eea-640.webp",
+          "width": 640,
+          "height": 640
+        },
+        {
+          "src": "/photographs/7c829eea-1024.webp",
+          "width": 1024,
+          "height": 1024
+        }
+      ]
+    },
+    {
+      "id": "recovered-1b3d1b7c510fe2a0",
+      "photograph": "b9c8894f-d427-4bad-aa4e-3e3d85e28c0c",
+      "sha256": "1b3d1b7c510fe2a0d5be19b520df406b4524c9244662b057346e40b1bb42d385",
+      "name": "Colour restoration",
+      "tint": "colour",
+      "how": "retouched-colour",
+      "prompt": null,
+      "width": 1024,
+      "height": 1024,
+      "display": [
+        {
+          "src": "/photographs/1b3d1b7c-160.webp",
+          "width": 160,
+          "height": 160
+        },
+        {
+          "src": "/photographs/1b3d1b7c-640.webp",
+          "width": 640,
+          "height": 640
+        },
+        {
+          "src": "/photographs/1b3d1b7c-1024.webp",
+          "width": 1024,
+          "height": 1024
+        }
+      ]
+    },
+    {
+      "id": "recovered-75ecfc155448af80",
+      "photograph": "b9c8894f-d427-4bad-aa4e-3e3d85e28c0c",
+      "sha256": "75ecfc155448af80b248b158a76586819fb9bd9d4d72753dcd27964fcaf0bb2c",
+      "name": "Full restoration",
+      "tint": "colour",
+      "how": "retouched-colour",
+      "prompt": null,
+      "width": 1024,
+      "height": 1024,
+      "display": [
+        {
+          "src": "/photographs/75ecfc15-160.webp",
+          "width": 160,
+          "height": 160
+        },
+        {
+          "src": "/photographs/75ecfc15-640.webp",
+          "width": 640,
+          "height": 640
+        },
+        {
+          "src": "/photographs/75ecfc15-1024.webp",
+          "width": 1024,
+          "height": 1024
+        }
+      ]
+    },
+    {
+      "id": "recovered-31f18ce43b9f82df",
+      "photograph": "b9c8894f-d427-4bad-aa4e-3e3d85e28c0c",
+      "sha256": "31f18ce43b9f82df6a29aa292863ea4b22d5e311f4e61bbea5e18a6dfc59973c",
+      "name": "Artistic",
+      "tint": "colour",
+      "how": "retouched-colour",
+      "prompt": null,
+      "width": 1024,
+      "height": 1024,
+      "display": [
+        {
+          "src": "/photographs/31f18ce4-160.webp",
+          "width": 160,
+          "height": 160
+        },
+        {
+          "src": "/photographs/31f18ce4-640.webp",
+          "width": 640,
+          "height": 640
+        },
+        {
+          "src": "/photographs/31f18ce4-1024.webp",
+          "width": 1024,
+          "height": 1024
+        }
+      ]
+    },
+    {
+      "id": "recovered-7f360e6a2f5b97ce",
+      "photograph": "b9c8894f-d427-4bad-aa4e-3e3d85e28c0c",
+      "sha256": "7f360e6a2f5b97ce06aabc76927ffdea46bba16d6468b90cc2d3506774a449d9",
+      "name": "Preservation",
+      "tint": "colour",
+      "how": "retouched-colour",
+      "prompt": null,
+      "width": 2048,
+      "height": 2048,
+      "display": [
+        {
+          "src": "/photographs/7f360e6a-160.webp",
+          "width": 160,
+          "height": 160
+        },
+        {
+          "src": "/photographs/7f360e6a-640.webp",
+          "width": 640,
+          "height": 640
+        },
+        {
+          "src": "/photographs/7f360e6a-1280.webp",
+          "width": 1280,
+          "height": 1280
+        }
+      ]
+    },
+    {
+      "id": "recovered-ef3702bad8c54f9f",
+      "photograph": "b9c8894f-d427-4bad-aa4e-3e3d85e28c0c",
+      "sha256": "ef3702bad8c54f9f261c34b1acedcc581f881bdcbfa95f20fd0b22c8ee560969",
+      "name": "Basic clean-up",
+      "tint": "black and white",
+      "how": "sharpened",
+      "prompt": null,
+      "width": 1080,
+      "height": 1073,
+      "display": [
+        {
+          "src": "/photographs/ef3702ba-160.webp",
+          "width": 160,
+          "height": 159
+        },
+        {
+          "src": "/photographs/ef3702ba-640.webp",
+          "width": 640,
+          "height": 636
+        },
+        {
+          "src": "/photographs/ef3702ba-1080.webp",
+          "width": 1080,
+          "height": 1073
+        }
+      ]
+    },
+    {
+      "id": "recovered-61d43b742f66c05d",
+      "photograph": "b9c8894f-d427-4bad-aa4e-3e3d85e28c0c",
+      "sha256": "61d43b742f66c05db8bb1c28793d57fcff52d1177d59d1c79b0c20e53772f41e",
+      "name": "Damage repair",
+      "tint": "black and white",
+      "how": "sharpened",
+      "prompt": null,
+      "width": 1080,
+      "height": 1073,
+      "display": [
+        {
+          "src": "/photographs/61d43b74-160.webp",
+          "width": 160,
+          "height": 159
+        },
+        {
+          "src": "/photographs/61d43b74-640.webp",
+          "width": 640,
+          "height": 636
+        },
+        {
+          "src": "/photographs/61d43b74-1080.webp",
+          "width": 1080,
+          "height": 1073
+        }
+      ]
+    },
+    {
+      "id": "recovered-65bd1082a6f6ad17",
+      "photograph": "b9c8894f-d427-4bad-aa4e-3e3d85e28c0c",
+      "sha256": "65bd1082a6f6ad1724751c4ce5f544ec60cc637838092f35d4af3c33cb84284f",
+      "name": "Colour restoration",
+      "tint": "black and white",
+      "how": "sharpened",
+      "prompt": null,
+      "width": 1080,
+      "height": 1073,
+      "display": [
+        {
+          "src": "/photographs/65bd1082-160.webp",
+          "width": 160,
+          "height": 159
+        },
+        {
+          "src": "/photographs/65bd1082-640.webp",
+          "width": 640,
+          "height": 636
+        },
+        {
+          "src": "/photographs/65bd1082-1080.webp",
+          "width": 1080,
+          "height": 1073
+        }
+      ]
+    },
+    {
+      "id": "recovered-6e5491f08bf9b56c",
+      "photograph": "b9c8894f-d427-4bad-aa4e-3e3d85e28c0c",
+      "sha256": "6e5491f08bf9b56c554e55a65b6f9f58091d4533159d88e8ba492cc33aafecd8",
+      "name": "Full restoration",
+      "tint": "black and white",
+      "how": "sharpened",
+      "prompt": null,
+      "width": 1080,
+      "height": 1073,
+      "display": [
+        {
+          "src": "/photographs/6e5491f0-160.webp",
+          "width": 160,
+          "height": 159
+        },
+        {
+          "src": "/photographs/6e5491f0-640.webp",
+          "width": 640,
+          "height": 636
+        },
+        {
+          "src": "/photographs/6e5491f0-1080.webp",
+          "width": 1080,
+          "height": 1073
+        }
+      ]
+    },
+    {
+      "id": "recovered-a81f184567eebab2",
+      "photograph": "b9c8894f-d427-4bad-aa4e-3e3d85e28c0c",
+      "sha256": "a81f184567eebab2f59a8c0b7efd8bdd58e0eb47945e12ce7873f83eb3eb74da",
+      "name": "Artistic",
+      "tint": "black and white",
+      "how": "sharpened",
+      "prompt": null,
+      "width": 1080,
+      "height": 1073,
+      "display": [
+        {
+          "src": "/photographs/a81f1845-160.webp",
+          "width": 160,
+          "height": 159
+        },
+        {
+          "src": "/photographs/a81f1845-640.webp",
+          "width": 640,
+          "height": 636
+        },
+        {
+          "src": "/photographs/a81f1845-1080.webp",
+          "width": 1080,
+          "height": 1073
+        }
+      ]
+    },
+    {
+      "id": "recovered-d39f4e08f45ef97e",
+      "photograph": "b9c8894f-d427-4bad-aa4e-3e3d85e28c0c",
+      "sha256": "d39f4e08f45ef97edf4d6fcc801d2bff9a29d0c7a3ccb8d58de227a87457ae6f",
+      "name": "Preservation",
+      "tint": "black and white",
+      "how": "sharpened",
+      "prompt": null,
+      "width": 2048,
+      "height": 2035,
+      "display": [
+        {
+          "src": "/photographs/d39f4e08-160.webp",
+          "width": 160,
+          "height": 159
+        },
+        {
+          "src": "/photographs/d39f4e08-640.webp",
+          "width": 640,
+          "height": 636
+        },
+        {
+          "src": "/photographs/d39f4e08-1280.webp",
+          "width": 1280,
+          "height": 1272
+        }
+      ]
+    },
+    {
+      "id": "gemini-extended-indian-family-group-portrait-1970s-formal-restoration-1",
+      "photograph": "f53d8ac4-b5fd-408d-9881-8c355d99fa9f",
+      "sha256": "2c5768d9caefa0fe924af5071dde6f4eca5c536a9a83d610d3a9bdfe5c692385",
+      "name": "Rebuilt in 3D",
+      "tint": "black and white",
+      "how": "gemini",
+      "prompt": "prompt1",
+      "width": 1248,
+      "height": 832,
+      "display": [
+        {
+          "src": "/photographs/2c5768d9-160.webp",
+          "width": 160,
+          "height": 107
+        },
+        {
+          "src": "/photographs/2c5768d9-640.webp",
+          "width": 640,
+          "height": 427
+        },
+        {
+          "src": "/photographs/2c5768d9-1248.webp",
+          "width": 1248,
+          "height": 832
+        }
+      ]
+    },
+    {
+      "id": "gemini-extended-indian-family-group-portrait-1970s-formal-restoration-2",
+      "photograph": "f53d8ac4-b5fd-408d-9881-8c355d99fa9f",
+      "sha256": "4d7d64521c6ecdcdd80a11176c478faa5bf0d56d609ec1185c9cb37b312813b3",
+      "name": "Hyper-real",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "prompt2",
+      "width": 1248,
+      "height": 832,
+      "display": [
+        {
+          "src": "/photographs/4d7d6452-160.webp",
+          "width": 160,
+          "height": 107
+        },
+        {
+          "src": "/photographs/4d7d6452-640.webp",
+          "width": 640,
+          "height": 427
+        },
+        {
+          "src": "/photographs/4d7d6452-1248.webp",
+          "width": 1248,
+          "height": 832
+        }
+      ]
+    },
+    {
+      "id": "gemini-extended-indian-family-group-portrait-1970s-formal-restoration-3",
+      "photograph": "f53d8ac4-b5fd-408d-9881-8c355d99fa9f",
+      "sha256": "229470e7ba0dcee7b88025cf11491f342ede67b2d3481af65a4462c056125e59",
+      "name": "Reshot today",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "prompt3",
+      "width": 1248,
+      "height": 832,
+      "display": [
+        {
+          "src": "/photographs/229470e7-160.webp",
+          "width": 160,
+          "height": 107
+        },
+        {
+          "src": "/photographs/229470e7-640.webp",
+          "width": 640,
+          "height": 427
+        },
+        {
+          "src": "/photographs/229470e7-1248.webp",
+          "width": 1248,
+          "height": 832
+        }
+      ]
+    },
+    {
+      "id": "gemini-extended-indian-family-group-portrait-1970s-formal-restoration-4",
+      "photograph": "f53d8ac4-b5fd-408d-9881-8c355d99fa9f",
+      "sha256": "c678157f18fcac026e6ea95f97f08648a7a89c9f8650d00f29e00529a235a6c5",
+      "name": "Newly shot",
+      "tint": "part in colour",
+      "how": "gemini",
+      "prompt": "prompt4",
+      "width": 1248,
+      "height": 832,
+      "display": [
+        {
+          "src": "/photographs/c678157f-160.webp",
+          "width": 160,
+          "height": 107
+        },
+        {
+          "src": "/photographs/c678157f-640.webp",
+          "width": 640,
+          "height": 427
+        },
+        {
+          "src": "/photographs/c678157f-1248.webp",
+          "width": 1248,
+          "height": 832
+        }
+      ]
+    },
+    {
+      "id": "gemini-extended-indian-family-group-portrait-1970s-formal-restoration-5",
+      "photograph": "f53d8ac4-b5fd-408d-9881-8c355d99fa9f",
+      "sha256": "be05e5c217551dd49c3e520b84f31bd5d8d93c7ca92ea013fd86f0b75d0c454e",
+      "name": "Modern colour",
+      "tint": "black and white",
+      "how": "gemini",
+      "prompt": "prompt5",
+      "width": 1248,
+      "height": 832,
+      "display": [
+        {
+          "src": "/photographs/be05e5c2-160.webp",
+          "width": 160,
+          "height": 107
+        },
+        {
+          "src": "/photographs/be05e5c2-640.webp",
+          "width": 640,
+          "height": 427
+        },
+        {
+          "src": "/photographs/be05e5c2-1248.webp",
+          "width": 1248,
+          "height": 832
+        }
+      ]
+    },
+    {
+      "id": "gemini-extended-indian-family-group-portrait-1970s-formal-restoration-6",
+      "photograph": "f53d8ac4-b5fd-408d-9881-8c355d99fa9f",
+      "sha256": "01dcfe1e2c4a328a1e3aed7f964545418f2b4d770dbeacb74dfe22523da48a3d",
+      "name": "Golden hour",
+      "tint": "colour",
+      "how": "gemini",
+      "prompt": "prompt6",
+      "width": 1248,
+      "height": 832,
+      "display": [
+        {
+          "src": "/photographs/01dcfe1e-160.webp",
+          "width": 160,
+          "height": 107
+        },
+        {
+          "src": "/photographs/01dcfe1e-640.webp",
+          "width": 640,
+          "height": 427
+        },
+        {
+          "src": "/photographs/01dcfe1e-1248.webp",
+          "width": 1248,
+          "height": 832
+        }
+      ]
+    }
+  ]
+}

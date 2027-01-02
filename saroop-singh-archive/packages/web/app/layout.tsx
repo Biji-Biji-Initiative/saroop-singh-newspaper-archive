@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { League_Gothic, Libre_Caslon_Text } from "next/font/google";
+import { Cormorant_Garamond, League_Gothic, Libre_Caslon_Text } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
@@ -10,6 +10,8 @@ import { SITE_ORIGIN } from "@/lib/site";
 // League Gothic revives a 1903 newspaper headline face; Caslon was the ordinary book and news text of the time.
 const gothic = League_Gothic({ variable: "--font-gothic", subsets: ["latin"] });
 const caslon = Libre_Caslon_Text({ variable: "--font-caslon", subsets: ["latin"], weight: "400" });
+// The large serif of the family premiere in July 2026.
+const cormorant = Cormorant_Garamond({ variable: "--font-cormorant", subsets: ["latin"], weight: ["500", "600"], style: ["normal", "italic"] });
 
 const description =
   "Saroop Singh set the Selangor half-mile record in Kuala Lumpur in July 1937. His story, told from the newspaper clippings that name him.";
@@ -43,7 +45,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${gothic.variable} ${caslon.variable}`}>
+    <html lang="en" className={`${gothic.variable} ${caslon.variable} ${cormorant.variable}`}>
       <body>
         <a href="#main-content" className="skip-link">Skip to the page</a>
         <InPageJumps />

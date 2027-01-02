@@ -26,16 +26,16 @@ test("generation review features one image with a labelled source-and-study caro
 
 test("the public gallery keeps general prompt records scoped while the shared workspace can inspect them", () => {
   const loader = read("lib/public-gallery.ts");
-  const versions = read("app/gallery/ai-versions/page.tsx");
+  const viewer = read("lib/viewer-photographs.ts");
   const familyStudies = read("app/api/family/studies/route.ts");
 
   assert.match(loader, /provider: run\.provider/);
   assert.match(loader, /model: run\.model/);
   assert.match(loader, /promptVersion: run\.promptVersion/);
   assert.doesNotMatch(loader, /prompt:\s*run\.prompt/);
-  assert.match(versions, /Nobody kept a note of which program or instructions made it/);
-  assert.match(versions, /Program: \$\{study\.model\}/);
-  assert.doesNotMatch(versions, /prompt/i);
+  // The words the old versions were made with are in the repository. What the family types later stays with the family.
+  assert.match(viewer, /instructions: version\?\.prompt \|\| null/);
+  assert.doesNotMatch(viewer, /study\.prompt\b/);
   assert.match(familyStudies, /prompt: recovered \? null : run\.prompt/);
   assert.match(familyStudies, /FAMILY_WORKSPACE_UNAVAILABLE/);
   assert.match(familyStudies, /Cache-Control": "private, no-store"/);

@@ -18,7 +18,9 @@ const readingPages = [
   'app/articles/[slug]/evidence-lens.tsx',
   'app/gallery/page.tsx',
   'app/gallery/[id]/page.tsx',
-  'app/gallery/ai-versions/page.tsx',
+  'app/gallery/photograph-wall.tsx',
+  'components/photograph-viewer.tsx',
+  'components/version-strip.tsx',
   'app/remember/page.tsx',
   'app/remember/memory-room.tsx',
   'app/about/page.tsx',
@@ -94,7 +96,6 @@ test('reading pages are prepared in advance and dropped whenever the public reco
   const fromTheDatabase = [
     'app/gallery/page.tsx',
     'app/gallery/[id]/page.tsx',
-    'app/gallery/ai-versions/page.tsx',
     'app/remember/page.tsx',
   ];
   for (const file of fromTheDatabase) {
@@ -120,16 +121,40 @@ test('reading pages are prepared in advance and dropped whenever the public reco
   }
 });
 
-test('AI versions appear on one labelled page and nowhere in his story', () => {
-  const versions = readFileSync(join(root, 'app/gallery/ai-versions/page.tsx'), 'utf8');
-  assert.match(versions, /These are not photographs/);
-  assert.match(versions, /Made with AI\./);
-  assert.match(versions, /The original/);
-  assert.match(versions, /<details>/);
-  for (const file of readingPages.filter(file => file !== 'app/gallery/ai-versions/page.tsx')) {
-    assert.doesNotMatch(readFileSync(join(root, file), 'utf8'), /study\.url|studies\.map/, `${file} must show originals only`);
+test('all 71 versions are with their photographs, each with a name, a true label and its web copies', async () => {
+  const { versions } = JSON.parse(readFileSync(join(root, 'content/versions.json'), 'utf8'));
+  const { prompts } = JSON.parse(readFileSync(join(root, 'content/version-prompts.json'), 'utf8'));
+  const photographs = JSON.parse(readFileSync(join(root, 'content/photographs.json'), 'utf8'));
+  const counts = Object.fromEntries(photographs.map(photograph => [photograph.id.slice(0, 8), versions.filter(version => version.photograph === photograph.id).length]));
+  assert.deepEqual(counts, { '0b82b090': 6, '403133f1': 17, '2b11ef96': 6, b9c8894f: 19, '164c301b': 11, f53d8ac4: 6, b527f5e7: 6 });
+  assert.equal(versions.length, 71);
+  assert.equal(new Set(versions.map(version => version.sha256)).size, 71, 'the same picture must not be counted twice');
+  assert.equal(new Set(versions.map(version => version.sha256.slice(0, 8))).size, 71, 'every version needs an address of its own');
+  for (const version of versions) {
+    assert.ok(version.name.length <= 18, `${version.name} does not fit under a picture on a phone`);
+    assert.ok(['gemini', 'gemini-app', 'retouched-colour', 'sharpened'].includes(version.how));
+    if (version.how === 'gemini') assert.ok(prompts[version.prompt], `${version.id} must keep the words it was made with`);
+    assert.equal(version.display.length, 3);
+    for (const size of version.display) {
+      assert.ok(size.src.startsWith(`/photographs/${version.sha256.slice(0, 8)}-`));
+      assert.ok(existsSync(join(root, 'content', size.src)), `${size.src} is missing`);
+    }
   }
-  assert.doesNotMatch(readFileSync(join(root, 'app/page.tsx'), 'utf8'), /listPublicGalleryRecords|ai-versions/);
+});
+
+test('an AI version is never shown without saying so, and none of them is in his story', () => {
+  const labels = readFileSync(join(root, 'lib/photograph-versions.ts'), 'utf8');
+  const viewer = readFileSync(join(root, 'components/photograph-viewer.tsx'), 'utf8');
+  const wall = readFileSync(join(root, 'app/gallery/photograph-wall.tsx'), 'utf8');
+  assert.match(labels, /if \(!version\) return "AI version";/);
+  assert.match(labels, /AI version, \$\{version\.tint\}/);
+  assert.match(labels, /Nothing in it was redrawn/);
+  assert.match(viewer, /\{picture\.label\}<\/b>/);
+  assert.match(viewer, /\$\{picture\.label\} of: \$\{photograph\.title\}/, 'somebody who cannot see it is told too');
+  assert.match(wall, /\{picture\.label\}/);
+  for (const file of ['app/page.tsx', 'app/half-mile/page.tsx', 'app/articles/page.tsx', 'app/articles/[slug]/page.tsx']) {
+    assert.doesNotMatch(readFileSync(join(root, file), 'utf8'), /listPublicGalleryRecords|versions\.json|photograph-versions/);
+  }
 });
 
 test('public pages have no fake links, alerts, personal email or outside links', () => {
@@ -273,7 +298,7 @@ test('Back returns to the story after a jump within a page', () => {
 });
 
 test('family photographs of unnamed people are kept out of search engines', () => {
-  for (const file of ['app/gallery/page.tsx', 'app/gallery/[id]/page.tsx', 'app/gallery/ai-versions/page.tsx']) {
+  for (const file of ['app/gallery/page.tsx', 'app/gallery/[id]/page.tsx']) {
     assert.match(readFileSync(join(root, file), 'utf8'), /robots: \{ index: false/);
   }
   assert.doesNotMatch(readFileSync(join(root, 'app/sitemap.ts'), 'utf8'), /listPublicGalleryRecords|"\/gallery/);

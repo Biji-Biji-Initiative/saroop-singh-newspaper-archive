@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { archiveImages, restorationRuns } from "@/db/schema";
 import bundledPhotographs from "@/content/photographs.json";
 import { displaySizes, type DisplaySize } from "@/lib/photograph-display";
+import { cataloguedVersion, cataloguedVersionsOf, versionLabel } from "@/lib/photograph-versions";
 import {
   loadPublishedIdentityTags,
   publicPeopleLabel,
@@ -13,7 +14,10 @@ import {
 export type PublicGalleryStudy = {
   id: string;
   type: string;
+  /** The small true label: what this picture is, beside its name. */
+  label: string;
   url: string;
+  display: DisplaySize[] | null;
   provenance: "recorded" | "recovered-historical";
   provider: string;
   model: string;
@@ -60,7 +64,22 @@ export type PublicGalleryRecord = {
 function bundledRecords(): PublicGalleryRecord[] {
   return bundledPhotographs.map(photograph => ({
     ...photograph,
-    studies: [],
+    studies: cataloguedVersionsOf(photograph.id).map(version => ({
+      id: version.id,
+      type: version.name,
+      label: versionLabel(version.sha256),
+      url: version.display[version.display.length - 1].src,
+      display: version.display,
+      provenance: "recovered-historical",
+      provider: "",
+      model: "",
+      recipe: "",
+      interventionClass: "historical-study",
+      promptVersion: "",
+      createdAt: "",
+      reviewedAt: null,
+      outputSha256: version.sha256,
+    })),
     identityTags: [],
     hasIiifManifest: true,
   }));
@@ -171,8 +190,10 @@ export async function listPublicGalleryRecords(): Promise<PublicGalleryRecord[]>
           : "recorded";
         return {
           id: run.id,
-          type: publicStudyLabel(run.recipe, provenance),
+          type: cataloguedVersion(run.outputSha256)?.name || publicStudyLabel(run.recipe, provenance),
+          label: versionLabel(run.outputSha256),
           url: mediaUrl(run.outputKey!),
+          display: cataloguedVersion(run.outputSha256)?.display || null,
           provenance,
           provider: run.provider,
           model: run.model,

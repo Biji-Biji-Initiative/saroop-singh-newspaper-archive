@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Cutting, SourceLinks } from "@/components/clipping";
-import { PictureViewer } from "@/components/picture-viewer";
+import { OpenPicture, PhotographViewer } from "@/components/photograph-viewer";
+import { VersionStrip } from "@/components/version-strip";
 import { cropBySlug } from "@/data/knowledge/chapters";
 import { getArticleBySlug } from "@/lib/articles";
 import { PHOTOGRAPH_WIDTH, clippingOf, displaySizes, headingOf, namesOf, severalPeople, whichIsHe, writtenAbout } from "@/lib/photograph-display";
 import { getPublicGalleryRecord, listPublicGalleryRecords } from "@/lib/public-gallery";
+import { forViewer, inViewingOrder, isPrinted } from "@/lib/viewer-photographs";
 
 export const revalidate = 3600;
 
@@ -25,11 +27,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function PhotographPage({ params }: Props) {
   const { id } = await params;
-  const record = await getPublicGalleryRecord(id);
+  const records = inViewingOrder(await listPublicGalleryRecords());
+  const record = records.find(item => item.id === id);
   if (!record) notFound();
+  const photographs = records.map(forViewer);
+  const photograph = photographs[records.indexOf(record)];
   const sizes = displaySizes(record.original.sha256);
   const largest = sizes?.[sizes.length - 1];
-  const printed = /newspaper|straits times/i.test(record.sourceProvenance);
+  const printed = isPrinted(record);
   const slug = clippingOf(record.original.sha256);
   const clipping = slug ? await getArticleBySlug(slug) : null;
   const caption = slug ? cropBySlug[slug] : undefined;
@@ -40,17 +45,13 @@ export default async function PhotographPage({ params }: Props) {
   const rights = /not yet determined/i.test(record.rights) ? "" : /permission required/i.test(record.rights) ? "Ask the family before using it." : record.rights;
 
   return (
-    <main className="page pb-20 pt-6 sm:pt-10">
-      <p className="gothic text-xl"><Link className="inline-flex min-h-11 items-center" href="/gallery"><span className="link">All the photographs</span></Link></p>
-      <h1 className="headline mt-1 max-w-4xl text-5xl sm:text-7xl">{headingOf(record)}</h1>
-      <div className="mt-7 grid gap-10 min-[900px]:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] min-[900px]:items-start">
-        <PictureViewer
-          src={largest?.src || record.originalImageUrl}
-          width={largest?.width || record.original.width || 1200}
-          height={largest?.height || record.original.height || 900}
-          openLabel="See it full screen"
-          alt={record.title}
-        >
+    <main className="premiere page pb-24 pt-6 sm:pt-10">
+      <PhotographViewer photographs={photographs}>
+      <p><Link className="inline-flex min-h-11 items-center" href="/gallery"><span className="link">All the photographs</span></Link></p>
+      <h1 className="grand mt-2">{headingOf(record)}</h1>
+      <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-10 min-[900px]:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] min-[900px]:items-start">
+        <div>
+        <OpenPicture photograph={record.id} className="plate" label={`Open full screen: ${record.title}`}>
           <span className="relative block">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -64,22 +65,24 @@ export default async function PhotographPage({ params }: Props) {
               className="block h-auto w-full"
             />
             {record.identityTags.map(tag => tag.anchorX !== null && tag.anchorY !== null && (
-              <span
+              <b
                 key={tag.id}
                 // Under the face that was tapped, not over it.
                 className="gothic pointer-events-none absolute mt-5 -translate-x-1/2 whitespace-nowrap bg-marker px-1.5 text-base leading-tight sm:mt-9 sm:text-lg"
                 style={{ left: `${tag.anchorX / 100}%`, top: `${tag.anchorY / 100}%` }}
               >
                 {tag.name}
-              </span>
+              </b>
             ))}
           </span>
-        </PictureViewer>
+        </OpenPicture>
+        <VersionStrip photograph={photograph} />
+        </div>
         <div>
           {who && <p className="mb-6">{who}</p>}
           {clipping && caption ? (
             <>
-              <p className="gothic mb-2 text-xl">What was printed under it</p>
+              <p className="mb-2">What was printed under it</p>
               <Link href={`/articles/${clipping.slug}`} className="cutting"><Cutting crop={caption} eager /></Link>
               <div className="mt-2"><SourceLinks articles={[clipping]} /></div>
             </>
@@ -104,14 +107,13 @@ export default async function PhotographPage({ params }: Props) {
           </p>
           {record.studies.length > 0 && (
             <p className="doubt mt-8">
-              {record.studies.length === 1
-                ? "There is also a version of this one made with AI. It is a guess, not a photograph."
-                : `There are also ${record.studies.length} versions of this one made with AI. They are guesses, not photographs.`}{" "}
-              <Link className="link" href={`/gallery/ai-versions#${record.id}`}>See {record.studies.length === 1 ? "it on its" : "them on their"} own page</Link>.
+              The first picture is the original. The {record.studies.length === 1 ? "other was" : `${record.studies.length} others were`} made from it
+              on a computer, and each says how. An AI version guesses at what it can&rsquo;t see, faces too.
             </p>
           )}
         </div>
       </div>
+      </PhotographViewer>
     </main>
   );
 }

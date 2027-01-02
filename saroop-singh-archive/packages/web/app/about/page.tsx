@@ -73,8 +73,8 @@ export default async function AboutPage() {
         {hasVersions && (
           <Part id="ai" title="Pictures made with AI">
             <p>
-              Some family photographs also have versions made with AI. They are guesses. They are kept on{" "}
-              <Link className="link" href="/gallery/ai-versions">one page of their own</Link>, and nothing in the story uses them.
+              The family also made versions of its photographs with AI. They are guesses, and each one says so. They are{" "}
+              <Link className="link" href="/gallery">with the photographs</Link> they were made from, and nothing in the story uses them.
             </p>
           </Part>
         )}
