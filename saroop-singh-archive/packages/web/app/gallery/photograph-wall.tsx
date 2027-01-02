@@ -74,7 +74,7 @@ export function PhotographWall({ photographs, sections }: { photographs: ViewerP
               const [original] = photograph.pictures;
               const first = section === found[0];
               return (
-                <li key={photograph.id}>
+                <li key={photograph.id} data-wide={(original.width || 0) > (original.height || 0) || undefined}>
                   <OpenPicture photograph={photograph.id} className="plate" label={`Open full screen: ${photograph.title}`}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img

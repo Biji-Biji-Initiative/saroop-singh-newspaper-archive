@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SourceLinks, Cutting, unbroken, withFifths } from "@/components/clipping";
-import { life, milePhotograph, milePhotographCaption, milePhotographSlug, withThomas, type LifeEvent } from "@/data/knowledge/chapters";
+import { life, milePhotograph, milePhotographCaption, milePhotographSlug, withThomas, type LifeEvent, portrait } from "@/data/knowledge/chapters";
 import { getAllArticles } from "@/lib/articles";
 import { typeset } from "@/lib/words";
 import type { Article } from "@/types";
@@ -61,6 +61,8 @@ export default async function TimelinePage() {
   return (
     <main>
       <header className="opening">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="opening-picture" src={portrait.src} width={portrait.width} height={portrait.height} alt="" decoding="async" />
         <div className="page">
           <h1 className="grand">A life, assembled from surviving traces.</h1>
           <p className="premiere-lead">

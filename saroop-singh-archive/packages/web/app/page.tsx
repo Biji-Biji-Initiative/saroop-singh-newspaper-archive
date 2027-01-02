@@ -13,8 +13,10 @@ import {
   milePhotograph,
   portrait,
   portraitSlug,
+  recordHeadline,
   wholePageSlug,
   withThomas,
+  type Crop,
   type LifeEvent,
 } from "@/data/knowledge/chapters";
 import { getAllArticles } from "@/lib/articles";
@@ -40,11 +42,10 @@ const chapters: Chapter[] = [
   { id: "their-words", label: "From the family" },
   { id: "half-mile-1937", label: "1937, the race" },
   { id: "record", label: "1937, the record" },
-  { id: "thomas", label: "He and M. Thomas" },
   { id: "picked", label: "1938 to 1940, picked" },
+  { id: "thomas", label: "He and M. Thomas" },
   { id: "railway-1940", label: "1940, champion" },
-  { id: "silence", label: "1941 to 1948" },
-  { id: "maybe-him", label: "1949 to 1954, him?" },
+  { id: "silence", label: "1941 to 1954" },
   { id: "places", label: "The places" },
   { id: "photographs", label: "The photographs" },
   { id: "remembered", label: "What people remember" },
@@ -58,12 +59,13 @@ const closer: Record<string, number[]> = { [wholePageSlug]: [432, 46, 634, 404] 
 
 /** The lines about him in each clipping. The camera ends on them, and the rest of the paper goes dark. */
 const passage: Record<string, number[]> = {
-  [wholePageSlug]: [432, 50, 636, 159],
   "1940-08-07_straits-times_st-john-ambulance-brigade-sports-saroop-singh": [58, 657, 476, 703],
 };
 
 /** The version in the film: of the seventeen made of this photograph, the closest to it. */
 const COLOUR = "560f26bc";
+/** And of the two runners, the one in which both stand exactly as in the newspaper. */
+const PAIR_COLOUR = "5cf423d2";
 
 /** A newspaper page that the film flies over, from the whole of it to his name. */
 function Page({ article }: { article?: Article }) {
@@ -86,7 +88,7 @@ function Page({ article }: { article?: Article }) {
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={article.image} width={scan.width} height={scan.height} alt="" loading="lazy" decoding="async" />
-      {lines && <span className="film-dim" style={{ clipPath: `polygon(evenodd, ${corners(paper)}, ${corners(lines)})` }} />}
+      <span className="film-dim" style={lines && { clipPath: `polygon(evenodd, ${corners(paper)}, ${corners(lines)})` }} />
     </div>
   );
 }
@@ -102,11 +104,13 @@ function Doubt({ children }: { children: React.ReactNode }) {
 }
 
 /** One clipping fills the screen, then what it says. */
-function ClippingScene({ step, id = step.id, title, articles, children }: {
+function ClippingScene({ step, id = step.id, title, articles, headline, children }: {
   step: LifeEvent;
   id?: string;
   title: string;
   articles: Map<string, Article>;
+  /** A sharper cutting of the same report, laid on the page once the camera is there. */
+  headline?: Crop;
   children?: React.ReactNode;
 }) {
   // Time to look, and then to read the words.
@@ -116,6 +120,7 @@ function ClippingScene({ step, id = step.id, title, articles, children }: {
     <section id={id} className="scene scene-long" data-scene data-seconds={seconds} aria-labelledby={`${id}-title`}>
       <div className="stage">
         <Page article={sources[0]} />
+        {headline && <div className="film-headline cutting"><Cutting crop={headline} /></div>}
         <div className="film-words">
           <p className="film-when">{step.when}{step.place ? `, ${step.place}` : ""}</p>
           <h2 id={`${id}-title`} className="grand">{title}</h2>
@@ -134,14 +139,19 @@ export default async function HomePage() {
   const [list, memories, records] = await Promise.all([getAllArticles(), listPublicMemories(), listPublicGalleryRecords()]);
   const articles = new Map(list.map(article => [article.slug, article]));
   const picked = life.filter(item => item.brief);
-  const winner = records.find(record => record.studies.some(study => study.outputSha256?.startsWith(COLOUR)));
-  const colour = winner?.studies.find(study => study.outputSha256?.startsWith(COLOUR));
-  const face = winner && colour && {
-    id: winner.id,
-    original: winner.display?.at(-1)?.src || winner.originalImageUrl,
-    colour: colour.display?.at(-1)?.src || colour.url,
-    count: winner.studies.length,
+  /** One of the family's colour versions, with the photograph it was made from. */
+  const inColour = (sha: string) => {
+    const record = records.find(item => item.studies.some(study => study.outputSha256?.startsWith(sha)));
+    const study = record?.studies.find(item => item.outputSha256?.startsWith(sha));
+    return record && study && {
+      id: record.id,
+      original: record.display?.at(-1)?.src || record.originalImageUrl,
+      colour: study.display?.at(-1)?.src || study.url,
+      count: record.studies.length,
+    };
   };
+  const face = inColour(COLOUR);
+  const pair = inColour(PAIR_COLOUR);
   // Of the family's own photographs the film shows only the originals.
   const faces = records.filter(record => !isPrinted(record) && !/group/i.test(record.title)).slice(0, 3);
   const { own, others } = forTheFilm(memories);
@@ -164,7 +174,7 @@ export default async function HomePage() {
             <p className="film-buttons">
               <a href="#half-mile-1937" data-play className="button button-marker">Play his story</a>
               <Link href="/gallery" className="button film-quiet">Photographs</Link>
-              <span className="film-length">{own?.voice ? "Two minutes, with a voice from the family" : "Two minutes, no sound"}</span>
+              <span className="film-length">{own?.voice ? "Two minutes, with a voice from the family" : "A minute and a half, no sound"}</span>
             </p>
             <p className="film-credit"><span>The Straits Times, 1937. </span>The grey marks are the newspaper library&rsquo;s.</p>
           </div>
@@ -172,13 +182,13 @@ export default async function HomePage() {
       </section>
 
       {/* After Play: the same face again, and it turns to colour. */}
-      <section id="face" className="scene scene-long" data-scene data-match data-still="0.3" data-seconds="10.5" data-flight="9" aria-labelledby="face-title">
+      <section id="face" className="scene scene-long" data-scene data-match data-still="0.3" data-seconds="9" data-flight="8" aria-labelledby="face-title">
         <div className="stage">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="film-photograph" src={face?.original || portrait.src} width={706} height={894} alt={portrait.reads} loading="lazy" decoding="async" />
           {face && (
             <>
-              {/* The one picture made by a program in the film. It says so on the picture and in the words. */}
+              {/* Two pictures in the film were made by a program. They say so on the picture and in the words. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img className="film-photograph film-colour" src={face.colour} width={896} height={1152} alt="The same photograph redrawn in colour by an AI program." loading="lazy" decoding="async" />
               <p className="film-ai">AI version</p>
@@ -231,39 +241,13 @@ export default async function HomePage() {
         }}
         id="record"
         title="A State record."
+        headline={recordHeadline}
         articles={articles}
       >
         <p id="mile-1937" className="film-more">He had won the mile on Friday and the half-mile on Saturday.</p>
       </ClippingScene>
 
-      <section id="thomas" className="scene scene-long" data-scene data-seconds="9" aria-labelledby="thomas-title">
-        <div className="stage">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="film-photograph film-pair" src={milePhotograph.src} width={milePhotograph.width} height={milePhotograph.height} alt={milePhotograph.reads} loading="lazy" decoding="async" />
-          <div className="film-words">
-            <p className="film-when">1936 and 1937</p>
-            <h2 id="thomas-title" className="grand">Thomas won. Then it was his turn.</h2>
-            <p id="mile-1936">
-              M. Thomas, on the left, won the mile in 1936. In this photograph Saroop Singh, number 48, has beaten him.
-            </p>
-            <p className="film-more min-[900px]:hidden"><Link className="link" href="/people/m-thomas">Their three races</Link></p>
-            <table className="film-table film-more max-[899px]:hidden">
-              <thead><tr><td /><th scope="col">Saroop Singh</th><th scope="col">M. Thomas</th></tr></thead>
-              <tbody>
-                {withThomas.map(meeting => (
-                  <tr key={meeting.source}>
-                    <th scope="row"><Link href={`/articles/${meeting.source}`}><span className="link">{meeting.race}, {meeting.year}</span></Link> <small>{meeting.when}</small></th>
-                    {[meeting.his, meeting.thomas].map((place, index) => <td key={index} data-first={place === 1 ? "" : undefined}>{["", "1st", "2nd", "3rd"][place]}</td>)}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <Doubt>The papers print only the name. We take every M. Thomas to be the same man.</Doubt>
-          </div>
-        </div>
-      </section>
-
-      <section id="picked" className="scene scene-long film-picked" data-scene data-seconds="9" data-flight="5.5" aria-labelledby="picked-title">
+      <section id="picked" className="scene scene-long film-picked" data-scene data-seconds="6.5" data-flight="4.5" aria-labelledby="picked-title">
         <div className="stage">
           <ol>
             {picked.map((item, index) => (
@@ -285,6 +269,42 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <section id="thomas" className="scene scene-long" data-scene data-still="0.3" data-seconds="10" data-flight="8.5" aria-labelledby="thomas-title">
+        <div className="stage">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="film-photograph film-pair" src={milePhotograph.src} width={milePhotograph.width} height={milePhotograph.height} alt={milePhotograph.reads} loading="lazy" decoding="async" />
+          {pair && (
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="film-photograph film-pair film-colour" src={pair.colour} width={896} height={1152} alt="The same photograph redrawn in colour by an AI program." loading="lazy" decoding="async" />
+              <p className="film-ai">AI version</p>
+            </>
+          )}
+          <div className="film-words">
+            <p className="film-when">1936 to 1940</p>
+            <h2 id="thomas-title" className="grand">The man beside him.</h2>
+            <p id="mile-1936">
+              M. Thomas, on the left, beat him in the mile in 1936. Here Saroop Singh, number 48, has beaten Thomas. In 1940 the two
+              are in the same team.{pair && " The colours are an AI program’s."}{" "}
+              {pair && <Link className="link film-more" href={`/gallery/${pair.id}`}>See all {pair.count} versions</Link>}
+            </p>
+            <p className="film-more min-[900px]:hidden"><Link className="link" href="/people/m-thomas">Their three races</Link></p>
+            <table className="film-table film-more max-[899px]:hidden">
+              <thead><tr><td /><th scope="col">Saroop Singh</th><th scope="col">M. Thomas</th></tr></thead>
+              <tbody>
+                {withThomas.map(meeting => (
+                  <tr key={meeting.source}>
+                    <th scope="row"><Link href={`/articles/${meeting.source}`}><span className="link">{meeting.race}, {meeting.year}</span></Link> <small>{meeting.when}</small></th>
+                    {[meeting.his, meeting.thomas].map((place, index) => <td key={index} data-first={place === 1 ? "" : undefined}>{["", "1st", "2nd", "3rd"][place]}</td>)}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <Doubt>The papers print only the name. We take every M. Thomas to be the same man.</Doubt>
+          </div>
+        </div>
+      </section>
+
       <ClippingScene
         step={{
           ...event("railway-1940"),
@@ -297,20 +317,16 @@ export default async function HomePage() {
         <span id="railway-1937" />
       </ClippingScene>
 
-      <section id="silence" className="scene scene-long film-silence" data-scene data-seconds="7" aria-labelledby="silence-title">
+      <section id="silence" className="scene scene-long film-picked film-gap" data-scene data-seconds="11" data-flight="7.5" aria-labelledby="silence-title">
         <div className="stage">
-          <div>
-            <h2 id="silence-title" className="grand">1941 to 1948</h2>
+          <div className="film-nothing">
+            <p className="film-when">1941 to 1948</p>
+            <h2 id="silence-title" className="grand">Nothing.</h2>
             <p>
-              Nothing. Japan invaded Malaya in December 1941 and held it until September 1945, and the archive has no clipping of
-              him from these eight years. If you know where he was, <Link className="link" href="/remember">please tell us</Link>.
+              Japan invaded Malaya in December 1941 and held it until September 1945. The archive has no clipping of him from
+              these eight years. <span className="film-more">If you know where he was, <Link className="link" href="/remember">please tell us</Link>.</span>
             </p>
           </div>
-        </div>
-      </section>
-
-      <section id="maybe-him" className="scene scene-long film-picked film-traces" data-scene data-seconds="9" data-flight="4.5" aria-labelledby="maybe-title">
-        <div className="stage">
           <ol>
             {["cup-1949", "tour-1949", "hockey-1953"].map(event).map((item, index) => (
               <li key={item.id} id={item.id} style={{ "--n": index } as React.CSSProperties}>
@@ -319,25 +335,22 @@ export default async function HomePage() {
               </li>
             ))}
           </ol>
-          <div className="film-words">
-            <p className="film-when">1949 to 1954</p>
-            <h2 id="maybe-title" className="grand">Is this him?</h2>
+          <div id="maybe-him" className="film-trace">
+            <h2 className="grand">Then, is this him?</h2>
             <p>
-              A Mr. Saroop Singh of the Malayan Railway gave a cup for the first Malayan Sikh Ladies Athletic Meet. A Saroop
-              Singh is on a list for Singapore at Christmas, and one scored at hockey.
+              A Mr. Saroop Singh of the Malayan Railway gave a cup for Sikh women&rsquo;s sports. The railway fits. The list and
+              the hockey report print only the name.
             </p>
-            <p className="doubt">The railway fits, so we think the cup was his. The others print only the name.</p>
             <p className="film-more"><Link className="link" href="/timeline#cup-1949">Read each one</Link></p>
           </div>
         </div>
       </section>
 
-      <section id="places" className="scene film-places" data-scene data-hold data-seconds="8" aria-labelledby="places-title">
+      <section id="places" className="scene film-places" data-scene data-hold data-seconds="6.5" aria-labelledby="places-title">
         <div className="page">
           <h2 id="places-title" className="grand">Across Malaya.</h2>
           <p className="film-note">
-            When a result says where he ran, it was in Kuala Lumpur. He was also picked for races at Seremban and Ipoh. The
-            Singapore tour of 1949 may have been another man.
+            When a result says where he ran, it was in Kuala Lumpur. He was also picked for races at Seremban and Ipoh.
           </p>
           <PlacesMap />
         </div>
@@ -386,8 +399,8 @@ export default async function HomePage() {
         <div className="film-title">
           <h2 id="end-title" className="grand">Did anyone ever tell you about him?</h2>
           <p className="film-first">
-            One line is enough: what he was like, where he worked, how he laughed. It goes to the family first, and nothing
-            appears here until they have read it.
+            One line is enough: what he was like, where he worked, how he laughed. The family reads it first. Never met him?
+            Send his story to somebody who did.
           </p>
           <p className="film-buttons">
             <Link href="/remember" className="button button-marker">Add a memory</Link>

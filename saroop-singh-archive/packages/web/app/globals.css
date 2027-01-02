@@ -430,6 +430,37 @@
     font-size: clamp(3.1rem, 12.5vw, 7.25rem);
   }
 
+  .opening-picture {
+    display: none;
+  }
+
+  @media (min-width: 900px) {
+    .opening:has(.opening-picture) {
+      position: relative;
+      overflow: clip;
+    }
+
+    .opening:has(.opening-picture) .page {
+      position: relative;
+      z-index: 1;
+    }
+
+    .opening-picture {
+      position: absolute;
+      top: 0;
+      right: 0;
+      display: block;
+      width: 46%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 22%;
+      filter: grayscale(1) contrast(1.08);
+      /* A little larger than its place, so the edge of the print stays outside. */
+      transform: scale(1.06);
+      mask-image: linear-gradient(90deg, transparent, #000 45%);
+    }
+  }
+
   /* ---- The story as a film ---- */
   html:has(.film),
   body:has(.film) {
@@ -449,6 +480,18 @@
     border: 0;
     background: linear-gradient(rgb(13 19 16 / 0.88), transparent);
     transition: translate 0.3s;
+  }
+
+  /* On every other page too the menu comes back on the way up. */
+  body:not(:has(.film)) .masthead {
+    position: sticky;
+    z-index: 20;
+    top: 0;
+    transition: translate 0.25s;
+  }
+
+  html.menu-away body:not(:has(.film)) .masthead:not(:focus-within) {
+    translate: 0 -110%;
   }
 
   html.film-moved body:has(.film) .masthead {
@@ -518,6 +561,25 @@
     opacity: clamp(0, calc((var(--t) - 0.66) * 4), 1);
   }
 
+  .film-headline {
+    position: absolute;
+    z-index: 1;
+    top: 15svh;
+    right: 1.1rem;
+    left: 1.1rem;
+    overflow: hidden;
+    opacity: clamp(0, calc((var(--t) - 0.58) * 9), 1);
+    transform: translateY(calc((1 - clamp(0, (var(--t) - 0.58) * 6, 1)) * -2.5rem)) rotate(-1.1deg);
+    box-shadow: 0 1rem 3rem rgb(0 0 0 / 0.7);
+  }
+
+  /* The lines of the headline. What is under them stands in large letters beside it. */
+  .film-headline img {
+    aspect-ratio: 373 / 102;
+    object-fit: cover;
+    object-position: 50% 0;
+  }
+
   .film-words {
     position: relative;
     z-index: 1;
@@ -535,16 +597,14 @@
     opacity: clamp(0, calc((var(--t) - 0.08) * 5), 1);
   }
 
-  /* The words come in once the camera is close. */
+  /* The words come in once the camera is close, in the place where they stay. */
   .film-words > * {
     opacity: clamp(0, calc((var(--t) - 0.34) * 6), 1);
-    transform: translateY(calc((1 - clamp(0, (var(--t) - 0.34) * 4, 1)) * 2.5rem));
   }
 
   .film-words > .film-when,
   .film-words > .grand {
     opacity: clamp(0, calc((var(--t) - 0.18) * 7), 1);
-    transform: translateY(calc((1 - clamp(0, (var(--t) - 0.18) * 5, 1)) * 2.5rem));
   }
 
   .film .film-words .grand {
@@ -758,9 +818,11 @@
     height: 66%;
     filter: grayscale(1) contrast(1.08);
     object-position: 50% 50%;
-    transform: scale(calc(1 + (var(--from, 1.27) - 1) * (1 - clamp(0, (var(--t) - 0.14) * 2.2, 1))));
+    transform: scale(calc(1 + (var(--from, 1) - 1) * (1 - clamp(0, (var(--t) - 0.14) * 2.2, 1))));
     transform-origin: 50% 20%;
     mask-image: linear-gradient(#000 48%, transparent);
+    /* On a phone it comes out of the dark, so nobody scrolls past the same face twice. */
+    opacity: clamp(0, calc(var(--t) * 9), 1);
   }
 
   [data-match] .film-words > * {
@@ -952,20 +1014,43 @@
     line-height: 1.35;
   }
 
-  .film-silence .stage {
-    place-items: center;
-    padding-inline: 1.25rem;
-    text-align: center;
+  /* First the empty years over an empty screen, and then what came after them. */
+  .film-gap .stage {
+    align-content: center;
+    gap: 1.1rem;
+    padding: 1rem max(1.25rem, env(safe-area-inset-right)) 4.5rem max(1.25rem, env(safe-area-inset-left));
   }
 
-  .film-silence .stage > div {
-    opacity: clamp(0, calc(var(--t) * 3), 1);
+  .film .film-gap .grand {
+    font-size: clamp(2.3rem, 10vw, 5rem);
   }
 
-  .film-silence p {
-    max-width: 26rem;
-    margin: 1.25rem auto 0;
+  .film-gap .stage > div > p:not(.film-when) {
+    max-width: 34rem;
+    margin-top: 0.5rem;
     color: var(--color-ash);
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+
+  .film-nothing {
+    opacity: clamp(0, calc((var(--t) - 0.1) * 9), 1);
+  }
+
+  .film-trace {
+    opacity: clamp(0, calc((var(--t) - 0.72) * 7), 1);
+  }
+
+  .film-gap ol {
+    position: static;
+  }
+
+  .film-gap li {
+    --down: clamp(0, calc((var(--t) - 0.5 - var(--n) * 0.07) * 9), 1);
+  }
+
+  .film-gap li:last-child {
+    margin-bottom: 0;
   }
 
   .film-places .grand + .film-note {
@@ -981,6 +1066,15 @@
   .place-light {
     fill: var(--color-gold);
     opacity: 0;
+  }
+
+  /* Playing, the map has the screen. The links under it come back when the film stops. */
+  html.film-playing .film-map dl {
+    display: none !important;
+  }
+
+  html.film-playing .film-places svg {
+    max-height: calc(100svh - 19rem);
   }
 
   html.film-playing .film-places .place-light {
@@ -1525,6 +1619,10 @@
       height: 150svh;
     }
 
+    .scene-long[data-match] {
+      height: 220svh;
+    }
+
     .scene-long .stage {
       position: sticky;
       top: 0;
@@ -1554,7 +1652,7 @@
 
     .film-words > p:not(.film-when, .film-result, .doubt),
     .film-note,
-    .film-silence p {
+    .film-gap .stage > div > p:not(.film-when) {
       font-size: 1.3rem;
       line-height: 1.5;
     }
@@ -1563,15 +1661,48 @@
       font-size: 1.2rem;
     }
 
-    .film-silence p {
-      max-width: 36rem;
+    .film-gap .stage {
+      grid-template-columns: 42% minmax(0, 1fr);
+      column-gap: 4vw;
+      row-gap: 3rem;
+      padding: 2rem 6vw 5rem max(2rem, calc((100vw - 76rem) / 2 + 1.25rem));
+    }
+
+    .film .film-gap .grand {
+      font-size: clamp(3rem, 4.4vw, 6rem);
+    }
+
+    .film-gap .film-trace {
+      grid-row: 2;
+    }
+
+    .film-words > p:not(.film-when, .film-result) {
+      margin-top: 1.1rem;
+    }
+
+    .film-headline {
+      top: 24svh;
+      right: auto;
+      left: 48%;
+      width: min(44vw, 48rem);
+    }
+
+    /* By hand, his picture stands still while the words change over it. */
+    .film-opening,
+    [data-match] {
+      clip-path: inset(0);
+    }
+
+    .film-opening .film-face,
+    [data-match] .film-photograph {
+      position: fixed;
+      opacity: 1;
     }
 
     .film-places svg {
       max-height: min(62svh, 100svh - 24rem);
     }
 
-    /* Playing, the map has the screen. The links beside it come back when the film stops. */
     html.film-playing .film-places > .page {
       display: grid;
       width: min(94vw, 100rem);
@@ -1595,11 +1726,7 @@
       grid-column: 2;
     }
 
-    html.film-playing .film-map dl {
-      display: none !important;
-    }
-
-    html.film-playing .film-map svg {
+    html.film-playing .film-places svg {
       max-height: calc(100svh - 9rem);
     }
 
@@ -1666,7 +1793,7 @@
     }
 
     [data-match] .film-photograph {
-      transform: scale(calc(1.06 * (1 + (var(--from, 1.27) - 1) * (1 - clamp(0, (var(--t) - 0.14) * 2.2, 1)))));
+      transform: scale(calc(1.06 * (1 + (var(--from, 1) - 1) * (1 - clamp(0, (var(--t) - 0.14) * 2.2, 1)))));
     }
 
     .film-preview .film-words {
@@ -1736,6 +1863,15 @@
       max-width: min(44rem, 76svh);
       margin-inline: auto;
       translate: 0 -52%;
+    }
+
+    .film-gap ol {
+      grid-row: 1 / 3;
+      grid-column: 2;
+      align-self: center;
+      width: 100%;
+      margin: 0;
+      translate: none;
     }
 
     .film-picked li {
@@ -2327,6 +2463,11 @@
     .wall > li {
       break-inside: avoid;
       padding-bottom: 4rem;
+    }
+
+    /* A wide photograph at the end takes the whole width, so nothing stands beside an empty half. */
+    .wall > li[data-wide]:last-child {
+      column-span: all;
     }
 
     .wall-tools label {
@@ -3185,7 +3326,7 @@
     /* The year stands level with its first entry, and leaves with its last one. */
     .year-label {
       position: sticky;
-      top: 1rem;
+      top: 4.75rem;
       align-self: start;
       margin-bottom: 9rem;
       padding-block: 1.2rem 0;

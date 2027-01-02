@@ -34,20 +34,22 @@ export function PlacesMap() {
               <rect x={place.name === "Singapore" ? place.x - 112 : place.x - 24} y={place.y - 20} width={won ? 190 : 136} height="40" fill="transparent" />
               <circle className="place-light" style={{ "--n": lit(index) } as React.CSSProperties} cx={place.x} cy={place.y} r={won ? 24 : 17} />
               <circle cx={place.x} cy={place.y} r={won ? 13 : 7} fill={won ? "#fcd34d" : "#fffdf8"} stroke="#17241d" strokeWidth="3" />
-              <text
+              {/* Twice: the pale edge behind, the letters in front. Safari draws an edge over the letter before it. */}
+              {[true, false].map(edge => <text
+                key={String(edge)}
                 x={place.name === "Singapore" ? place.x + 10 : place.x + (won ? 22 : 16)}
                 y={place.name === "Singapore" ? place.y - 20 : place.y + 9}
                 textAnchor={place.name === "Singapore" ? "end" : "start"}
                 className="gothic"
                 fontSize={won ? 36 : 30}
-                fill="#17241d"
-                stroke="#f6f1e8"
-                strokeWidth="8"
+                fill={edge ? "#f6f1e8" : "#17241d"}
+                stroke={edge ? "#f6f1e8" : undefined}
+                strokeWidth={edge ? 8 : undefined}
                 strokeLinejoin="round"
-                paintOrder="stroke"
               >
-                {place.name}
-              </text>
+                {/* The tour of 1949 may have been another man's. */}
+                {place.name === "Singapore" ? "Singapore?" : place.name}
+              </text>)}
             </a>
           );
         })}

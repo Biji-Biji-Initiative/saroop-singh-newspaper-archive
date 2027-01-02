@@ -21,6 +21,20 @@ export function Header() {
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
   }, [pathname]);
 
+  // It leaves on the way down and comes back on the way up, so a long page never loses its menu. The film does this itself.
+  useEffect(() => {
+    const page = document.documentElement;
+    let last = window.scrollY;
+    const turned = () => {
+      const y = window.scrollY;
+      if (y < 80) page.classList.remove("menu-away");
+      else if (Math.abs(y - last) > 6) page.classList.toggle("menu-away", y > last);
+      if (Math.abs(y - last) > 6) last = y;
+    };
+    window.addEventListener("scroll", turned, { passive: true });
+    return () => window.removeEventListener("scroll", turned);
+  }, []);
+
   return (
     <header className="masthead">
       <div className="page">

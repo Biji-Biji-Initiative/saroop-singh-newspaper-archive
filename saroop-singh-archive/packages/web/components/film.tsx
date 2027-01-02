@@ -124,10 +124,12 @@ export function Film({ chapters, children }: { chapters: Chapter[]; children: Re
         if (place.top <= y + screen * 0.5) now = index;
         if (y + screen * 1.1 < place.top || y > place.top + place.tall + screen * 0.1) {
           drifted.current.delete(place.scene);
+          place.scene.style.removeProperty("--from");
           return;
         }
         // By hand, a scene begins while it is still coming up, and its words are there when it arrives.
-        const lead = Math.min(place.top, screen * 0.45);
+        // On a wide screen his face stands still while the page turns to it, so there the scene begins on arrival.
+        const lead = "match" in place.scene.dataset && window.innerWidth >= 900 ? 0 : Math.min(place.top, screen * 0.45);
         const t = still.matches
           ? 1
           : drive.current?.scene === place.scene

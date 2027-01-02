@@ -196,7 +196,9 @@ function FullScreen({ photographs, start, onClose }: { photographs: ViewerPhotog
     const show = window.setTimeout(() => setHint(true), 500);
     const lift = window.setTimeout(() => reel.nudge(), 900);
     const again = window.setTimeout(() => reel.nudge(), 2300);
-    return () => [show, lift, again].forEach(timer => window.clearTimeout(timer));
+    // Said once. After that the picture is free.
+    const gone = window.setTimeout(() => setHint(false), 7000);
+    return () => [show, lift, again, gone].forEach(timer => window.clearTimeout(timer));
   }, [reel, start.version]);
 
   useEffect(() => {
