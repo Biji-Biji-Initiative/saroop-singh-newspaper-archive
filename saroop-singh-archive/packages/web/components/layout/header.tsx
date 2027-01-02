@@ -1,19 +1,20 @@
 "use client";
 
+import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
+import { pages } from "./pages";
 
-const links = [
-  { href: "/", label: "Story", also: ["/half-mile"] },
-  { href: "/articles", label: "Clippings", also: [] },
-  { href: "/gallery", label: "Photographs", also: [] },
-  { href: "/remember", label: "Add a memory", also: ["/contribute"] },
-];
+const first = ["/", "/gallery", "/timeline", "/articles"];
 
 export function Header() {
   const pathname = usePathname() || "/";
-  const isHere = (href: string, also: string[]) =>
-    pathname === href || (href !== "/" && pathname.startsWith(`${href}/`)) || also.includes(pathname);
+  const menu = useRef<HTMLDialogElement>(null);
+  const isHere = (href: string) => pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
+
+  // A page chosen from the menu, or reached with Back, is shown without the menu over it.
+  useEffect(() => menu.current?.close(), [pathname]);
 
   return (
     <header className="masthead">
@@ -21,16 +22,41 @@ export function Header() {
         <Link href="/" className="nameplate">Saroop Singh</Link>
         <nav aria-label="Main">
           <ul>
-            {links.map(link => (
-              <li key={link.href}>
-                <Link href={link.href} aria-current={isHere(link.href, link.also) ? "page" : undefined}>
-                  <span>{link.label}</span>
+            {pages.filter(page => first.includes(page.href)).map(page => (
+              <li key={page.href}>
+                <Link href={page.href} aria-current={isHere(page.href) ? "page" : undefined}><span>{page.short || page.label}</span></Link>
+              </li>
+            ))}
+          </ul>
+          {/* Before any script runs this leads to the same list at the foot of the page. */}
+          <a
+            href="#every-page"
+            className="menu-button"
+            aria-haspopup="dialog"
+            onClick={event => {
+              event.preventDefault();
+              menu.current?.showModal();
+            }}
+          >
+            <Menu aria-hidden="true" /> Menu
+          </a>
+        </nav>
+      </div>
+      <dialog ref={menu} className="menu" aria-label="Every page" onClick={event => event.target === menu.current && menu.current?.close()}>
+        <div>
+          <button type="button" className="menu-close" onClick={() => menu.current?.close()} aria-label="Close the menu"><X aria-hidden="true" /></button>
+          <ul>
+            {pages.map(page => (
+              <li key={page.href}>
+                <Link href={page.href} aria-current={isHere(page.href) ? "page" : undefined} onClick={() => isHere(page.href) && menu.current?.close()}>
+                  <strong>{page.label}</strong>
+                  <span>{page.note}</span>
                 </Link>
               </li>
             ))}
           </ul>
-        </nav>
-      </div>
+        </div>
+      </dialog>
     </header>
   );
 }

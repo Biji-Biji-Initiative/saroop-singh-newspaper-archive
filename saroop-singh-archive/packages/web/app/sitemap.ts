@@ -6,7 +6,7 @@ import { SITE_ORIGIN as origin } from "@/lib/site";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const articles = await getAllArticles();
   return [
-    ...["", "/half-mile", "/articles", "/remember", "/about", "/privacy"].map(path => ({ url: `${origin}${path}` })),
+    ...["", "/half-mile", "/timeline", "/articles", "/remember", "/about", "/privacy"].map(path => ({ url: `${origin}${path}` })),
     ...articles.map(article => ({ url: `${origin}/articles/${article.slug}` })),
   ];
 }

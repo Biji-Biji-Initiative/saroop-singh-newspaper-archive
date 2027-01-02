@@ -10,11 +10,11 @@ State on 2 January 2027. I change a row when its work lands.
 | Every version with its photograph: choose, slide over the original, side by side | `2d96a81`, `6ba83c5` | There again, better: 71 versions, each with a name and a label. Before this week 36, on a page of their own | Done |
 | Rating and order of versions, set by the family | `bef56ef` | Worse: only on the family's page. Visitors have a star, kept on their device | Show the family's rating and order in the viewer |
 | Search the photographs | `2d96a81` | There | Done |
-| Home page led by his portrait, "A runner in the record. A family memory." | `2d96a81` | Gone: replaced by a newspaper page | Lead with the story as a film, in their look |
-| Their look: near black, cream, warm gold, very large serif | `3efc7b5` | Only on the photographs | The whole site |
-| Story as chapters that fill the screen, with play, progress and full screen | `2d96a81`, `3efc7b5` | Gone: the address leads to the home page | First after the photographs. The race, the map and the full clippings become chapters |
+| Home page led by his portrait, "A runner in the record. A family memory." | `2d96a81` | There again: his portrait fills the first screen, with their words. On main | Done |
+| Their look: near black, cream, warm gold, very large serif | `3efc7b5` | There again on every page a visitor opens. On main | Done |
+| Story as chapters that fill the screen, with play, progress and full screen | `2d96a81`, `3efc7b5` | There again, better: it is the home page, with 15 chapters, a camera that flies over each clipping to his name, and the race and the map inside. On main | Done |
 | "Tonight, the record comes home", the opening for a big screen, with a code to scan and live totals | `2d96a81`, `3efc7b5` | Gone | Back as a page, and as the start of the film |
-| Timeline: six chapters, then every dated record | `a6173d3` | Gone: the address leads to the home page | Back as a page |
+| Timeline: six chapters, then every dated record | `a6173d3` | There again: every dated step with its clipping. On main | Done |
 | People: 183 printed names, and a page for each | `2d96a81` | Gone: the address leads to the clippings | Back as pages, filled from the 24 clippings |
 | Saroop Singh's own page: chapters, photographs, every clipping | `2d96a81` | Gone | Back as a page |
 | "Not everything unknown is lost": the unnamed photographs as questions | `2d96a81` | Hidden: part of the photographs page | Back as a page |
@@ -26,7 +26,7 @@ State on 2 January 2027. I change a row when its work lands.
 | Newspaper catalogue with filters | `2d96a81` | Worse: search, no filters | Filters back, search stays |
 | 32 newspaper records | `bd64efc` | There: 24 listed. Nine were second scans of the same report and lead to the one that was kept; one is listed again | Nothing |
 | A clipping with its scan and its words | `2d96a81` | There, better: the whole scan opens large and finds his name | Nothing |
-| Menu with nine entries | `2d96a81` | Worse: four | All pages back in the menu |
+| Menu with nine entries | `2d96a81` | Seven, in a menu that opens over the page | The rest join as their pages come back |
 | The family's studio: commission a version, compare, rate, order, read the exact instructions, record permission | `7372388` | There, rewritten shorter. Making a version needs the OpenAI key to be set. Gone: the button that marked faces with AI | Nothing for now. Marking faces sends a photograph to an AI account, so I ask before it returns |
 | The maker on the photographs page | `5324fa7`, `69a6685` | Hidden: the code is there and no page uses it | Back for signed-in family, on `gpt-image-2.6-sunburst`, with their recipes. Never with children in the picture |
 | A public restore page | `2d96a81` | Gone: they took it away themselves on 16 July (`03b0b0c`) | Part of the maker, behind the sign-in |

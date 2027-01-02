@@ -76,7 +76,7 @@ after(async () => {
 
 test("the reading pages arrive whole, in order, without waiting for scripts", async () => {
   const longest = "/articles/1937-07-19_straits-times_selangor-athletic-championships-full-page";
-  for (const path of ["/", "/half-mile", "/articles", longest, "/gallery", "/remember", "/about", "/privacy"]) {
+  for (const path of ["/", "/half-mile", "/timeline", "/articles", longest, "/gallery", "/remember", "/about", "/privacy"]) {
     const html = await (await fetch(`${origin}${path}`)).text();
     assert.doesNotMatch(html, /<div hidden="" id="S:/, `${path} sends its words after the footer`);
     assert.ok(html.indexOf("<h1") > 0 && html.indexOf("<h1") < html.indexOf("<footer"), `${path} must put its heading before the footer`);
@@ -95,7 +95,10 @@ test("renders the archive homepage from the production Next server", async () =>
   assert.match(html, /<title>Saroop Singh, runner\. Kuala Lumpur, 1937<\/title>/);
   assert.match(html, /property="og:image" content="https:\/\/archive\.example\.test\/share\/saroop-singh\.jpg"/);
   assert.match(html, /he broke its record for the half-mile/);
-  assert.match(html, /href="\/half-mile#run"/);
+  assert.match(html, /data-play/);
+  for (const id of ["mile-1936", "mile-1937", "half-mile-1937", "railway-1937", "cross-country-1939", "ipoh-1940", "railway-1940", "cup-1949", "tour-1949", "hockey-1953", "maybe-him"]) {
+    assert.ok(html.includes(`id="${id}"`), `links to /#${id} have been sent around and must still lead there`);
+  }
   assert.ok((html.match(/href="\/articles\//g) || []).length >= 14, "every stop in his life must link to its clipping");
   assert.doesNotMatch(html, /Restore Photos|AI Photo Restoration|ai-versions/i);
 
@@ -135,8 +138,7 @@ test("renders the archive homepage from the production Next server", async () =>
 test("old addresses lead somewhere useful and unknown ones say so", async () => {
   const visit = path => fetch(`${origin}${path}`, { redirect: "manual" });
   const moved = {
-    "/story": "/#life",
-    "/timeline": "/#life",
+    "/story": "/",
     "/premiere": "/",
     "/mysteries": "/gallery",
     "/methodology": "/about",
@@ -178,7 +180,7 @@ test("the old address sends people to the same page here", async () => {
 test("every page a reader can open answers, and none of them leaks an address or links out", async () => {
   const sitemapText = await (await fetch(`${origin}/sitemap.xml`)).text();
   const pages = [...sitemapText.matchAll(/<loc>https:\/\/archive\.example\.test([^<]*)<\/loc>/g)].map(match => match[1] || "/");
-  assert.equal(pages.length, 30, "six pages and 24 clippings");
+  assert.equal(pages.length, 31, "seven pages and 24 clippings");
   for (const path of [...pages, "/gallery", "/gallery/ai-versions"]) {
     const response = await fetch(`${origin}${path}`);
     assert.equal(response.status, 200, `${path} must open`);

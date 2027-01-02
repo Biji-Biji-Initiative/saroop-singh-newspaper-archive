@@ -7,7 +7,8 @@ come from the database and are refreshed when the family publishes something, or
 
 | | |
 |---|---|
-| `app/page.tsx` | His story |
+| `app/page.tsx`, `components/film.tsx` | His story as a film: scenes that hold still while the page goes by, or play by themselves |
+| `app/timeline` | His life year by year, every step with its clipping |
 | `app/half-mile` | The race |
 | `app/articles`, `content/articles/published` | The clippings |
 | `app/gallery`, `content/photographs.json` | The photographs, with smaller copies for phones |
@@ -17,7 +18,7 @@ come from the database and are refreshed when the family publishes something, or
 | `components/picture-viewer.tsx` | Full screen for clippings and photographs |
 | `db/schema.ts`, `drizzle` | The database and its updates, which run when the app starts |
 
-Older addresses such as `/story`, `/timeline`, `/people` and `/contribute` send people to the page that replaced them.
+Older addresses such as `/story`, `/people` and `/contribute` send people to the page that replaced them.
 
 ## Working on it
 

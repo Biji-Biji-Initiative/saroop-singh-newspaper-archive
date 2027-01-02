@@ -3,7 +3,8 @@
 Saroop Singh ran the half-mile in 2 minutes 6 4/5 seconds in Kuala Lumpur on 17 July 1937. It was a new Selangor record.
 This is the website his family keeps about him: **[saroop.mereka.dev](https://saroop.mereka.dev)**.
 
-- **[His story](https://saroop.mereka.dev)**, year by year, from the newspapers that printed his name
+- **[His story](https://saroop.mereka.dev)** as a film, from the newspapers that printed his name
+- **[The timeline](https://saroop.mereka.dev/timeline)**, year by year, each step with its clipping
 - **[The record half-mile](https://saroop.mereka.dev/half-mile)**, run again against the old record
 - **[The clippings](https://saroop.mereka.dev/articles)**, each with its scan, its words typed out and what we can't tell from it
 - **[The photographs](https://saroop.mereka.dev/gallery)**, most of them of people nobody has named yet. Open one and swipe: sideways for

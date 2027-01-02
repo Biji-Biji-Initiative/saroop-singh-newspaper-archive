@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
 /*
- * Newsprint black, grey and white, and one colour: the yellow that the newspaper
- * library's search puts over his name in every scan.
+ * The look of the family's premiere in July 2026: near black, cream and warm gold, with a very
+ * large serif. The gold is close to the yellow that the newspaper library's search puts over his
+ * name in every scan.
  */
 @theme {
   --font-headline: var(--font-gothic), "Haettenschweiler", "Arial Narrow", sans-serif;
@@ -11,12 +12,12 @@
   --font-serif: var(--font-caslon), Georgia, "Times New Roman", serif;
   --font-grand: var(--font-cormorant), Georgia, "Times New Roman", serif;
 
-  --color-paper: #ecece9;
-  --color-sheet: #ffffff;
-  --color-ink: #141414;
-  --color-lead: #55554f;
-  --color-rule: #b9b9b3;
-  --color-marker: #ffe53b;
+  --color-paper: #f6f1e8;
+  --color-sheet: #fffdf8;
+  --color-ink: #17241d;
+  --color-lead: #59604f;
+  --color-rule: #cdc4b2;
+  --color-marker: #fcd34d;
 
   /* The premiere: near black, warm gold, cream. */
   --color-night: #0d1310;
@@ -120,9 +121,9 @@
   }
 
   .headline {
-    font-family: var(--font-headline);
-    font-weight: 400;
-    letter-spacing: 0.005em;
+    font-family: var(--font-grand);
+    font-weight: 600;
+    letter-spacing: -0.02em;
     line-height: 0.95;
     text-wrap: balance;
   }
@@ -202,12 +203,12 @@
     gap: 0.6rem;
     border: 0;
     background: var(--color-ink);
+    border-radius: 999px;
     color: var(--color-sheet);
-    padding: 0.55rem 1.4rem 0.5rem;
-    font-family: var(--font-headline);
-    font-size: 1.6rem;
-    letter-spacing: 0.02em;
-    line-height: 1;
+    padding: 0.55rem 1.5rem;
+    font-family: var(--font-text);
+    font-size: 1.0625rem;
+    line-height: 1.1;
     text-decoration: none;
     cursor: pointer;
     transition: background-color 120ms, color 120ms;
@@ -248,12 +249,11 @@
 
   /* ---- Masthead ---- */
   .masthead {
-    border-bottom: 3px solid var(--color-ink);
+    background: var(--color-night);
   }
 
   .masthead .page {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     column-gap: 2rem;
@@ -261,17 +261,126 @@
 
   .masthead a {
     display: inline-flex;
-    min-height: 44px;
+    min-height: 3.5rem;
     align-items: center;
-    color: var(--color-ink);
+    color: var(--color-cream);
     text-decoration: none;
   }
 
+  .masthead :focus-visible {
+    outline-color: var(--color-gold);
+  }
+
   .masthead .nameplate {
+    font-family: var(--font-grand);
+    font-size: 1.6rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  .masthead nav {
+    display: flex;
+    align-items: center;
+    gap: clamp(1rem, 2.5vw, 2.25rem);
+  }
+
+  .masthead .menu-button {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--color-gold);
+    cursor: pointer;
     font-family: var(--font-headline);
-    font-size: 1.75rem;
+    font-size: 1.4rem;
     letter-spacing: 0.02em;
-    text-transform: uppercase;
+  }
+
+  .menu-button svg {
+    width: 1.4rem;
+    height: 1.4rem;
+    margin-top: -0.15rem;
+  }
+
+  /* ---- The menu: every page, large ---- */
+  .menu {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: color-mix(in srgb, var(--color-night) 97%, transparent);
+    color: var(--color-cream);
+  }
+
+  .menu > div {
+    position: relative;
+    max-width: 76rem;
+    min-height: 100%;
+    margin-inline: auto;
+    padding: max(1rem, env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-right)) max(2rem, env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-left));
+  }
+
+  .menu-close {
+    display: flex;
+    width: 3rem;
+    height: 3rem;
+    align-items: center;
+    justify-content: center;
+    margin: -0.4rem -0.6rem 0 auto;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .menu-close:hover {
+    background: var(--color-dusk);
+  }
+
+  .masthead .menu ul {
+    display: grid;
+    gap: 0;
+    font-family: var(--font-text);
+  }
+
+  .masthead .menu li a {
+    display: block;
+    padding-block: 0.7rem 0.8rem;
+    border-top: 1px solid color-mix(in srgb, var(--color-gold) 22%, transparent);
+  }
+
+  .menu strong {
+    display: block;
+    font-family: var(--font-grand);
+    font-size: clamp(2rem, 8.5vw, 3rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  .masthead .menu li a span {
+    display: block;
+    margin-top: 0.3rem;
+    padding: 0;
+    border: 0;
+    color: var(--color-ash);
+    font-size: 1rem;
+    letter-spacing: 0;
+    line-height: 1.35;
+  }
+
+  .menu a:hover strong,
+  .menu a[aria-current] strong {
+    color: var(--color-gold);
+  }
+
+  @media (min-width: 900px) {
+    .masthead .menu ul {
+      grid-template-columns: 1fr 1fr;
+      column-gap: 4rem;
+    }
   }
 
   .masthead ul {
@@ -295,33 +404,569 @@
     border-bottom-color: var(--color-marker);
   }
 
-  @media (max-width: 640px) {
-    .masthead .nameplate {
-      width: 100%;
-      margin-bottom: -0.35rem;
-    }
-
-    .masthead ul {
-      width: 100%;
-      justify-content: space-between;
-      gap: 0.5rem;
+  @media (max-width: 860px) {
+    .masthead nav > ul {
+      display: none;
     }
   }
 
-  /* The front page opens with his name, so the masthead doesn't say it twice. */
-  body:has([data-front]) .masthead .nameplate {
+  /* ---- The dark opening of a page that is read on cream ---- */
+  .opening {
+    background: var(--color-night);
+    color: var(--color-cream);
+    padding-block: clamp(1.75rem, 6vw, 4.5rem) clamp(2.25rem, 6vw, 4.5rem);
+  }
+
+  .opening .grand {
+    max-width: 15ch;
+    font-size: clamp(3.1rem, 12.5vw, 7.25rem);
+  }
+
+  /* ---- The story as a film ---- */
+  html:has(.film):not(.film-playing) {
+    scroll-snap-type: y proximity;
+  }
+
+  /* While it plays, the film alone decides where the page stands. */
+  html.film-playing,
+  html.film-playing body {
+    overflow-anchor: none;
+  }
+
+  body:has(.film) .masthead {
+    position: absolute;
+    z-index: 5;
+    inset: 0 0 auto;
+    border: 0;
+    background: linear-gradient(rgb(13 19 16 / 0.75), transparent);
+  }
+
+  /* The film opens with his name, so the masthead doesn't say it twice. */
+  body:has(.film) .masthead .nameplate {
+    visibility: hidden;
+  }
+
+  .film {
+    --t: 1;
+    padding-bottom: 4rem;
+  }
+
+  .scene {
+    position: relative;
+    min-height: 100svh;
+    scroll-snap-align: start;
+  }
+
+  .stage {
+    position: relative;
+    display: grid;
+    height: 100svh;
+    min-height: 34rem;
+    overflow: clip;
+  }
+
+  .film .grand {
+    font-size: clamp(3.1rem, 13vw, 8rem);
+  }
+
+  .film-page {
+    position: absolute;
+    top: 0;
+    left: 0;
+    max-width: none;
+    transform-origin: 0 0;
+    will-change: transform;
+    background: #fff;
+    box-shadow: 0 2rem 6rem rgb(0 0 0 / 0.6);
+  }
+
+  .film-words {
+    position: relative;
+    z-index: 1;
+    align-self: end;
+    padding: 5.5rem max(1.25rem, env(safe-area-inset-right)) 4.5rem max(1.25rem, env(safe-area-inset-left));
+  }
+
+  /* The dark behind the words comes in with them, so a scene begins with nothing but its picture. */
+  .film-words::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(transparent, rgb(13 19 16 / 0.94) 4.75rem, var(--color-night) 8rem);
+    content: "";
+    opacity: clamp(0, calc((var(--t) - 0.08) * 5), 1);
+  }
+
+  /* The words come in once the camera is close. */
+  .film-words > * {
+    opacity: clamp(0, calc((var(--t) - 0.34) * 6), 1);
+    transform: translateY(calc((1 - clamp(0, (var(--t) - 0.34) * 4, 1)) * 2.5rem));
+  }
+
+  .film-words > .film-when,
+  .film-words > .grand {
+    opacity: clamp(0, calc((var(--t) - 0.18) * 7), 1);
+    transform: translateY(calc((1 - clamp(0, (var(--t) - 0.18) * 5, 1)) * 2.5rem));
+  }
+
+  .film-words > p {
+    max-width: 34rem;
+    margin-top: 0.7rem;
+    font-size: 1.05rem;
+    line-height: 1.45;
+  }
+
+  .film-words > .doubt {
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+
+  .film-sources {
+    margin-top: 0.4rem;
+  }
+
+  .film-words > .film-when,
+  .film-when {
+    margin: 0 0 0.5rem;
+    color: var(--color-gold);
+    font-family: var(--font-headline);
+    font-size: 1.3rem;
+    letter-spacing: 0.03em;
+    line-height: 1.15;
+  }
+
+  .film-words .film-result {
+    color: var(--color-gold);
+    font-family: var(--font-grand);
+    font-size: clamp(2.4rem, 10vw, 5rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  .film-note {
+    max-width: 36rem;
+    margin-top: 1rem;
+    color: var(--color-ash);
+  }
+
+  .film-quiet {
+    border: 1px solid color-mix(in srgb, var(--color-cream) 45%, transparent);
+    background: rgb(13 19 16 / 0.35);
+    color: var(--color-cream);
+  }
+
+  .film-quiet:hover {
+    background: var(--color-cream);
+    color: var(--color-night);
+  }
+
+  .film-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.4rem;
+  }
+
+  /* The opening: his face, and his name as large as the screen takes. */
+  .film-face {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 66%;
+    object-fit: cover;
+    object-position: 50% 10%;
+    filter: grayscale(1) contrast(1.08);
+    transform: scale(calc(1.02 + var(--t) * 0.16));
+    transform-origin: 50% 20%;
+    mask-image: linear-gradient(#000 48%, transparent);
+  }
+
+  .film-title {
+    position: relative;
+    align-self: end;
+    padding: 0 max(1.25rem, env(safe-area-inset-right)) 4.5rem max(1.25rem, env(safe-area-inset-left));
+  }
+
+  .film-title .grand {
+    font-size: clamp(4.5rem, min(25vw, 17svh), 15rem);
+    line-height: 0.76;
+  }
+
+  .film-title em {
+    display: block;
+  }
+
+  .film-tag {
+    max-width: 30rem;
+    margin-top: clamp(1.3rem, 3.4vw, 3.4rem);
+    font-family: var(--font-grand);
+    font-size: clamp(1.4rem, 5.6vw, 2rem);
+    font-style: italic;
+    line-height: 1.15;
+  }
+
+  .film-first {
+    max-width: 30rem;
+    margin-top: 0.7rem;
+    color: var(--color-ash);
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .film-photograph {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: calc(100% - clamp(0, var(--t) * 1.6, 1) * 45%);
+    object-fit: cover;
+    object-position: 50% 12%;
+    filter: contrast(1.05);
+    mask-image: linear-gradient(#000 78%, transparent);
+  }
+
+  .film-race [data-clock] {
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .film-table {
+    width: 100%;
+    max-width: 34rem;
+    margin-top: 0.9rem;
+    border-collapse: collapse;
+  }
+
+  .film-table :is(td, th) {
+    padding: 0.4rem 0.5rem 0.35rem 0;
+    border-top: 1px solid color-mix(in srgb, var(--color-gold) 25%, transparent);
+    font-weight: 400;
+    line-height: 1.25;
+    text-align: left;
+  }
+
+  .film-table thead :is(td, th) {
+    border: 0;
+    color: var(--color-ash);
+    font-size: 0.95rem;
+  }
+
+  .film-table td {
+    font-family: var(--font-grand);
+    font-size: 1.6rem;
+    font-weight: 600;
+  }
+
+  .film-table td[data-first] {
+    color: var(--color-gold);
+  }
+
+  .film-table small {
+    display: block;
+    color: var(--color-ash);
+    font-size: 0.85rem;
+    line-height: 1.2;
+  }
+
+  .film-caption {
     display: none;
   }
 
-  /* The menu stays where it is on every other page. */
-  body:has([data-front]) .masthead .page {
-    justify-content: flex-end;
+  .film-race,
+  .film-places,
+  .film-faces,
+  .film-memories,
+  .film-end {
+    display: grid;
+    align-items: center;
+    padding-block: 4.5rem;
   }
 
-  /* On a wide screen his picture is as tall as the window allows, so the first screen also holds the buttons. */
+  /* On a phone the track comes first and the small print last, so the whole race is on one screen. */
+  .film-race > .page {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .film-race > .page > div:first-child {
+    display: contents;
+  }
+
+  .film-race .film-note {
+    order: 1;
+  }
+
+  .film-race .grand {
+    margin-bottom: 0.75rem;
+    font-size: clamp(2.6rem, 10.5vw, 6rem);
+  }
+
+  .film-picked {
+    padding-block: 5rem 3rem;
+  }
+
+  .film-picked ol {
+    display: grid;
+    gap: 2.75rem;
+    margin: 2.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .film-picked .cutting {
+    margin-bottom: 1rem;
+    transform: rotate(calc((var(--n) - 2) * 0.55deg));
+  }
+
+  .film-picked h3 {
+    font-family: var(--font-grand);
+    font-size: 2rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1;
+  }
+
+  .film-picked li > p:last-child {
+    margin-top: 0.5rem;
+    color: var(--color-ash);
+  }
+
+  .film-silence .stage {
+    place-items: center;
+    padding-inline: 1.25rem;
+    text-align: center;
+  }
+
+  .film-silence .stage > div {
+    opacity: clamp(0, calc(var(--t) * 3), 1);
+  }
+
+  .film-silence p {
+    max-width: 26rem;
+    margin: 1.25rem auto 0;
+    color: var(--color-ash);
+  }
+
+  .film-places .grand + .film-note {
+    margin-bottom: 2rem;
+  }
+
+  .film-faces ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.6rem;
+    margin: 2rem 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .film-faces img {
+    width: 100%;
+    height: 42svh;
+    border-radius: 0.25rem;
+    object-fit: cover;
+    object-position: 50% 18%;
+    transform: translateY(calc((1 - var(--t)) * (2rem + var(--n) * 2.5rem)));
+  }
+
+  .film-end > .page {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  .film-end figure {
+    display: none;
+  }
+
+  /* What the film stands on: play, where you are, every chapter, the whole screen. */
+  .film-bar {
+    position: fixed;
+    z-index: 20;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: grid;
+    grid-template-columns: auto minmax(0, auto) minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 0.75rem;
+    padding: 0.25rem max(0.75rem, env(safe-area-inset-right)) max(0.25rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
+    background: rgb(8 12 10 / 0.92);
+    color: var(--color-cream);
+  }
+
+  .film-bar button {
+    display: flex;
+    width: 2.75rem;
+    height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    color: var(--color-gold);
+    cursor: pointer;
+  }
+
+  .film-bar button:hover {
+    background: var(--color-dusk);
+  }
+
+  .film-bar svg {
+    width: 1.35rem;
+    height: 1.35rem;
+  }
+
+  .film-bar p {
+    overflow: hidden;
+    font-family: var(--font-headline);
+    font-size: 1.2rem;
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .film-bar ol {
+    display: flex;
+    gap: 3px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .film-bar li {
+    flex: 1;
+  }
+
+  .film-bar li a {
+    display: block;
+    min-width: 0;
+    min-height: 2.75rem;
+    background: linear-gradient(color-mix(in srgb, var(--color-cream) 28%, transparent), color-mix(in srgb, var(--color-cream) 28%, transparent)) no-repeat 0 50% / 100% 3px;
+  }
+
+  .film-bar li a[data-gone] {
+    background-image: linear-gradient(var(--color-gold), var(--color-gold));
+  }
+
+  .film-bar li a[aria-current] {
+    background-size: 100% 7px;
+  }
+
+  /* An iPhone can't give a page the whole screen. */
+  @supports (-webkit-touch-callout: none) {
+    .film-full {
+      display: none !important;
+    }
+  }
+
+  body:has(.film) footer {
+    padding-bottom: 4rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .scene-long {
+      height: 200svh;
+    }
+
+    .scene-long .stage {
+      position: sticky;
+      top: 0;
+    }
+
+    .film-opening {
+      height: 150svh;
+    }
+  }
+
   @media (min-width: 900px) {
-    .front-portrait {
-      width: clamp(19rem, min(36vw, (100svh - 13rem) * 0.8), 33rem);
+    .film-words {
+      align-self: center;
+      width: 42%;
+      padding: 4rem 2rem 5rem max(2rem, calc((100vw - 76rem) / 2 + 1.25rem));
+    }
+
+    .film-words::before {
+      inset: -50vh 0;
+      background: linear-gradient(90deg, var(--color-night) 82%, transparent);
+      opacity: 1;
+    }
+
+    .film .film-words .grand {
+      font-size: clamp(3.5rem, 6vw, 6.5rem);
+    }
+
+    .film-face {
+      left: 42%;
+      width: 58%;
+      height: 100%;
+      object-position: 50% 15%;
+      mask-image: linear-gradient(90deg, transparent, #000 38%);
+    }
+
+    .film-title {
+      align-self: center;
+      padding-left: max(2rem, calc((100vw - 76rem) / 2 + 1.25rem));
+    }
+
+    .film-title .grand {
+      font-size: clamp(8rem, 17vw, 17rem);
+    }
+
+    .film-photograph {
+      left: 46%;
+      width: 54%;
+      height: 100%;
+      mask-image: linear-gradient(90deg, transparent, #000 22%);
+    }
+
+    .film-caption {
+      display: block;
+      max-width: 24rem;
+      margin-top: 1.25rem;
+    }
+
+    .film-race > .page {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      align-items: center;
+      gap: 4rem;
+    }
+
+    .film-race > .page > div:first-child {
+      display: block;
+    }
+
+    .film-picked ol {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      column-gap: 2.5rem;
+    }
+
+    .film-picked li {
+      grid-column: span 2;
+    }
+
+    .film-picked li:nth-child(n + 4) {
+      grid-column: span 3;
+    }
+
+    .film-faces img {
+      height: 52svh;
+    }
+
+    .film-faces ul {
+      gap: 1.25rem;
+    }
+
+    .film-end > .page {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+    }
+
+    .film-end figure {
+      display: inline-flex;
+    }
+
+    .film-bar {
+      grid-template-columns: auto 14rem minmax(0, 1fr) auto;
     }
   }
 
@@ -516,15 +1161,6 @@
     border-bottom: 1px solid color-mix(in srgb, var(--color-gold) 35%, transparent);
   }
 
-  body:has(.premiere) .masthead a {
-    color: var(--color-cream);
-  }
-
-  body:has(.premiere) .masthead li a:hover span,
-  body:has(.premiere) .masthead li a[aria-current="page"] span {
-    border-bottom-color: var(--color-gold);
-  }
-
   body:has(.premiere) footer {
     background: #080c0a;
   }
@@ -566,19 +1202,20 @@
     background: linear-gradient(var(--color-gold), var(--color-gold)) no-repeat 0 98% / 100% 1px;
   }
 
-  .premiere .link:hover,
   .premiere .link:focus-visible {
     background-size: 100% 100%;
     color: var(--color-night);
   }
 
+  @media (hover: hover) {
+    .premiere .link:hover {
+      background-size: 100% 100%;
+      color: var(--color-night);
+    }
+  }
+
   .premiere .button-marker {
-    border-radius: 999px;
-    background: var(--color-gold);
     color: var(--color-night);
-    font-family: var(--font-text);
-    font-size: 1.05rem;
-    letter-spacing: 0;
   }
 
   .premiere .button-marker:hover {

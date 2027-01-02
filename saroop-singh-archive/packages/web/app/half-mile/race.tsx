@@ -122,24 +122,24 @@ export function Race() {
   return (
     <div id="run" className="scroll-mt-4 min-[900px]:col-start-2 min-[900px]:row-span-3 min-[900px]:row-start-1">
       <div className="flex items-end justify-between gap-4">
-        <p className="headline text-[clamp(4.5rem,min(27vw,24svh),15rem)] leading-[0.8] tabular-nums text-marker" aria-hidden="true">
+        <p data-clock className="headline text-[clamp(4.5rem,min(25vw,22svh),13rem)] lining-nums leading-[0.8] tabular-nums text-marker" aria-hidden="true">
           <span ref={time}>0:00</span><span ref={fifth} className="fifths !text-[0.35em]" />
         </p>
         <p className="gothic pb-1 text-right text-2xl sm:text-3xl" aria-hidden="true"><span ref={lap}>{"Two laps"}</span></p>
       </div>
       <svg ref={drawing} viewBox={WHOLE.join(" ")} className="mt-5 block max-h-[52svh] w-full" role="img" aria-label="An oval running track with two dots: Saroop Singh in yellow, the old record in white.">
-        <path d={track(0)} fill="none" stroke="#3a3a37" strokeWidth="76" />
+        <path d={track(0)} fill="none" stroke="#26332c" strokeWidth="76" />
         <path d={track(-38)} fill="none" stroke="#ecece9" strokeWidth="2.5" />
         <path d={track(0)} fill="none" stroke="#ecece9" strokeWidth="1.5" strokeDasharray="10 12" />
         <path d={track(38)} fill="none" stroke="#ecece9" strokeWidth="2.5" />
         <path d={`M${RIGHT},${MIDDLE + RADIUS - 42} V${MIDDLE + RADIUS + 42}`} stroke="#ecece9" strokeWidth="8" />
         <text ref={line} x={RIGHT - 14} y={MIDDLE + RADIUS - 56} textAnchor="end" fill="#ecece9" fontSize="46" className="gothic">Start and finish</text>
         <circle ref={old} cx={oldStartX} cy={oldStartY} r="15" fill="#fff" />
-        <circle ref={his} cx={startX} cy={startY} r="19" fill="#ffe53b" />
+        <circle ref={his} cx={startX} cy={startY} r="19" fill="#fcd34d" />
         {state === "done" && (
           <g>
-            <path d={`M${oldEndX.toFixed(1)},${under - 5} v10 M${oldEndX.toFixed(1)},${under} H${RIGHT} M${RIGHT},${under - 5} v10`} fill="none" stroke="#ffe53b" strokeWidth="2.5" />
-            <text x={oldEndX - 8} y={under + 8} textAnchor="end" fill="#ffe53b" fontSize="24" className="gothic">7 yards</text>
+            <path d={`M${oldEndX.toFixed(1)},${under - 5} v10 M${oldEndX.toFixed(1)},${under} H${RIGHT} M${RIGHT},${under - 5} v10`} fill="none" stroke="#fcd34d" strokeWidth="2.5" />
+            <text x={oldEndX - 8} y={under + 8} textAnchor="end" fill="#fcd34d" fontSize="24" className="gothic">7 yards</text>
           </g>
         )}
       </svg>
@@ -148,7 +148,7 @@ export function Race() {
         <li className="flex items-center gap-2"><span className="inline-block size-3.5 rounded-full bg-sheet" aria-hidden="true" /><span>The old record, 2 min 7<span className="fifths">4/5</span> sec</span></li>
       </ul>
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        <button type="button" className="button button-marker min-w-44" onClick={state === "running" ? pause : run}>
+        <button type="button" data-run="" data-running={state === "running" ? "" : undefined} className="button button-marker min-w-44" onClick={state === "running" ? pause : run}>
           {state === "running" ? "Pause" : state === "paused" ? "Carry on" : state === "done" ? "Run it again" : "Run the race"}
         </button>
         <div role="group" aria-label="Speed" className="flex">
@@ -158,14 +158,14 @@ export function Race() {
               type="button"
               aria-pressed={realTime === real}
               onClick={() => choose(real)}
-              className={`gothic min-h-[3.25rem] cursor-pointer border-2 border-sheet px-4 text-xl ${realTime === real ? "bg-sheet text-ink" : "text-sheet"} ${real ? "border-l-0" : ""}`}
+              className={`gothic min-h-[3.25rem] cursor-pointer border border-sheet px-4 text-xl ${realTime === real ? "bg-sheet text-ink" : "text-sheet"} ${real ? "rounded-r-full border-l-0 pr-5" : "rounded-l-full pl-5"}`}
             >
               {real ? "Real time" : "8 times faster"}
             </button>
           ))}
         </div>
       </div>
-      <p className="mt-5 min-h-[3.2em] max-w-[38rem]" role="status">
+      <p className="mt-5 min-h-[4.8em] max-w-[38rem] sm:min-h-[3.2em]" role="status">
         {state === "done"
           ? "Two minutes, six and four-fifths seconds. The old record is still about 7 yards short of the line."
           : realTime

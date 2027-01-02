@@ -1,10 +1,11 @@
 import Link from "next/link";
+import { pages } from "./pages";
 
 const links = [
-  ["/about", "About this archive"],
+  ...pages.map(page => [page.href, page.label] as const),
   ["/privacy", "Privacy"],
   ["/studio/memories", "Family sign-in"],
-] as const;
+];
 
 export function Footer() {
   return (
@@ -14,7 +15,7 @@ export function Footer() {
           Kept by his family. The clippings were found in NewspaperSG, the newspaper archive of Singapore&rsquo;s National
           Library.
         </p>
-        <nav aria-label="More">
+        <nav id="every-page" aria-label="Every page">
           <ul className="gothic flex flex-wrap gap-x-7 gap-y-1 text-xl">
             {links.map(([href, label]) => (
               <li key={href}>

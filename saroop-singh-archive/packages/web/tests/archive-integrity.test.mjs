@@ -11,6 +11,8 @@ const articleFiles = readdirSync(articleDir).filter(file => file.endsWith('.md')
 
 const readingPages = [
   'app/page.tsx',
+  'app/timeline/page.tsx',
+  'components/film.tsx',
   'app/half-mile/page.tsx',
   'app/half-mile/race.tsx',
   'app/articles/page.tsx',
@@ -26,6 +28,7 @@ const readingPages = [
   'app/about/page.tsx',
   'app/privacy/page.tsx',
   'components/layout/header.tsx',
+  'components/layout/pages.ts',
   'components/layout/footer.tsx',
   'components/picture-viewer.tsx',
   'components/places-map.tsx',
@@ -152,7 +155,12 @@ test('an AI version is never shown without saying so, and none of them is in his
   assert.match(viewer, /\{picture\.label\}<\/b>/);
   assert.match(viewer, /\$\{picture\.label\} of: \$\{photograph\.title\}/, 'somebody who cannot see it is told too');
   assert.match(wall, /\{picture\.label\}/);
-  for (const file of ['app/page.tsx', 'app/half-mile/page.tsx', 'app/articles/page.tsx', 'app/articles/[slug]/page.tsx']) {
+  // The film ends with three of the family's photographs, and shows the originals only.
+  const film = readFileSync(join(root, 'app/page.tsx'), 'utf8');
+  assert.match(film, /size\?\.src \|\| record\.originalImageUrl/);
+  assert.match(film, /!isPrinted\(record\) && !\/group\/i\.test\(record\.title\)/, 'the group photographs have children in them');
+  assert.doesNotMatch(film, /\.versions|\.restorations|versions\.json|photograph-versions/);
+  for (const file of ['app/timeline/page.tsx', 'app/half-mile/page.tsx', 'app/articles/page.tsx', 'app/articles/[slug]/page.tsx']) {
     assert.doesNotMatch(readFileSync(join(root, file), 'utf8'), /listPublicGalleryRecords|versions\.json|photograph-versions/);
   }
 });
@@ -169,8 +177,16 @@ test('public pages have no fake links, alerts, personal email or outside links',
 
 test('the menu is plain links that work before any script runs', () => {
   const header = readFileSync(join(root, 'components/layout/header.tsx'), 'utf8');
-  for (const path of ['/articles', '/gallery', '/remember']) assert.ok(header.includes(`"${path}"`), `the menu must link to ${path}`);
-  assert.doesNotMatch(header, /<button|createPortal|useState/);
+  const footer = readFileSync(join(root, 'components/layout/footer.tsx'), 'utf8');
+  const pages = readFileSync(join(root, 'components/layout/pages.ts'), 'utf8');
+  for (const path of ['/', '/articles', '/gallery', '/timeline', '/half-mile', '/remember', '/about']) {
+    assert.ok(pages.includes(`href: "${path}"`), `the menu must link to ${path}`);
+  }
+  // "Menu" opens over the page. Without a script it is a link to the same list at the foot of the page.
+  assert.match(header, /href="#every-page"/);
+  assert.match(footer, /id="every-page"/);
+  for (const source of [header, footer]) assert.match(source, /pages(?:\.filter\([^\n]*\))?\.map\(/);
+  assert.doesNotMatch(header, /createPortal|useState/);
 });
 
 test('IIIF derives its image body and dimensions from a canonical record', () => {
@@ -256,15 +272,17 @@ test('the story data stands on clippings that are on show', async () => {
 
 test('pages say what is not known and never bring back withdrawn claims', () => {
   const front = readFileSync(join(root, 'app/page.tsx'), 'utf8');
+  const timeline = readFileSync(join(root, 'app/timeline/page.tsx'), 'utf8');
   const race = readFileSync(join(root, 'app/half-mile/page.tsx'), 'utf8');
   const chapters = readFileSync(join(root, 'data/knowledge/chapters.ts'), 'utf8');
-  assert.match(front, /What we still don/);
-  assert.match(front, /No clipping says/);
+  assert.match(timeline, /What we still don/);
+  for (const page of [front, timeline]) assert.match(page, /No clipping says/);
+  assert.match(front, /Nobody has yet said that Saroop Singh is in any of/);
   assert.match(race, /our guess at how it looked/);
   assert.match(race, /Morning Tribune/);
   assert.doesNotMatch(chapters, /1957-/);
   assert.doesNotMatch(chapters, /olympic-games/);
-  assert.doesNotMatch(front + chapters, /family'?s? highlighter/i);
+  assert.doesNotMatch(front + timeline + chapters, /family'?s? highlighter/i);
 });
 
 test('article dates derive from their canonical catalogue filename', () => {

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { unbroken } from "@/components/clipping";
 import { life } from "@/data/knowledge/chapters";
 
@@ -20,23 +21,23 @@ export function PlacesMap() {
         viewBox="118 168 432 430"
         role="group"
         aria-label="Map of the Malay Peninsula marking Ipoh, Kuala Lumpur, Seremban and Singapore. Kuala Lumpur is filled in: every result with a place on it is from there."
-        className="block w-full bg-[#cfcfca]"
+        className="block w-full rounded bg-[#26332c]"
       >
-        <path d={coast} fill="#fff" stroke="#141414" strokeWidth="1.5" strokeLinejoin="round" />
+        <path d={coast} fill="#f6f1e8" stroke="#17241d" strokeWidth="1.5" strokeLinejoin="round" />
         {places.map(place => {
           const won = life.some(event => event.place === place.name && event.kind === "won");
           return (
             <a key={place.name} href={`#${anchor(place.name)}`} className="place" aria-label={`${place.name}: what the papers say`}>
               <rect x={place.name === "Singapore" ? place.x - 112 : place.x - 24} y={place.y - 20} width={won ? 190 : 136} height="40" fill="transparent" />
-              <circle cx={place.x} cy={place.y} r={won ? 13 : 7} fill={won ? "#ffe53b" : "#fff"} stroke="#141414" strokeWidth="3" />
+              <circle cx={place.x} cy={place.y} r={won ? 13 : 7} fill={won ? "#fcd34d" : "#fffdf8"} stroke="#17241d" strokeWidth="3" />
               <text
                 x={place.name === "Singapore" ? place.x - 16 : place.x + (won ? 22 : 16)}
                 y={place.y + 8}
                 textAnchor={place.name === "Singapore" ? "end" : "start"}
                 className="gothic"
                 fontSize={won ? 34 : 25}
-                fill="#141414"
-                stroke="#fff"
+                fill="#17241d"
+                stroke="#f6f1e8"
                 strokeWidth="5"
                 paintOrder="stroke"
               >
@@ -53,7 +54,7 @@ export function PlacesMap() {
             {life.filter(event => event.place === place.name).map(event => (
               <dd key={event.id} className="flex gap-4">
                 <span className="gothic w-10 shrink-0 py-2 text-xl">{event.year}</span>
-                <a href={`#${event.id}`} className="block min-h-11 py-2"><span className="link">{unbroken(event.headline)}</span>{event.maybe && " (maybe him)"}</a>
+                <Link href={`/timeline#${event.id}`} className="block min-h-11 py-2"><span className="link">{unbroken(event.headline)}</span>{event.maybe && " (maybe him)"}</Link>
               </dd>
             ))}
           </div>

@@ -104,7 +104,7 @@ export default async function HalfMilePage() {
           </li>
         </ol>
         <p className="mt-14 flex flex-wrap items-center gap-x-7 gap-y-3 sm:mt-20">
-          <Link className="button" href="/#railway-1937">What he did next</Link>
+          <Link className="button" href="/timeline#railway-1937">What he did next</Link>
           <Link className="gothic inline-flex min-h-11 items-center text-2xl" href="/remember"><span className="link">Add a memory</span></Link>
         </p>
       </section>

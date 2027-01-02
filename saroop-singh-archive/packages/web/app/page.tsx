@@ -1,231 +1,315 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SourceLinks, Cutting, unbroken, withFifths } from "@/components/clipping";
+import { ArchiveQr } from "@/components/archive-qr";
+import { Cutting, SourceLinks, withFifths } from "@/components/clipping";
+import { Film, type Chapter } from "@/components/film";
 import { Memories } from "@/components/memories";
 import { PlacesMap } from "@/components/places-map";
 import { ShareLink } from "@/components/share-family";
+import scans from "@/content/scans.json";
 import {
   life,
   milePhotograph,
   milePhotographCaption,
   milePhotographSlug,
   portrait,
-  portraitCaption,
   portraitSlug,
+  recordSlug,
   withThomas,
   type LifeEvent,
 } from "@/data/knowledge/chapters";
 import { getAllArticles } from "@/lib/articles";
+import { listPublicGalleryRecords } from "@/lib/public-gallery";
 import { listPublicMemories } from "@/lib/public-memories";
+import { SITE_ORIGIN } from "@/lib/site";
+import { isPrinted } from "@/lib/viewer-photographs";
 import { typeset } from "@/lib/words";
 import type { Article } from "@/types";
+import { Race } from "./half-mile/race";
 
 export const revalidate = 3600;
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
-/** How many memories the front page shows before it sends people to the rest. */
+/** How many memories the film shows before it sends people to the rest. */
 const MEMORIES_HERE = 4;
 
-/** A place on a team list: one short paragraph that ends with its clippings. */
-function BriefStop({ event, articles }: { event: LifeEvent; articles: Map<string, Article> }) {
-  const sources = event.sources.map(slug => articles.get(slug)).filter((article): article is Article => Boolean(article));
+type Scan = { width: number; height: number; name?: number[]; names?: number[][] };
+
+const chapters: Chapter[] = [
+  { id: "opening", label: "Saroop Singh" },
+  { id: "mile-1936", label: "1936, the first clipping" },
+  { id: "mile-1937", label: "1937, the mile" },
+  { id: "half-mile-1937", label: "1937, the race" },
+  { id: "record", label: "1937, the record" },
+  { id: "face", label: "1937, his picture in the paper" },
+  { id: "thomas", label: "M. Thomas" },
+  { id: "railway-1937", label: "1937, the railway sports" },
+  { id: "picked", label: "1938 to 1940" },
+  { id: "railway-1940", label: "1940, champion" },
+  { id: "silence", label: "1941 to 1948" },
+  { id: "cup-1949", label: "1949, a cup" },
+  { id: "maybe-him", label: "1953, maybe him" },
+  { id: "places", label: "The places" },
+  { id: "photographs", label: "The photographs" },
+  { id: "remembered", label: "What people remember" },
+  { id: "unfinished", label: "Your turn" },
+];
+
+const event = (id: string) => life.find(item => item.id === id) as LifeEvent;
+
+/** The newspaper within two scans that also show the library's own buttons, and his face in one of them. */
+const printed: Record<string, { paper: number[]; name?: number[] }> = {
+  [portraitSlug]: { paper: [70, 184, 425, 690], name: [205, 215, 315, 395] },
+  "1953-06-04_singapore-standard_selangor-hockey": { paper: [70, 198, 512, 410] },
+};
+
+/** A newspaper page that the film flies over, from the whole of it to his name. */
+function Page({ article, nth = 0 }: { article?: Article; nth?: number }) {
+  if (!article?.image) return null;
+  const part = printed[article.slug];
+  const scan = (scans as Record<string, Scan>)[article.image.split("/").pop() || ""];
+  const name = part?.name || scan?.names?.[nth] || scan?.name;
+  if (!scan || !name) return null;
+  const paper = part?.paper || [0, 0, scan.width, scan.height];
   return (
-    <li id={event.id} className="stop-brief scroll-mt-24">
-      <p className="gothic text-xl">{event.when}{event.place ? `, ${event.place}` : ""}</p>
-      <p className="mt-1 max-w-[38rem]">{typeset(event.text)}</p>
-      <SourceLinks articles={sources} />
-    </li>
+    // The whole scan, at its own size: the camera does the rest.
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      className="film-page"
+      src={article.image}
+      width={scan.width}
+      height={scan.height}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      data-name={name.join(",")}
+      data-paper={paper.join(",")}
+      style={part && { clipPath: `inset(${paper[1]}px ${scan.width - paper[2]}px ${scan.height - paper[3]}px ${paper[0]}px)` }}
+    />
   );
 }
 
-function Stop({ event, articles }: { event: LifeEvent; articles: Map<string, Article> }) {
-  const record = event.id === "half-mile-1937";
-  const sources = event.sources.map(slug => articles.get(slug)).filter((article): article is Article => Boolean(article));
+/** One clipping fills the screen, then what it says. */
+function ClippingScene({ step, id = step.id, title, articles, nth, children }: {
+  step: LifeEvent;
+  id?: string;
+  title: string;
+  articles: Map<string, Article>;
+  nth?: number;
+  children?: React.ReactNode;
+}) {
+  // Time for the flight, and then for reading the words aloud.
+  const seconds = 5 + Math.round(`${step.text} ${step.doubt || ""}`.split(/\s+/).length / 3);
+  const sources = step.sources.map(slug => articles.get(slug)).filter((article): article is Article => Boolean(article));
   return (
-    <li id={event.id} className={`stop scroll-mt-24 ${record ? "stop-record on-ink" : event.kind === "named" ? "stop-named" : ""}`}>
-      <div>
-        <p className="gothic text-xl">{event.when}{event.place ? `, ${event.place}` : ""}</p>
-        <h3 className={`headline mt-1 ${record ? "text-6xl sm:text-7xl" : "text-4xl sm:text-5xl"}`}>{unbroken(event.headline)}</h3>
-        {event.result && (
-          <p className={`headline mt-2 ${record ? "text-6xl text-marker sm:text-8xl" : "text-4xl"}`}>{withFifths(event.result)}</p>
-        )}
-        <p className="mt-4">{typeset(event.text)}</p>
-        {event.doubt && <p className="doubt mt-4">{typeset(event.doubt)}</p>}
-        {record && (
-          <Link href="/half-mile#run" className="button button-marker mt-6">Run the race</Link>
-        )}
+    <section id={id} className="scene scene-long" data-scene data-seconds={seconds} aria-labelledby={`${id}-title`}>
+      <div className="stage">
+        <Page article={sources[0]} nth={nth} />
+        <div className="film-words">
+          <p className="film-when">{step.when}{step.place ? `, ${step.place}` : ""}</p>
+          <h2 id={`${id}-title`} className="grand">{title}</h2>
+          {step.result && <p className="film-result">{withFifths(step.result)}</p>}
+          <p>{typeset(step.text)}</p>
+          {step.doubt && <p className="doubt">{typeset(step.doubt)}</p>}
+          {children}
+          <div className="film-sources"><SourceLinks articles={sources} /></div>
+        </div>
       </div>
-      <div className="mt-5 min-[900px]:mt-1">
-        <Link href={`/articles/${event.sources[0]}`} className="cutting"><Cutting crop={event.crop} /></Link>
-        <div className="mt-2"><SourceLinks articles={sources} /></div>
-      </div>
-    </li>
+    </section>
   );
 }
 
 export default async function HomePage() {
-  const articles = new Map((await getAllArticles()).map(article => [article.slug, article]));
-  const certain = life.filter(event => !event.maybe);
-  const years = [...new Set(certain.map(event => event.year))];
-  const memories = await listPublicMemories();
+  const [list, memories, records] = await Promise.all([getAllArticles(), listPublicMemories(), listPublicGalleryRecords()]);
+  const articles = new Map(list.map(article => [article.slug, article]));
+  const picked = life.filter(item => item.brief);
+  // Only the original photographs: the story itself never shows a version made by a program.
+  const faces = records.filter(record => !isPrinted(record) && !/group/i.test(record.title)).slice(0, 3);
+  const shown = chapters.filter(({ id }) => (id !== "photographs" || faces.length > 0) && (id !== "remembered" || memories.length > 0));
 
   return (
-    <main data-front>
-      <section className="page grid grid-cols-[minmax(0,1.62fr)_minmax(0,1fr)] gap-x-4 gap-y-6 pb-14 pt-6 min-[900px]:grid-cols-[minmax(0,1fr)_auto] min-[900px]:grid-rows-[auto_1fr] min-[900px]:gap-x-14 min-[900px]:pt-8">
-        <h1 className="headline text-[clamp(4.5rem,24vw,11rem)] uppercase leading-[0.8] min-[900px]:text-[clamp(6rem,min(20vw,(100svh-26rem)/1.6),19rem)]">
-          Saroop <span className="marked marked-now">Singh</span>
-        </h1>
-        {/* His face stands beside his name on a phone too, so it is on the first screen. */}
-        <Link href={`/articles/${portraitSlug}`} className="front-portrait block min-[900px]:row-span-2">
+    <Film chapters={shown}>
+      <section id="opening" className="scene scene-long film-opening" data-scene data-seconds="5">
+        <div className="stage">
           {/* The first picture on the page: fetched at once. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="halftone" src={portrait.src} width={portrait.width} height={portrait.height} alt={portrait.reads} fetchPriority="high" />
-          <span className="hidden bg-sheet p-3 min-[900px]:block"><Cutting crop={portraitCaption} /></span>
-          <span className="gothic mt-2 block text-base leading-tight text-lead min-[900px]:text-lg">The Straits Times, 19 July 1937<span className="hidden min-[900px]:inline">, page 15</span></span>
-        </Link>
-        <div className="col-span-2 min-[900px]:col-span-1">
-          <p className="max-w-[34rem] text-xl leading-normal sm:text-2xl sm:leading-normal">
-            He ran for Selangor, the state around Kuala Lumpur, in the 1930s. In 1937 he broke its record for the half-mile,
-            about 800 metres, by one second. His time was {withFifths("2 min 6 4/5 sec")}. His family keeps his story here,
-            told from the newspapers that printed his name.
-          </p>
-          <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-3">
-            <Link href="/half-mile#run" className="button button-marker">Run the race</Link>
-            <a href="#life" className="gothic inline-flex min-h-11 items-center text-2xl"><span className="link">Read his story</span></a>
+          <img className="film-face" src={portrait.src} width={portrait.width} height={portrait.height} alt={portrait.reads} fetchPriority="high" />
+          <div className="film-title">
+            <h1 className="grand">Saroop <em>Singh</em></h1>
+            <p className="film-tag">A runner in the record. A family memory.</p>
+            <p className="film-first">
+              He ran for Selangor, the state around Kuala Lumpur. In July 1937 he broke its record for the half-mile, about
+              800 metres, in {withFifths("2 min 6 4/5 sec")}.
+            </p>
+            <p className="film-buttons">
+              <a href="#mile-1936" data-play className="button button-marker">Play his story</a>
+              <Link href="/gallery" className="button film-quiet">Photographs</Link>
+            </p>
           </div>
         </div>
       </section>
 
-      <section id="life" className="page scroll-mt-4 border-t-[3px] border-ink pt-8" aria-labelledby="life-heading">
-        <h2 id="life-heading" className="headline max-w-4xl text-5xl sm:text-7xl">What the papers said, year by year</h2>
-        <p className="mt-4 max-w-[38rem]">
-          Tap any piece to read the whole clipping. The yellow marks come from the newspaper library&rsquo;s website, which
-          highlights the words you search for.
-        </p>
-        <nav aria-label="Years" className="mt-5">
-          <ul className="gothic flex flex-wrap gap-x-6 text-3xl">
-            {years.map(year => (
-              <li key={year}><a href={`#year-${year}`} className="inline-flex min-h-11 items-center"><span className="link">{year}</span></a></li>
-            ))}
-            <li><a href="#maybe-him" className="inline-flex min-h-11 items-center"><span className="link">Maybe him</span></a></li>
-          </ul>
-        </nav>
-        <div className="life mt-8">
-          <div className="lane" aria-hidden="true"><span className="runner" /></div>
-          <ol className="life-years">
-            {years.map(year => (
-              <li key={year} id={`year-${year}`}>
-                <h3 className="year-label">{year}</h3>
-                <ol>
-                  {year === 1938 && (
-                    <li className="pb-4 pt-5">
-                      <p className="max-w-[34rem]">For the next twenty months he was picked again and again. These clippings are team lists, printed before each race, so we don&rsquo;t know how he finished.</p>
-                    </li>
-                  )}
-                  {certain.filter(event => event.year === year).map(event =>
-                    event.brief ? <BriefStop key={event.id} event={event} articles={articles} /> : <Stop key={event.id} event={event} articles={articles} />,
-                  )}
-                  {year === 1940 && (
-                    <li className="pb-24 pt-10 min-[900px]:pb-40">
-                      <p className="headline text-4xl text-lead sm:text-5xl">1941 to 1948</p>
-                      <p className="mt-2 max-w-[34rem]">Nothing. The archive holds no clipping from these eight years. If you know where he was, <Link className="link" href="/remember">please tell us</Link>.</p>
-                    </li>
-                  )}
-                </ol>
-              </li>
-            ))}
-            <li id="maybe-him">
-              <h3 className="year-label">Maybe him</h3>
-              <ol>{life.filter(event => event.maybe).map(event => <Stop key={event.id} event={event} articles={articles} />)}</ol>
-            </li>
-          </ol>
+      <ClippingScene step={event("mile-1936")} title="A name enters the record." articles={articles} />
+      <ClippingScene step={event("mile-1937")} title="First in the mile." articles={articles} />
+
+      <section id="half-mile-1937" className="scene film-race" data-scene data-seconds="18" aria-labelledby="race-title">
+        <div className="page">
+          <div>
+            <p className="film-when">{event("half-mile-1937").when}, Kuala Lumpur</p>
+            <h2 id="race-title" className="grand">Two laps against the old record.</h2>
+            <p className="film-note">
+              Fauja Singh held it, at {withFifths("2 min 7 4/5 sec")}. The papers give only the finishing times, so we spread
+              each one evenly over a 440-yard track. <Link className="link" href="/half-mile">How four papers told it</Link>
+            </p>
+          </div>
+          <Race />
         </div>
-        <p className="pb-12 pt-8 sm:pb-20"><Link className="button" href="/articles">See all {articles.size} clippings</Link></p>
       </section>
 
-      <section className="page border-t-[3px] border-ink py-12 sm:py-20" aria-labelledby="thomas-heading">
-        <h2 id="thomas-heading" className="headline text-5xl sm:text-7xl">Saroop Singh and M. Thomas</h2>
-        <div className="mt-6 grid gap-9 min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] min-[900px]:items-start min-[900px]:gap-16">
-          <Link href={`/articles/${milePhotographSlug}`} className="block max-w-[32rem] min-[900px]:max-w-none">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="halftone" src={milePhotograph.src} width={milePhotograph.width} height={milePhotograph.height} alt={milePhotograph.reads} loading="lazy" decoding="async" />
-            <span className="block bg-sheet p-3"><Cutting crop={milePhotographCaption} /></span>
-            <span className="mt-2 block text-base text-lead">Saroop Singh is on the right, number 48.</span>
-          </Link>
-          <div>
-            <p className="max-w-[34rem]">
-              Thomas won the first race we have, and Saroop Singh came third. A year later, in the record half-mile, it was the
-              other way round.
+      <ClippingScene step={{ ...event("half-mile-1937"), text: "Saroop Singh beat it by one second, and the Straits Times said it was the only record broken at the meeting. It liked how he ran too: “a beautifully easy action and an effortless stride with plenty in reserve at the finish.”", sources: [recordSlug] }} id="record" title="The record." articles={articles} />
+
+      <section id="face" className="scene scene-long" data-scene data-seconds="8" aria-labelledby="face-title">
+        <div className="stage">
+          <Page article={articles.get(portraitSlug)} />
+          <div className="film-words">
+            <p className="film-when">Monday 19 July 1937</p>
+            <h2 id="face-title" className="grand">His face in the paper.</h2>
+            <p>
+              The Straits Times printed his photograph. He wears the vest of the V.I.O.B.A., the Victoria Institution Old
+              Boys&rsquo; Association.
             </p>
-            <table className="places-table mt-7">
-              <thead>
-                <tr><td /><th scope="col">Saroop Singh</th><th scope="col">M. Thomas</th></tr>
-              </thead>
+            <SourceLinks articles={[articles.get(portraitSlug)].filter((article): article is Article => Boolean(article))} />
+          </div>
+        </div>
+      </section>
+
+      <section id="thomas" className="scene scene-long" data-scene data-seconds="10" aria-labelledby="thomas-title">
+        <div className="stage">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="film-photograph" src={milePhotograph.src} width={milePhotograph.width} height={milePhotograph.height} alt={milePhotograph.reads} loading="lazy" decoding="async" />
+          <div className="film-words">
+            <p className="film-when">Number 48 and number 57</p>
+            <h2 id="thomas-title" className="grand">Thomas won. Then it was his turn.</h2>
+            <table className="film-table">
+              <thead><tr><td /><th scope="col">Saroop Singh</th><th scope="col">M. Thomas</th></tr></thead>
               <tbody>
                 {withThomas.map(meeting => (
                   <tr key={meeting.source}>
-                    <th scope="row">
-                      <Link href={`/articles/${meeting.source}`}><span className="link">{meeting.race}</span></Link>
-                      <span className="block text-lg text-lead">{meeting.when}</span>
-                    </th>
-                    {[meeting.his, meeting.thomas].map((place, index) => (
-                      <td key={index}><span className={place === 1 ? "marked" : ""}>{["", "1st", "2nd", "3rd"][place]}</span></td>
-                    ))}
+                    <th scope="row"><Link href={`/articles/${meeting.source}`}><span className="link">{meeting.race}</span></Link> <small>{meeting.when}</small></th>
+                    {[meeting.his, meeting.thomas].map((place, index) => <td key={index} data-first={place === 1 ? "" : undefined}>{["", "1st", "2nd", "3rd"][place]}</td>)}
                   </tr>
                 ))}
               </tbody>
             </table>
-            <p className="mt-7 max-w-[34rem]">
-              They were on the same side too. The papers name them both for the Selangor Harriers{" "}
-              <a className="link" href="#cross-country-1939">in 1939</a> and <a className="link" href="#ipoh-1940">in 1940</a>.
-            </p>
-            <p className="doubt mt-5 max-w-[34rem]">The papers print only the name. We take every M. Thomas to be the same man.</p>
+            <p className="doubt">The papers print only the name. We take every M. Thomas to be the same man.</p>
+            <Link href={`/articles/${milePhotographSlug}`} className="film-caption"><Cutting crop={milePhotographCaption} /></Link>
           </div>
         </div>
       </section>
 
-      <section className="page border-t-[3px] border-ink py-12 sm:py-20" aria-labelledby="map-heading">
-        <h2 id="map-heading" className="headline text-5xl sm:text-7xl">The places in his story</h2>
-        <p className="mb-8 mt-4 max-w-[38rem]">
-          When a result says where he ran, it was in Kuala Lumpur. He was also picked for races at Seremban and Ipoh. The
-          Singapore tour of 1949 may have been another man. Tap a place to see what happened there.
-        </p>
-        <PlacesMap />
+      <ClippingScene step={event("railway-1937")} title="First in the mile and the quarter-mile." articles={articles} />
+
+      <section id="picked" className="scene film-picked" data-scene data-seconds="12" aria-labelledby="picked-title">
+        <div className="page">
+          <p className="film-when">1938 to 1940</p>
+          <h2 id="picked-title" className="grand">Picked again and again.</h2>
+          <p className="film-note">These are team lists, printed before each race, so we don&rsquo;t know how he finished.</p>
+          <ol>
+            {picked.map((item, index) => (
+              <li key={item.id} id={item.id} style={{ "--n": index } as React.CSSProperties}>
+                <Link href={`/articles/${item.sources[0]}`} className="cutting"><Cutting crop={item.crop} /></Link>
+                <p className="film-when">{item.when}{item.place ? `, ${item.place}` : ""}</p>
+                <h3>{item.headline}</h3>
+                <p>{typeset(item.text)}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
       </section>
 
-      {memories.length > 0 && (
-        <section className="page border-t-[3px] border-ink py-12 sm:py-20" aria-labelledby="remembered-heading">
-          <h2 id="remembered-heading" className="headline text-5xl sm:text-7xl">What people remember</h2>
-          <p className="mt-4 max-w-[38rem]">These are memories, sent to the family in each person&rsquo;s own words.</p>
-          <Memories memories={memories.slice(0, MEMORIES_HERE)} short />
-          <p className="mt-9"><Link className="button" href="/remember#remembered">{memories.length > MEMORIES_HERE ? `Read all ${memories.length} memories` : "Read them in full"}</Link></p>
+      <ClippingScene step={event("railway-1940")} title="Champion of the railway sports." articles={articles} />
+
+      <section id="silence" className="scene scene-long film-silence" data-scene data-seconds="6" aria-labelledby="silence-title">
+        <div className="stage">
+          <div>
+            <h2 id="silence-title" className="grand">1941 to 1948</h2>
+            <p>Nothing. The archive holds no clipping from these eight years. If you know where he was, <Link className="link" href="/remember">please tell us</Link>.</p>
+          </div>
+        </div>
+      </section>
+
+      <ClippingScene step={event("cup-1949")} title="A cup for the women." articles={articles} />
+      <ClippingScene step={event("hockey-1953")} id="maybe-him" title="Is this him, playing hockey?" articles={articles}>
+        <p id="tour-1949"><Link id="hockey-1953" className="link" href="/timeline#tour-1949">He may also be on a list for Singapore, Christmas 1949</Link></p>
+      </ClippingScene>
+
+      <section id="places" className="scene film-places" data-scene data-seconds="10" aria-labelledby="places-title">
+        <div className="page">
+          <h2 id="places-title" className="grand">Across Malaya.</h2>
+          <p className="film-note">
+            When a result says where he ran, it was in Kuala Lumpur. He was also picked for races at Seremban and Ipoh. The
+            Singapore tour of 1949 may have been another man.
+          </p>
+          <PlacesMap />
+        </div>
+      </section>
+
+      {faces.length > 0 && (
+        <section id="photographs" className="scene film-faces" data-scene data-seconds="9" aria-labelledby="faces-title">
+          <div className="page">
+            <h2 id="faces-title" className="grand">Not everything unknown is lost.</h2>
+            <p className="film-note">
+              These came down through the family without names or dates. Nobody has yet said that Saroop Singh is in any of
+              them.
+            </p>
+            <ul>
+              {faces.map((record, index) => {
+                const size = record.display?.find(item => item.width >= 600) || record.display?.at(-1);
+                return (
+                  <li key={record.id} style={{ "--n": index } as React.CSSProperties}>
+                    <Link href={`/gallery/${record.id}`}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={size?.src || record.originalImageUrl} width={size?.width} height={size?.height} alt={record.title} loading="lazy" decoding="async" />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+            <p><Link href="/gallery" className="button button-marker">Open the photographs</Link></p>
+          </div>
         </section>
       )}
 
-      <section className="on-ink bg-ink text-sheet" aria-labelledby="unknown-heading">
-        <div className="page grid gap-12 py-12 sm:py-20 min-[900px]:grid-cols-2 min-[900px]:gap-16">
-          <div>
-            <h2 id="unknown-heading" className="headline text-5xl sm:text-7xl">What we still don&rsquo;t know</h2>
-            <ul className="mt-6 space-y-5">
-              <li>Whether he ran for the Malayan title in 1937.</li>
-              <li>When the photograph of him with M. Thomas was taken.</li>
-              <li>Where he was born, and when he died. No clipping says.</li>
-              <li>What his work on the railway was.</li>
-              <li>Who the people in <Link className="link" href="/gallery">the family&rsquo;s photographs</Link> are.</li>
-            </ul>
+      {memories.length > 0 && (
+        <section id="remembered" className="scene film-memories" data-scene data-seconds="12" aria-labelledby="remembered-title">
+          <div className="page">
+            <h2 id="remembered-title" className="grand">What people remember.</h2>
+            <p className="film-note">These are memories, sent to the family in each person&rsquo;s own words.</p>
+            <Memories memories={memories.slice(0, MEMORIES_HERE)} short />
+            <p className="mt-9"><Link className="button button-marker" href="/remember#remembered">{memories.length > MEMORIES_HERE ? `Read all ${memories.length} memories` : "Read them in full"}</Link></p>
           </div>
+        </section>
+      )}
+
+      <section id="unfinished" className="scene film-end" data-scene data-seconds="8" aria-labelledby="end-title">
+        <div className="page">
           <div>
-            <h2 className="headline text-5xl sm:text-7xl">Did you know him, or hear about him?</h2>
-            <p className="mt-6 max-w-[34rem]">One line is enough. It goes to the family first, and nothing appears here until they have read it.</p>
-            <Link href="/remember" className="button button-marker mt-6">Add a memory</Link>
-            <p className="mt-9 max-w-[34rem]">Never met him? Send this to someone who did.</p>
-            <p className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
-              <ShareLink path="/" label="Send his story" className="button bg-sheet text-ink hover:bg-marker" text="Saroop Singh set the Selangor half-mile record in Kuala Lumpur in 1937. His family is collecting what people remember of him." />
+            <h2 id="end-title" className="grand">Who can you return a name to?</h2>
+            <p className="film-note">
+              No clipping says where he was born or when he died, what his work on the railway was, or{" "}
+              <Link id="malayan-1937" className="link" href="/timeline#malayan-1937">whether he ran for the Malayan title</Link> in 1937. One line from you is enough. It goes to the family first, and nothing appears here
+              until they have read it.
             </p>
+            <p className="film-buttons">
+              <Link href="/remember" className="button button-marker">Add a memory</Link>
+              <ShareLink path="/" label="Send his story" className="button film-quiet" text="Saroop Singh set the Selangor half-mile record in Kuala Lumpur in 1937. His family is collecting what people remember of him." />
+            </p>
+            <p className="film-note"><Link className="link" href="/timeline">Every step with its clippings</Link></p>
           </div>
+          <div className="hidden min-[900px]:block"><ArchiveQr value={`${SITE_ORIGIN}/remember`} label="Scan to add a memory from a phone" size={200} /></div>
         </div>
       </section>
-    </main>
+    </Film>
   );
 }

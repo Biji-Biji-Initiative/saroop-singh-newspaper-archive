@@ -1,6 +1,6 @@
 import { permanentRedirect } from "next/navigation";
 
-/** The story is the front page now. */
+/** The story is the film on the front page. */
 export default function StoryPage() {
-  permanentRedirect("/#life");
+  permanentRedirect("/");
 }

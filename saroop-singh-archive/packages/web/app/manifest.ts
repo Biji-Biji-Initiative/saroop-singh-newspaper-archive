@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Saroop Singh's story, told from the newspaper clippings that name him.",
     start_url: "/",
     display: "standalone",
-    background_color: "#ecece9",
-    theme_color: "#ecece9",
+    background_color: "#0d1310",
+    theme_color: "#0d1310",
     icons: [{ src: "/favicon.svg", sizes: "any", type: "image/svg+xml" }],
   };
 }
