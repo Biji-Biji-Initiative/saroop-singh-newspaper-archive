@@ -30,6 +30,8 @@ const nextConfig: NextConfig = {
         destination: "https://saroop.mereka.dev/:path*",
         permanent: true,
       },
+      // The family's page for restoring a photograph is part of their studio now.
+      { source: "/restore", destination: "/studio", permanent: true },
     ];
   },
   async headers() {

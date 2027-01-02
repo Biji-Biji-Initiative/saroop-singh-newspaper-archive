@@ -3,6 +3,7 @@ import { getDb } from "@/db";
 import { archiveEvents, archiveImages, restorationRuns } from "@/db/schema";
 import { bucket, detectSafeRaster, readSafeRasterDimensions, sha256Hex } from "@/lib/archive-server";
 import { requireArchiveAdmin } from "@/lib/archive-auth";
+import { cataloguedVersion } from "@/lib/photograph-versions";
 import { hasTrustedArchiveOrigin } from "@/lib/request-origin";
 
 export const runtime = "nodejs";
@@ -32,6 +33,7 @@ export async function GET() {
       .filter(run => run.imageId === image.id)
       .map(run => ({
         ...run,
+        name: cataloguedVersion(run.outputSha256)?.name,
         outputUrl: run.outputKey
           ? `/api/media/${encodeURIComponent(run.outputKey)}`
           : null,

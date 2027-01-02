@@ -12,9 +12,9 @@ export function RestorationCompare({ originalUrl, studyUrl, title, studyLabel = 
     <div className={className}>
       <div className="relative aspect-[4/3] touch-pan-y overflow-hidden bg-ink focus-within:outline-4 focus-within:outline-offset-4 focus-within:outline-marker">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={originalUrl} alt={`${title}: ${sourceLabel.toLowerCase()}`} className="absolute inset-0 size-full select-none object-contain" draggable={false} />
+        <img src={originalUrl} loading="lazy" decoding="async" alt={`${title}: ${sourceLabel.toLowerCase()}`} className="absolute inset-0 size-full select-none object-contain" draggable={false} />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={studyUrl} alt={`${title}: ${studyLabel}`} className="absolute inset-0 size-full select-none object-contain" style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }} draggable={false} />
+        <img src={studyUrl} loading="lazy" decoding="async" alt={`${title}: ${studyLabel}`} className="absolute inset-0 size-full select-none object-contain" style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }} draggable={false} />
         {position > 3 && <span className="gothic pointer-events-none absolute left-0 top-0 bg-marker px-3 py-1 text-lg text-ink">{studyLabel}</span>}
         {position < 97 && <span className="gothic pointer-events-none absolute right-0 top-0 bg-sheet px-3 py-1 text-lg text-ink">{sourceLabel}</span>}
         {position > 0 && position < 100 && (

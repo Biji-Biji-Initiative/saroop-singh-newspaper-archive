@@ -1,5 +1,6 @@
 import { clippingOf, displaySizes, headingOf, namesOf, severalPeople, whichIsHe, writtenAbout, type DisplaySize } from "@/lib/photograph-display";
 import { cataloguedVersion, versionStory } from "@/lib/photograph-versions";
+import { hasKnownChildren } from "@/lib/restoration-contract";
 import type { PublicGalleryRecord } from "@/lib/public-gallery";
 
 /** One picture in a photograph's column: the original first, then every version made of it. */
@@ -11,8 +12,6 @@ export type ViewerPicture = {
   label: string;
   story: string;
   instructions: string | null;
-  /** One to five, or null when the family hasn't said. */
-  rating: number | null;
   thumb: string;
   src: string;
   srcSet?: string;
@@ -28,6 +27,8 @@ export type ViewerPhotograph = {
   line: string;
   printed: boolean;
   unnamed: boolean;
+  /** Whether the signed-in family may have an AI version made of it. */
+  mayMake: boolean;
   clipping: string | null;
   tags: string[];
   pictures: ViewerPicture[];
@@ -86,6 +87,7 @@ export function forViewer(record: PublicGalleryRecord): ViewerPhotograph {
     line: lineFor(record),
     printed,
     unnamed: !printed && !namesOf(record) && !writtenAbout(record).people,
+    mayMake: !hasKnownChildren(record.original.sha256),
     clipping: clippingOf(record.original.sha256),
     tags: record.tags,
     pictures: [
@@ -96,7 +98,6 @@ export function forViewer(record: PublicGalleryRecord): ViewerPhotograph {
         label: printed ? "From the newspaper" : record.sourceProvenance.startsWith("derived crop") ? "Cut from a larger photograph" : "The family’s photograph",
         story: "This is the real one. Nothing in it has been redrawn.",
         instructions: null,
-        rating: null,
         ...files(sizes, record.originalImageUrl),
         width,
         height,
@@ -111,7 +112,6 @@ export function forViewer(record: PublicGalleryRecord): ViewerPhotograph {
           label: study.label,
           story: versionStory(study.outputSha256, study.model),
           instructions: version?.prompt || null,
-          rating: study.familyRating,
           ...files(study.display, study.url),
           width: version?.width || width,
           height: version?.height || height,

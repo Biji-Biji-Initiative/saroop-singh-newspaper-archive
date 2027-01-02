@@ -139,6 +139,7 @@ test("old addresses lead somewhere useful and unknown ones say so", async () => 
   const visit = path => fetch(`${origin}${path}`, { redirect: "manual" });
   const moved = {
     "/story": "/",
+    "/restore": "/studio",
     "/articles/1957-07-15_straits-times_sikh-runners-state-record-half-mile":
       "/articles/1937-07-19_straits-times_selangor-athletic-championships-full-page",
   };
@@ -504,6 +505,12 @@ test("persists private family workflows behind signed Studio and AI consent gate
   });
   for (const unclear of [undefined, false, "yes"]) assert.equal((await askStudio(unclear)).status, 409);
   assert.equal((await askStudio(true)).status, 503);
+  const otherCompany = await fetch(`${origin}/api/studio/restore`, {
+    method: "POST",
+    headers: { ...automationHeaders, origin: publicOrigin, "content-type": "application/json" },
+    body: JSON.stringify({ imageId: publishedSourceId, model: "gemini-3-pro-image", noChildren: true }),
+  });
+  assert.equal(otherCompany.status, 400);
 
   const version = await fetch(`${origin}/version.json`);
   assert.equal(version.status, 200);

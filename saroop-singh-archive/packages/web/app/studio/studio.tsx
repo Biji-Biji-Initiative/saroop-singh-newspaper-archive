@@ -2,12 +2,15 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { FamilyStudyMaker, recipes } from "@/components/family-study-maker";
 import { RestorationCompare } from "@/components/restoration-compare";
 import { displayUrl } from "@/lib/photograph-display";
-import { buildRestorationPrompt, hasKnownChildren, RESTORATION_MODELS, type RestorationRecipe } from "@/lib/restoration-contract";
+import type { RestorationRecipe } from "@/lib/restoration-contract";
 
 type Version = {
   id: string;
+  /** What the versions of 2025 are called on the site. */
+  name?: string;
   model: string;
   recipe: string;
   prompt: string;
@@ -45,14 +48,7 @@ type Photograph = {
   runs: Version[];
 };
 
-const PROGRAM = "gpt-image-2.6-sunburst" as const;
-
-const kinds: { id: RestorationRecipe; name: string; made: string; note: string }[] = [
-  { id: "conservative", name: "Clean it", made: "Cleaned", note: "Takes off dust and light scratches, and brings back faded greys." },
-  { id: "structural", name: "Repair the damage", made: "Repaired", note: "Fills in tears, creases and missing paper. What it fills in is a guess." },
-  { id: "colourResearch", name: "Add colour", made: "Coloured", note: "Every colour is a guess. Nobody knows the real ones." },
-];
-const made = (version: Version) => kinds.find(kind => kind.id === version.recipe)?.made || "An older version";
+const made = (version: Version) => version.name || recipes.find(recipe => recipe.id === version.recipe)?.made || "An older version";
 
 const where: Record<string, string> = {
   submitted: "Sent in, waiting for you",
@@ -66,6 +62,8 @@ const asked: Record<string, string> = {
   "repair-damage": "They asked for the damage to be repaired.",
   "explore-colour": "They asked for a version in colour.",
 };
+
+const wishes: Record<string, RestorationRecipe> = { "clean-preserve": "conservative", "repair-damage": "structural", "explore-colour": "colourResearch" };
 
 /** The small copy when we have one, so a phone doesn't load every full scan. */
 const picture = (photograph: Photograph, width: number) =>
@@ -109,10 +107,9 @@ export function Studio({ displayName, initialImageId, commissioning = false, can
   const [edited, setEdited] = useState(false);
   const [mayShow, setMayShow] = useState(false);
   const [compared, setCompared] = useState<Record<string, boolean>>({});
-  const [kind, setKind] = useState<RestorationRecipe>("conservative");
-  const [facts, setFacts] = useState("");
   const [agreement, setAgreement] = useState("");
-  const [noChildren, setNoChildren] = useState(false);
+  const [versionsOpen, setVersionsOpen] = useState(false);
+  const [newest, setNewest] = useState("");
   const scrolled = useRef(false);
   const chosen = photographs?.find(photograph => photograph.id === chosenId);
 
@@ -135,14 +132,19 @@ export function Studio({ displayName, initialImageId, commissioning = false, can
     document.getElementById(commissioning ? "new-render" : "photograph")?.scrollIntoView();
   }, [commissioning, initialImageId, photographs]);
 
+  // A new version has just joined the list: go to it.
+  useEffect(() => { if (newest) document.getElementById(`version-${newest}`)?.scrollIntoView(); }, [newest]);
+
+  // The photographs on the site offer the maker only on a device where the family has signed in.
+  useEffect(() => { try { window.localStorage.setItem("family-device", "yes"); } catch { /* The button just stays away. */ } }, []);
+
   function choose(id: string) {
     setChosenId(id);
+    setVersionsOpen(false);
     setEdited(false);
     setMayShow(false);
     setCompared({});
-    setFacts("");
     setAgreement("");
-    setNoChildren(false);
     setSaid(null);
     requestAnimationFrame(() => {
       document.getElementById("photograph")?.scrollIntoView();
@@ -218,11 +220,11 @@ export function Studio({ displayName, initialImageId, commissioning = false, can
     send("show", "Taking it off", "It is off the site. The family still has it here.", "/api/studio/publish", "POST", { imageId: photograph.id, publish: false });
   }
 
-  async function make(photograph: Photograph) {
-    if (!noChildren) return setSaid({ where: "make", text: "Tick the box first.", wrong: true });
-    await send("make", "Making it. This takes about a minute, so please keep the page open.", "It is ready, above. Compare it with the original before you decide anything.", "/api/studio/restore", "POST", {
-      imageId: photograph.id, model: PROGRAM, recipe: kind, notes: facts, noChildren,
-    });
+  async function showNew(id: string) {
+    await load();
+    setSaid({ where: id, text: "It is ready. Compare it with the original before you decide anything." });
+    setVersionsOpen(true);
+    setNewest(id);
   }
 
   const arrange = (version: Version, change: { rating?: number | null; rank?: number; visibility?: "visible" | "hidden" }, done: string) =>
@@ -241,7 +243,7 @@ export function Studio({ displayName, initialImageId, commissioning = false, can
       );
     }
     return (
-      <li key={version.id} className="border-t-2 border-rule pt-5">
+      <li key={version.id} id={`version-${version.id}`} className="scroll-mt-4 border-t-2 border-rule pt-5">
         <h4 className="headline text-3xl">{made(version)}</h4>
         <p className="mt-1 text-base text-lead">Made by {version.model}. {onSite ? hidden ? "Hidden from the site." : "On the site, with the AI versions." : "Only the family can see it."}</p>
         <RestorationCompare originalUrl={photograph.originalUrl} studyUrl={version.outputUrl} title={photograph.title} studyLabel="AI version" className="mt-4 max-w-2xl" />
@@ -356,12 +358,7 @@ export function Studio({ displayName, initialImageId, commissioning = false, can
         <Answer said={said} at="show" />
 
         {!undecided && (
-          <details id="new-render" className="mt-12 scroll-mt-4" open={commissioning && photograph.id === initialImageId}>
-            <summary className={`${quiet} cursor-pointer`}>AI versions{photograph.runs.length > 0 && `, ${photograph.runs.length}`}</summary>
-            <p className="mt-5 max-w-[38rem]">
-              A program can guess at a cleaner or coloured picture. The guess is not a photograph, and it can change a face. The original is never touched, and the site always says which is which.
-            </p>
-            {photograph.runs.length > 0 && <ul className="mt-8 space-y-12">{photograph.runs.map(version => versionOf(photograph, version))}</ul>}
+          <>
             {sentIn && (
               <div className="mt-10 max-w-2xl">
                 <h4 className="headline text-3xl">{noAi ? "The sender has not agreed to AI" : "The sender agreed to AI"}</h4>
@@ -383,44 +380,22 @@ export function Studio({ displayName, initialImageId, commissioning = false, can
               </div>
             )}
             {!noAi && (
-              <div className="mt-10 max-w-2xl">
-                <h4 className="headline text-3xl">Make a new one</h4>
-                {hasKnownChildren(photograph.originalSha256) ? (
-                  <p className="mt-3">There are children in this photograph, so it isn&rsquo;t sent to an AI service.</p>
-                ) : canMakeVersions ? (
-                  <>
-                    <fieldset className="mt-4 space-y-3">
-                      <legend className="sr-only">What the program should do</legend>
-                      {kinds.map(option => (
-                        <label key={option.id} className="flex cursor-pointer items-start gap-3">
-                          <input type="radio" name="kind" className="mt-1.5 size-6 shrink-0 accent-ink" checked={kind === option.id} onChange={() => setKind(option.id)} />
-                          <span><strong>{option.name}.</strong> {option.note}</span>
-                        </label>
-                      ))}
-                    </fieldset>
-                    <label className="gothic mt-6 block text-2xl" htmlFor="facts">Anything it should know (optional)</label>
-                    <textarea id="facts" rows={2} className="field mt-1 resize-y" value={facts} onChange={event => setFacts(event.target.value)} aria-describedby="facts-hint" />
-                    <p id="facts-hint" className="mt-1 text-base text-lead">Only what you are sure of, such as “keep the writing in the corner”.</p>
-                    <label className="mt-5 flex cursor-pointer items-start gap-3">
-                      <input type="checkbox" className="mt-1.5 size-6 shrink-0 accent-ink" checked={noChildren} onChange={event => setNoChildren(event.target.checked)} />
-                      <span>There is no child in this photograph. If there is, it may not be sent.</span>
-                    </label>
-                    <button type="button" className="button mt-5" disabled={busy} onClick={() => make(photograph)}>Make an AI version</button>
-                    <Answer said={said} at="make" />
-                    <p className="mt-4 text-base text-lead">
-                      This sends the photograph to OpenAI, whose program {RESTORATION_MODELS[PROGRAM].label} makes the picture. Nothing goes on the site until you put it there.
-                    </p>
-                    <details className="mt-3">
-                      <summary className="cursor-pointer"><span className="link">Read the exact instructions first</span></summary>
-                      <p className="mt-3 whitespace-pre-line bg-sheet p-4 text-base">{buildRestorationPrompt(kind, facts, RESTORATION_MODELS[PROGRAM].apiModel)}</p>
-                    </details>
-                  </>
-                ) : (
-                  <p className="mt-3">This is switched off at the moment.</p>
-                )}
-              </div>
+              <FamilyStudyMaker
+                key={photograph.id}
+                photograph={{ id: photograph.id, title: photograph.title, picture: picture(photograph, 960), originalSha256: photograph.originalSha256, runs: photograph.runs }}
+                wished={wishes[photograph.restorationPreference || ""]}
+                canMake={canMakeVersions}
+                onMade={showNew}
+              />
             )}
-          </details>
+            {photograph.runs.length > 0 && (
+              <details className="mt-8" open={versionsOpen} onToggle={event => setVersionsOpen(event.currentTarget.open)}>
+                <summary className={`${quiet} cursor-pointer`}>{photograph.runs.length === 1 ? "The version made so far" : `The ${photograph.runs.length} versions made so far`}</summary>
+                <p className="mt-5 max-w-[38rem]">None of them is a photograph. The site always says which is the original and which is a version.</p>
+                <ul className="mt-8 space-y-12">{photograph.runs.map(version => versionOf(photograph, version))}</ul>
+              </details>
+            )}
+          </>
         )}
       </section>
     );

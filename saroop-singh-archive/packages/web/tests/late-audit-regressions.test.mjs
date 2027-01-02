@@ -77,6 +77,9 @@ test("family curation persists a rating, gallery rank, and visibility without ex
   assert.match(gallery, /eq\(restorationRuns\.galleryVisibility, "visible"\)/);
   assert.match(media, /eq\(restorationRuns\.galleryVisibility, "visible"\)/);
   assert.match(studio, /Only the family sees this/);
+  for (const file of ["lib/public-gallery.ts", "lib/viewer-photographs.ts", "components/photograph-viewer.tsx", "app/api/gallery/route.ts"]) {
+    assert.doesNotMatch(read(file), /rating/i, `${file} must not show visitors what the family thinks of a version`);
+  }
   assert.match(studio, /Hide it from the site/);
   assert.match(studio, /Its place in the row/);
 });

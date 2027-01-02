@@ -8,7 +8,7 @@ State on 2 January 2027. I change a row when its work lands.
 |---|---|---|---|
 | Open a photograph full screen, whole | `53c5ed0` | There again, better: swipe, pinch, arrow keys. On main, waiting for release | Done |
 | Every version with its photograph: choose, slide over the original, side by side | `2d96a81`, `6ba83c5` | There again, better: 71 versions, each with a name and a label. Before this week 36, on a page of their own | Done |
-| Rating and order of versions, set by the family | `bef56ef` | There again: visitors see the family's rating under a version, in the family's order. No version has a rating yet. Visitors also have a star of their own. On main | Done |
+| Rating and order of versions, set by the family | `bef56ef` | There: the rating is the family's own and private, as it was; visitors see the family's order. They also have a star of their own, kept on their device | Nothing |
 | Search the photographs | `2d96a81` | There | Done |
 | Home page led by his portrait, "A runner in the record. A family memory." | `2d96a81` | There again: his portrait fills the first screen, with their words. On main | Done |
 | Their look: near black, cream, warm gold, very large serif | `3efc7b5` | There again on every page a visitor opens. On main | Done |
@@ -27,9 +27,9 @@ State on 2 January 2027. I change a row when its work lands.
 | 32 newspaper records | `bd64efc` | There: 24 listed. Nine were second scans of the same report and lead to the one that was kept; one is listed again | Nothing |
 | A clipping with its scan and its words | `2d96a81` | There, better: the whole scan opens large and finds his name | Nothing |
 | Menu with nine entries | `2d96a81` | Twelve, in a menu that opens over the page. On main | Done |
-| The family's studio: commission a version, compare, rate, order, read the exact instructions, record permission | `7372388` | There, rewritten shorter. Making a version needs the OpenAI key to be set. Gone: the button that marked faces with AI | Nothing for now. Marking faces sends a photograph to an AI account, so I ask before it returns |
-| The maker on the photographs page | `5324fa7`, `69a6685` | Hidden: the code is there and no page uses it | Back for signed-in family, on `gpt-image-2.6-sunburst`, with their recipes. Never with children in the picture |
-| A public restore page | `2d96a81` | Gone: they took it away themselves on 16 July (`03b0b0c`) | Part of the maker, behind the sign-in |
+| The family's studio: commission a version, compare, rate, order, read the exact instructions, record permission | `7372388` | There, with all four recipes again. Gone: the button that marked faces with AI | Marking faces sends a photograph to an AI account, so I ask before it returns |
+| The maker on the photographs page | `5324fa7`, `69a6685` | There again for signed-in family, on `gpt-image-2.6-sunburst` with their four recipes. On a device where they have signed in, each photograph offers it. Never with children in the picture. On main | Done |
+| A public restore page | `2d96a81` | Gone: they took it away themselves on 16 July (`03b0b0c`) | Done: `/restore` leads to the family's studio, where a photograph can be added and restored |
 | Works without a connection, can be kept on the home screen | `2d96a81` | There | Nothing |
 | The first site, August 2025: side menu, a page of restorations, clippings in a window | `85dfdd5`, `6590721` | Gone since November 2025 (`a6173d3`), taken over by the July pages | Its restorations are among the 71 |
 | Photographs, clippings, people, chapters, memories | `2d96a81` | There: no picture and no clipping file was deleted | Nothing |

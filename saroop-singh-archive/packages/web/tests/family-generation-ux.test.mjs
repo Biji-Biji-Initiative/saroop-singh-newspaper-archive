@@ -19,7 +19,7 @@ test("generation review features one image with a labelled source-and-study caro
   const studio = read("app/studio/studio.tsx");
 
   assert.match(studio, /<RestorationCompare originalUrl=\{photograph\.originalUrl\} studyUrl=\{version\.outputUrl\}/);
-  assert.match(studio, /The guess is not a photograph, and it can change a face/);
+  assert.match(read("components/family-study-maker.tsx"), /The guess is not a photograph, and it can change a face/);
   assert.match(studio, /The instructions the program was given/);
   assert.doesNotMatch(studio, /gemini|google/i, "photographs go to one company only");
 });
@@ -55,16 +55,17 @@ test("making AI versions is off unless the owner turns it on, and nothing public
   assert.doesNotMatch(detail, /Make a family image version/);
   assert.match(workspace, /FAMILY_GENERATION_ENABLED\?\.trim\(\)\.toLowerCase\(\) === "on"/);
   assert.match(studiesRoute, /if \(!familyImageMakingEnabled\(\)\)/);
+  // The maker stands behind the family's sign-in, and the photographs offer it only where the family has signed in before.
   assert.match(maker, /Make a new version/);
-  assert.doesNotMatch(maker, /Paste family link|family invitation/);
-  assert.match(maker, /Make a clean version/);
-  assert.match(maker, /Choose the engine/);
+  assert.match(maker, /fetch\("\/api\/studio\/restore"/);
+  assert.doesNotMatch(maker, /api\/family|gemini|google/i);
+  assert.match(read("app/studio/studio.tsx"), /<FamilyStudyMaker/);
+  assert.match(read("app/studio/page.tsx"), /requireArchiveAdmin/);
+  assert.match(read("components/photograph-viewer.tsx"), /photograph\.mayMake && familyDevice\(\)/);
+  assert.match(service, /provider === "openai"/, "no other company can be asked for");
   assert.match(contract, /label: "GPT Image 2\.6 Sunburst"/);
   assert.match(contract, /label: "Nano Banana 2"/);
   assert.match(contract, /label: "Nano Banana Pro"/);
-  assert.match(maker, /Add instructions for this version/);
-  assert.match(maker, /Preview the exact prompt/);
-  assert.match(maker, /\/api\/family\/studies/);
   assert.match(workspace, /FAMILY_WORKSPACE_ID/);
   assert.doesNotMatch(workspace, /INVITE|cookies|localStorage|sessionStorage/);
   assert.match(studiesRoute, /createRestorationDerivative/);
@@ -73,8 +74,7 @@ test("making AI versions is off unless the owner turns it on, and nothing public
   assert.match(studiesRoute, /familyWorkspaceHash/);
   assert.match(studiesRoute, /const \[existing\] = processingRuns/);
   assert.match(studiesRoute, /STUDY_IN_PROGRESS/);
-  assert.match(maker, /Your new version is on its way/);
-  assert.match(maker, /Check now/);
+  assert.match(maker, /The connection broke before the picture was ready/);
   assert.doesNotMatch(studiesRoute, /requireArchiveAdmin/);
   assert.match(service, /bucket\(\)\.get\(image\.originalKey\)/);
   assert.match(service, /buildRestorationPrompt\(recipe, notes \|\| "", modelConfig\.apiModel\)/);

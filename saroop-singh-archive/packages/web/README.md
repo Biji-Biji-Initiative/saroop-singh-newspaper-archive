@@ -17,12 +17,12 @@ come from the database and are refreshed when the family publishes something, or
 | `app/contribute`, `app/contribution-receipt` | Up to twelve photographs at once, and their private page |
 | `app/family-day`, `app/premiere` | The invitation with a card to print, and the opening for a big screen |
 | `components/layout/pages.ts` | The list of pages that the menu and the footer share |
-| `app/studio` | The family's private side: reading memories, naming people, publishing |
+| `app/studio`, `components/family-study-maker.tsx` | The family's private side: reading memories, naming people, publishing, and making a new version of a photograph |
 | `data/knowledge/chapters.ts` | The words of the story, each tied to its clipping |
 | `components/picture-viewer.tsx` | Full screen for clippings and photographs |
 | `db/schema.ts`, `drizzle` | The database and its updates, which run when the app starts |
 
-The older address `/story` leads to the film on the home page.
+Older addresses: `/story` leads to the film on the home page, `/restore` to the studio.
 
 ## Working on it
 

@@ -441,16 +441,16 @@ test('the family studio compares a source with its variations side by side', () 
 });
 
 test('restoration makes source-safe current-model commissioning explicit', () => {
-  const studio = readFileSync(join(root, 'app/studio/studio.tsx'), 'utf8');
+  const maker = readFileSync(join(root, 'components/family-study-maker.tsx'), 'utf8');
   const contribute = readFileSync(join(root, 'app/api/contribute/route.ts'), 'utf8');
   const room = readFileSync(join(root, 'app/remember/memory-room.tsx'), 'utf8');
-  assert.match(studio, /Clean it/);
-  assert.match(studio, /Repair the damage/);
-  assert.match(studio, /Every colour is a guess/);
-  assert.match(studio, /const PROGRAM = "gpt-image-2\.6-sunburst"/);
-  assert.match(studio, /The original is never touched/);
-  assert.match(studio, /Read the exact instructions first/);
-  assert.match(studio, /Nothing goes on the site until you put it there/);
+  for (const recipe of ['conservative', 'structural', 'clarity', 'colourResearch']) assert.match(maker, new RegExp(`id: "${recipe}"`), 'all four of the family\'s recipes are offered');
+  assert.match(maker, /Every colour is a guess/);
+  assert.match(maker, /const PROGRAM = "gpt-image-2\.6-sunburst"/);
+  assert.match(maker, /The original is never touched/);
+  assert.match(maker, /Read the exact instructions first/);
+  assert.match(maker, /Nothing goes on the site until you put it there/);
+  assert.match(maker, /useState\(false\);[\s\S]*if \(!noChildren\) return/, 'nobody is asked to untick it');
   assert.match(contribute, /aiConsentGranted \? "granted" : "declined"/);
   assert.doesNotMatch(room, /aiProcessingConsent|restorationPreference/, 'the public form never asks for or grants AI processing');
 });

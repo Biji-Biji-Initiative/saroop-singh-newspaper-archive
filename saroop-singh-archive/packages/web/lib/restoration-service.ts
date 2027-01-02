@@ -34,8 +34,9 @@ export function validRestorationRecipe(value: unknown): value is RestorationReci
   return typeof value === "string" && Object.hasOwn(RESTORATION_RECIPES, value);
 }
 
+/** Photographs go to OpenAI and to nobody else, as the privacy page says. */
 export function validRestorationModel(value: unknown): value is RestorationModel {
-  return typeof value === "string" && Object.hasOwn(MODEL_REGISTRY, value);
+  return typeof value === "string" && Object.hasOwn(MODEL_REGISTRY, value) && MODEL_REGISTRY[value as RestorationModel].provider === "openai";
 }
 
 function imageEligibilityError(image: NonNullable<Awaited<ReturnType<typeof getImage>>>): string | null {
@@ -137,7 +138,10 @@ export async function createRestorationDerivative({
         body: form,
         signal: AbortSignal.timeout(OPENAI_IMAGE_TIMEOUT_MS),
       });
-      const result = await response.json() as { data?: Array<{ b64_json?: string }>; error?: { message?: string } };
+      const result = await response.json() as { data?: Array<{ b64_json?: string }>; error?: { message?: string; code?: string; type?: string } };
+      if (/quota|billing|spend_limit/.test(`${result.error?.code} ${result.error?.type}`)) {
+        throw new RestorationRequestError("This month's money for AI versions is used up. It starts again on the first of the month.", 503);
+      }
       if (!response.ok || !result.data?.[0]?.b64_json) throw new Error(result.error?.message || "OpenAI did not return an image.");
       output = base64ToBytes(result.data[0].b64_json);
     } else {

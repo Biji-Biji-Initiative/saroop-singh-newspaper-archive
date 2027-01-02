@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Columns2, Download, Ellipsis, HelpCircle, Newspaper, Send, Star, X } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Columns2, Download, Ellipsis, HelpCircle, Newspaper, Send, Star, Wand2, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -340,7 +340,7 @@ function FullScreen({ photographs, start, onClose }: { photographs: ViewerPhotog
               <button type="button" aria-label="Stop comparing" onClick={() => setCompare("off")}><X /></button>
             </div>
           ))}
-          <p><b data-original={version === 0 || undefined}>{picture.label}</b>{picture.rating && <span role="img" aria-label={`The family gives it ${picture.rating} of 5`}>{"★".repeat(picture.rating)}</span>}{versions > 0 && <span>{version === 0 ? count(versions) : `${version} of ${versions}`}</span>}</p>
+          <p><b data-original={version === 0 || undefined}>{picture.label}</b>{versions > 0 && <span>{version === 0 ? count(versions) : `${version} of ${versions}`}</span>}</p>
         </div>
         {versions > 0 && <Strip key={photograph.id} photograph={photograph} version={version} starred={starred} onChoose={index => reel.go(at.photo, index)} />}
       </div>
@@ -416,9 +416,19 @@ function Strip({ photograph, version, starred, onChoose }: { photograph: ViewerP
   );
 }
 
+function familyDevice() {
+  try {
+    return window.localStorage.getItem("family-device") === "yes";
+  } catch {
+    return false;
+  }
+}
+
 function More({ photograph, picture, onClose, onSend }: { photograph: ViewerPhotograph; picture: ViewerPicture; onClose: () => void; onSend: () => void }) {
   const [words, setWords] = useState<string | null>(null);
   const first = useRef<HTMLButtonElement>(null);
+  // Only on a device where the family has signed in, and never for a photograph with children in it.
+  const [mayMake] = useState(() => photograph.mayMake && familyDevice());
   useEffect(() => { first.current?.focus(); }, []);
   const read = () => {
     setWords("");
@@ -439,6 +449,7 @@ function More({ photograph, picture, onClose, onSend }: { photograph: ViewerPhot
           <li><Link href={`/remember?photo=${photograph.id}`}><HelpCircle /> {photograph.printed ? "Add what you know" : "I know who this is"}</Link></li>
           <li><button type="button" onClick={onSend}><Send /> Send this picture</button></li>
           <li><a href={picture.download} download={`${photograph.title}, ${picture.name}`.replace(/[^\p{L}\p{N}]+/gu, "-").toLowerCase()}><Download /> Save this picture</a></li>
+          {mayMake && <li><a href={`/studio?image=${photograph.id}&commission=1#new-render`}><Wand2 /> Make a new version</a></li>}
           {photograph.clipping && <li><Link href={`/articles/${photograph.clipping}`}><Newspaper /> Read the clipping</Link></li>}
         </ul>
         {picture.instructions && (words === null
