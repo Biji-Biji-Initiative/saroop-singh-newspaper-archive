@@ -174,7 +174,7 @@ export default async function HomePage() {
             <p className="film-buttons">
               <a href="#half-mile-1937" data-play className="button button-marker">Play his story</a>
               <Link href="/gallery" className="button film-quiet">Photographs</Link>
-              <span className="film-length">{own?.voice ? "Two minutes, with a voice from the family" : "A minute and a half, no sound"}</span>
+              <span className="film-length">{own?.voice ? "Two minutes, with a voice from the family" : "A minute and a half, no sound"}. Kept by his family.</span>
             </p>
             <p className="film-credit"><span>The Straits Times, 1937. </span>The grey marks are the newspaper library&rsquo;s.</p>
           </div>
@@ -218,7 +218,7 @@ export default async function HomePage() {
         </section>
       )}
 
-      <section id="half-mile-1937" className="scene film-race" data-scene data-seconds="18" aria-labelledby="race-title">
+      <section id="half-mile-1937" className="scene film-race" data-scene data-seconds="16" aria-labelledby="race-title">
         <div className="page">
           <div>
             <p className="film-when">{event("half-mile-1937").when}, Kuala Lumpur</p>
@@ -338,8 +338,8 @@ export default async function HomePage() {
           <div id="maybe-him" className="film-trace">
             <h2 className="grand">Then, is this him?</h2>
             <p>
-              A Mr. Saroop Singh of the Malayan Railway gave a cup for Sikh women&rsquo;s sports. The railway fits. The list and
-              the hockey report print only the name.
+              A Saroop Singh of the Malayan Railway gave a cup for Sikh women&rsquo;s sports, and the railway fits. The other
+              two print only the name.
             </p>
             <p className="film-more"><Link className="link" href="/timeline#cup-1949">Read each one</Link></p>
           </div>
@@ -350,7 +350,7 @@ export default async function HomePage() {
         <div className="page">
           <h2 id="places-title" className="grand">Across Malaya.</h2>
           <p className="film-note">
-            When a result says where he ran, it was in Kuala Lumpur. He was also picked for races at Seremban and Ipoh.
+            He raced in Kuala Lumpur, and was picked for Seremban and Ipoh. In Singapore it may have been another man.
           </p>
           <PlacesMap />
         </div>

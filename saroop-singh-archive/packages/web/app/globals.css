@@ -997,6 +997,26 @@
     margin-left: 16%;
   }
 
+  /* On a phone three of them fit above the words, on a long one four. The others are on the timeline. */
+  @media (max-width: 899px) {
+    .film-picked li:nth-child(5) {
+      visibility: hidden;
+    }
+  }
+
+  @media (max-width: 899px) and (max-height: 780px) {
+    .film-picked li:nth-child(4) {
+      visibility: hidden;
+    }
+  }
+
+  /* Two faces stand where the label would be. It sits below them. */
+  @media (max-width: 899px) {
+    .film-pair ~ .film-ai {
+      top: 38svh;
+    }
+  }
+
   .film-picked .cutting {
     padding: 0.35rem;
     box-shadow: 0 0.6rem 1.6rem rgb(0 0 0 / 0.55);
@@ -2386,7 +2406,7 @@
   }
 
   .versions li {
-    width: 5.6rem;
+    width: 6.1rem;
     flex: none;
     scroll-snap-align: start;
   }
@@ -2418,6 +2438,18 @@
   }
 
   .versions li:first-child span {
+    color: var(--color-cream);
+  }
+
+  /* What each one is, so nobody takes a program's guess for his face. */
+  .versions small {
+    display: block;
+    color: var(--color-gold);
+    font-size: 0.8rem;
+    line-height: 1.25;
+  }
+
+  .versions li:first-child small {
     color: var(--color-cream);
   }
 

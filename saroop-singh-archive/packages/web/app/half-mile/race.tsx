@@ -37,7 +37,7 @@ const FINISH = [RIGHT - 290, MIDDLE + RADIUS - 75, 338, 150];
 /** Race seconds: when the view starts to move in on the finish, and how long that takes. */
 const CLOSE_IN = [14, 11];
 /** In the film nobody waits for sixteen seconds: faster round the laps, and slower where it is decided. */
-const filmSpeed = (seconds: number) => (seconds < HIS_TIME - CLOSE_IN[0] ? 17 : 5);
+const filmSpeed = (seconds: number) => (seconds < HIS_TIME - CLOSE_IN[0] ? 24 : 5);
 
 function clock(seconds: number) {
   const fifths = Math.floor(seconds * 5 + 1e-6);
@@ -123,7 +123,7 @@ export function Race() {
   const under = MIDDLE + RADIUS + 57;
 
   return (
-    <div id="run" className="scroll-mt-4 min-[900px]:col-start-2 min-[900px]:row-span-3 min-[900px]:row-start-1">
+    <div id="run" className="scroll-mt-16 min-[900px]:scroll-mt-24 min-[900px]:col-start-2 min-[900px]:row-span-3 min-[900px]:row-start-1">
       <div className="flex items-end justify-between gap-4">
         <p data-clock className="headline text-[clamp(4.5rem,min(25vw,22svh),13rem)] lining-nums leading-[0.8] tabular-nums text-marker" aria-hidden="true">
           <span ref={time}>0:00</span><span ref={fifth} className="fifths !text-[0.35em]" />

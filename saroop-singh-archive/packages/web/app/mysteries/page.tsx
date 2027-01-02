@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { namesOf, severalPeople, writtenAbout } from "@/lib/photograph-display";
+import { namesOf, plainTitle, severalPeople, writtenAbout } from "@/lib/photograph-display";
 import { listPublicGalleryRecords } from "@/lib/public-gallery";
 import { inViewingOrder, isPrinted } from "@/lib/viewer-photographs";
 
@@ -45,7 +45,7 @@ export default async function MysteriesPage() {
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={size?.src || record.originalImageUrl} width={size?.width} height={size?.height} alt={record.title} loading="lazy" decoding="async" className="aspect-[4/5] w-full rounded object-cover object-top" />
                   </Link>
-                  <h3 className="mt-4 font-grand text-3xl leading-none">{record.title}</h3>
+                  <h3 className="mt-4 font-grand text-3xl leading-none">{plainTitle(record)}</h3>
                   <Link href={`/remember?photo=${record.id}`} className="button button-marker mt-4">I recognise someone</Link>
                 </li>
               );

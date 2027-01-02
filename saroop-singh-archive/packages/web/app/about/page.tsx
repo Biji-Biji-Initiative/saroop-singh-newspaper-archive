@@ -74,7 +74,7 @@ export default async function AboutPage() {
           <Part id="ai" title="Pictures made with AI">
             <p>
               The family also made versions of its photographs with AI. They are guesses, and each one says so. They are{" "}
-              <Link className="link" href="/gallery">with the photographs</Link> they were made from. The film shows one of them, with its label, and then the real photograph again.
+              <Link className="link" href="/gallery">with the photographs</Link> they were made from. The film shows two of them, each with its label, and then the real photograph again.
             </p>
           </Part>
         )}

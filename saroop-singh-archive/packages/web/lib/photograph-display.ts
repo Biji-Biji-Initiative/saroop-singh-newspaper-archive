@@ -39,6 +39,11 @@ export function headingOf(record: Catalogued): string {
   return namesOf(record) || (/\bman\b/i.test(record.title) ? "Who is he?" : "Who is this?");
 }
 
+/** The title for somebody who may be looking at their own people: under "Who are they?" nobody has to be called unidentified. */
+export function plainTitle(record: { title: string }): string {
+  return record.title.replace(/\ban unidentified\b/i, "a");
+}
+
 /** One name settles a portrait of one person. In a couple or a group there is still somebody to ask about. */
 export function severalPeople(record: { title: string }): boolean {
   return /group|couple|family|friends|team/i.test(record.title);

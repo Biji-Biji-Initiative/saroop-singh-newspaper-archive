@@ -40,13 +40,26 @@ export function PhotographViewer({ photographs, children }: { photographs: Viewe
   const router = useRouter();
   const [start, setStart] = useState<Place | null>(null);
   const openedHere = useRef(false);
+  const opened = useRef(0);
+  const shown = useRef(0);
 
   useEffect(() => {
+    // Whoever swiped on to another photograph comes back to that one, not to where they started.
+    const follow = () => {
+      if (!openedHere.current || shown.current === opened.current) return;
+      const id = photographs[shown.current].id;
+      window.setTimeout(() => {
+        const plate = document.querySelector<HTMLElement>(`a.plate[href^="/gallery/${id}?"]`);
+        plate?.scrollIntoView({ block: "center", behavior: "instant" });
+        plate?.focus({ preventScroll: true });
+      }, 80);
+    };
     const read = () => {
       const address = new URL(window.location.href);
       const key = address.searchParams.get("v");
       const photo = photographs.findIndex(photograph => address.pathname === `/gallery/${photograph.id}`);
       if (!key || photo < 0) {
+        follow();
         openedHere.current = false;
         setStart(null);
         return;
@@ -67,6 +80,8 @@ export function PhotographViewer({ photographs, children }: { photographs: Viewe
     const version = Math.max(0, photographs[photo].pictures.findIndex(picture => picture.key === key));
     window.history.pushState(null, "", addressOf(photographs[photo], photographs[photo].pictures[version]));
     openedHere.current = true;
+    opened.current = photo;
+    shown.current = photo;
     setStart({ photo, version });
   }, [photographs]);
 
@@ -80,15 +95,19 @@ export function PhotographViewer({ photographs, children }: { photographs: Viewe
     router.replace(`/gallery/${photographs[photo].id}`);
   }, [photographs, router]);
 
+  const show = useCallback((photo: number) => { shown.current = photo; }, []);
+
   return (
     <Opener.Provider value={open}>
       {children}
-      {start && <FullScreen photographs={photographs} start={start} onClose={close} />}
+      {start && <FullScreen photographs={photographs} start={start} onShow={show} onClose={close} />}
     </Opener.Provider>
   );
 }
 
-function FullScreen({ photographs, start, onClose }: { photographs: ViewerPhotograph[]; start: Place; onClose: (photo: number) => void }) {
+function FullScreen({ photographs, start, onShow, onClose }: {
+  photographs: ViewerPhotograph[]; start: Place; onShow: (photo: number) => void; onClose: (photo: number) => void;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const head = useRef<HTMLDivElement>(null);
@@ -107,6 +126,8 @@ function FullScreen({ photographs, start, onClose }: { photographs: ViewerPhotog
   const [hint, setHint] = useState(false);
   const [said, setSaid] = useState("");
   const { starred, toggle } = useStars();
+
+  useEffect(() => onShow(at.photo), [at.photo, onShow]);
 
   const photograph = photographs[at.photo];
   const version = at.versions[at.photo];
@@ -387,7 +408,7 @@ function Shown({ photograph, picture, compare, area, here, onMove }: {
       )}
       {compare !== "off" && (
         <>
-          <span className="reel-tag" data-original style={{ left: (left || right).x + 8, top: (left || right).y + 8 }}>Original</span>
+          <span className="reel-tag" data-original style={{ left: (left || right).x + 8, top: (left || right).y + 8 }}>The photograph</span>
           <span className="reel-tag" style={compare === "side" ? { left: right.x + 8, top: right.y + 8 } : { left: right.x + right.w - 8, top: right.y + 8, transform: "translateX(-100%)" }}>{picture.label.split(",")[0]}</span>
         </>
       )}
@@ -406,7 +427,7 @@ function Strip({ photograph, version, starred, onChoose }: { photograph: ViewerP
     settled.current = true;
   }, [version]);
   return (
-    <div ref={strip} className="reel-strip" role="group" aria-label="The original and its versions">
+    <div ref={strip} className="reel-strip" role="group" aria-label="The photograph and its versions">
       {photograph.pictures.map((picture, index) => (
         <button key={picture.id} type="button" aria-current={index === version || undefined} aria-label={`${picture.name}. ${picture.label}`} onClick={() => onChoose(index)}>
           {/* eslint-disable-next-line @next/next/no-img-element */}

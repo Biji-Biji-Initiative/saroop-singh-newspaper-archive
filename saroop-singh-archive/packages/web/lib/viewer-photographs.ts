@@ -1,4 +1,4 @@
-import { clippingOf, displaySizes, headingOf, namesOf, severalPeople, whichIsHe, writtenAbout, type DisplaySize } from "@/lib/photograph-display";
+import { clippingOf, displaySizes, headingOf, namesOf, plainTitle, severalPeople, whichIsHe, writtenAbout, type DisplaySize } from "@/lib/photograph-display";
 import { cataloguedVersion, versionStory } from "@/lib/photograph-versions";
 import { hasKnownChildren } from "@/lib/restoration-contract";
 import type { PublicGalleryRecord } from "@/lib/public-gallery";
@@ -55,7 +55,7 @@ function lineFor(record: PublicGalleryRecord): string {
   const written = writtenAbout(record);
   const names = (written.people || namesOf(record)).replace(/\.$/, "");
   const people = names && `${severalPeople(record) && !written.people ? "Named so far" : "Named by the family"}: ${names}.`;
-  return [people, written.date && `${written.date.replace(/\.$/, "")}.`].filter(Boolean).join(" ") || record.title;
+  return [people, written.date && `${written.date.replace(/\.$/, "")}.`].filter(Boolean).join(" ") || plainTitle(record);
 }
 
 /**
@@ -94,7 +94,7 @@ export function forViewer(record: PublicGalleryRecord): ViewerPhotograph {
       {
         id: "original",
         key: "original",
-        name: "Original",
+        name: "The photograph",
         label: printed ? "From the newspaper" : record.sourceProvenance.startsWith("derived crop") ? "Cut from a larger photograph" : "The family’s photograph",
         story: "This is the real one. Nothing in it has been redrawn.",
         instructions: null,
