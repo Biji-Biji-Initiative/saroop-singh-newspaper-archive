@@ -17,6 +17,7 @@ const principles = [
 const intents = [
   ["Clean and preserve", "Dust, scratches, fading. Nothing is added and nothing is coloured."],
   ["Repair damage", "Tears and missing paper, filled in only from what stands around them."],
+  ["Make it clearer", "Haze and flat greys are lifted. No new detail is drawn."],
   ["Explore colour", "A guess at the colours. It is never called the real colour."],
 ] as const;
 
@@ -54,7 +55,7 @@ export default function MethodologyPage() {
         </Part>
         <Part id="intents" title="What may be done to a photograph">
           <p>
-            Nothing, unless the person who sends it says yes. Then the family can ask for one of three things. The original is
+            Nothing, unless the person who sends it says yes. Then the family can ask for one of four things. The original is
             kept as it came, and nobody sees the result until the family has compared the two.
           </p>
           <dl className="space-y-4">
