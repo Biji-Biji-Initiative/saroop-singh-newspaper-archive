@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 
 export type NameBox = [number, number, number, number];
 
@@ -14,6 +14,8 @@ type Props = {
   alt: string;
   /** Every place his name is on a clipping, in the picture's own pixels. */
   names?: NameBox[];
+  /** The pieces of newspaper in the picture, when there is more in it than that. Only these are shown. */
+  parts?: NameBox[];
   openLabel: string;
   /** A page to read, not a picture to look at: a tall one opens at its top, large enough for the print. */
   reading?: boolean;
@@ -22,20 +24,41 @@ type Props = {
 type View = { size: number; x: number; y: number };
 type Point = { x: number; y: number };
 
+/** The pieces of newspaper as they are shown: one under the other on a phone, next to each other on a wide screen. */
+function lay(parts: NameBox[], stacked: boolean) {
+  const between = 14;
+  let at = 0;
+  const pieces = parts.map(part => {
+    const piece = { part, x: stacked ? 0 : at, y: stacked ? at : 0, w: part[2] - part[0], h: part[3] - part[1] };
+    at += (stacked ? piece.h : piece.w) + between;
+    return piece;
+  });
+  return { pieces, wide: Math.max(...pieces.map(({ x, w }) => x + w)), tall: Math.max(...pieces.map(({ y, h }) => y + h)) };
+}
+
 const between = (low: number, value: number, high: number) => Math.min(high, Math.max(low, value));
 
 /** A picture that opens to fill the screen. There you can pinch it, drag it, tap it twice, or use the buttons. */
-export function PictureViewer({ children, src, width, height, alt, names, openLabel, reading = false }: Props) {
+export function PictureViewer({ children, src, width, height, alt, names, parts, openLabel, reading = false }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const stage = useRef<HTMLDivElement>(null);
-  const picture = useRef<HTMLImageElement>(null);
+  const picture = useRef<HTMLDivElement>(null);
   const mark = useRef<HTMLSpanElement>(null);
   const view = useRef<View>({ size: 1, x: 0, y: 0 });
   const fingers = useRef(new Map<number, Point>());
   const gesture = useRef({ moved: 0, at: 0, tap: { x: 0, y: 0, at: 0 } });
   const [opened, setOpened] = useState<"whole" | "name" | null>(null);
   const [which, setWhich] = useState(0);
-  const name = names?.[which];
+  const [stacked, setStacked] = useState(false);
+  const { pieces, wide, tall } = useMemo(() => lay(parts || [[0, 0, width, height]], stacked), [parts, width, height, stacked]);
+  /** The place his name is printed, where its piece of newspaper now lies. */
+  const name = useMemo((): NameBox | undefined => {
+    const printed = names?.[which];
+    const piece = printed && pieces.find(({ part }) => printed[0] < part[2] && printed[2] > part[0] && printed[1] < part[3] && printed[3] > part[1]);
+    if (!piece) return undefined;
+    const [dx, dy] = [piece.x - piece.part[0], piece.y - piece.part[1]];
+    return [printed[0] + dx, printed[1] + dy, printed[2] + dx, printed[3] + dy];
+  }, [names, pieces, which]);
   const [preview, setPreview] = useState("");
   const onPage = useRef<HTMLButtonElement>(null);
 
@@ -43,10 +66,10 @@ export function PictureViewer({ children, src, width, height, alt, names, openLa
     const box = stage.current;
     const w = box?.clientWidth || 1;
     const h = box?.clientHeight || 1;
-    const whole = Math.min(w / width, h / height);
+    const whole = Math.min(w / wide, h / tall);
     // Shown whole, a tall clipping would be smaller here than it is on the page.
-    const larger = ((onPage.current?.clientWidth || 0) * 1.35) / width;
-    const start = reading ? Math.min(w / width, Math.max(whole, larger)) : whole;
+    const larger = ((onPage.current?.clientWidth || 0) * 1.35) / wide;
+    const start = reading ? Math.min(w / wide, Math.max(whole, larger)) : whole;
     return { w, h, whole, start, closest: Math.max(whole * 4, start * 2, 3) };
   };
 
@@ -56,8 +79,8 @@ export function PictureViewer({ children, src, width, height, alt, names, openLa
     const size = between(whole, next.size || start, closest);
     // A little room past the edge, so a word on the first or last line is not jammed against it.
     const place = (offset: number, room: number, length: number) => (length <= room ? (room - length) / 2 : between(room - length - 20, offset, 20));
-    const x = place(next.x, w, width * size);
-    const y = place(next.y, h, height * size);
+    const x = place(next.x, w, wide * size);
+    const y = place(next.y, h, tall * size);
     view.current = { size, x, y };
     const move = glide ? "transform 220ms ease-out" : "none";
     if (picture.current) {
@@ -73,7 +96,7 @@ export function PictureViewer({ children, src, width, height, alt, names, openLa
     }
     // frame() only reads the stage, so the picture's own size is all this depends on.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [height, name, width]);
+  }, [name, tall, wide]);
 
   /** Goes closer or further out, keeping the point under the finger where it is. */
   const zoomAt = useCallback((point: Point, size: number, glide = false) => {
@@ -100,6 +123,7 @@ export function PictureViewer({ children, src, width, height, alt, names, openLa
 
   const open = (at: "whole" | "name") => {
     setWhich(0);
+    setStacked(window.innerWidth < 700);
     setOpened(at);
     // The copy already on the page stands in while the large one arrives.
     setPreview(onPage.current?.querySelector("img")?.currentSrc || "");
@@ -219,8 +243,14 @@ export function PictureViewer({ children, src, width, height, alt, names, openLa
         {opened && (
           <>
             <div ref={stage} className="viewer-stage" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img ref={picture} src={src} width={width} height={height} alt={alt} draggable={false} style={{ width, height, backgroundImage: preview ? `url("${preview}")` : undefined }} />
+              <div ref={picture} className="viewer-sheet">
+                {pieces.map(({ part, x, y, w, h }, index) => (
+                  <div key={index} style={{ left: x, top: y, width: w, height: h }}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={src} width={width} height={height} alt={index ? "" : alt} draggable={false} style={{ left: -part[0], top: -part[1], width, height, backgroundImage: preview ? `url("${preview}")` : undefined }} />
+                  </div>
+                ))}
+              </div>
               {names && <span ref={mark} className="viewer-mark" hidden={opened !== "name"} aria-hidden="true" />}
             </div>
             <div className="viewer-bar">

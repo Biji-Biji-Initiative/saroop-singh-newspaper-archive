@@ -11,7 +11,7 @@ import { getAllArticles, getArticleBySlug, getWithdrawnArticles, getWithdrawnCan
 import { ScanViewer } from "./evidence-lens";
 
 type Props = { params: Promise<{ slug: string }> };
-type Scan = { width: number; height: number; name?: number[]; names?: number[][] };
+type Scan = { width: number; height: number; name?: number[]; names?: number[][]; paper?: number[][] };
 
 /** More notes than this are folded away, so the ones that matter most are read. */
 const NOTES_SHOWN = 3;
@@ -114,6 +114,7 @@ export default async function ArticlePage({ params }: Props) {
                 width={scan.width}
                 height={scan.height}
                 names={namesOn(scan)}
+                parts={scan.paper as NameBox[] | undefined}
                 alt={`Scan of the clipping. ${article.headline ? `Headline: ${article.headline}.` : ""} Its words are typed out on this page.`}
               />
             ) : (
@@ -122,6 +123,7 @@ export default async function ArticlePage({ params }: Props) {
             <p className="mt-4 max-w-[38rem] text-base text-lead">
               Any yellow is from the newspaper library&rsquo;s website. It colours the words somebody searched for, so other
               names are marked too.
+              {scan?.paper && <> We show only the newspaper here. <a className="link" href={article.image}>See the scan as it was saved</a>.</>}
             </p>
             {slug === wholePageSlug && (
               <p className="mt-4"><Link className="link" href={`/articles/${recordSlug}`}>Read the report about him in a clearer scan</Link></p>
@@ -134,6 +136,7 @@ export default async function ArticlePage({ params }: Props) {
                   width={second.width}
                   height={second.height}
                   names={namesOn(second)}
+                  parts={second.paper as NameBox[] | undefined}
                   alt="A second scan of the same clipping. Its words are typed out on this page."
                 />
               </div>

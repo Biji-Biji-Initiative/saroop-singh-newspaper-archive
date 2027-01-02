@@ -203,6 +203,11 @@ test("the clipping viewer finds his name and works without a pinch", () => {
     assert.ok(scan.width > 0 && scan.height > 0, `${file} needs its size`);
     for (const [left, top, right, bottom] of scan.names || (scan.name ? [scan.name] : [])) {
       assert.ok(left < right && top < bottom && right <= scan.width && bottom <= scan.height, `${file} marks a place outside the scan`);
+      const shown = ([x0, y0, x1, y1]) => left < x1 && right > x0 && top >= y0 && bottom <= y1;
+      assert.ok((scan.paper || [[0, 0, scan.width, scan.height]]).some(shown), `${file} cuts away a line that names him`);
+    }
+    for (const [left, top, right, bottom] of scan.paper || []) {
+      assert.ok(left >= 0 && top >= 0 && left < right && top < bottom && right <= scan.width && bottom <= scan.height, `${file} shows newspaper outside the scan`);
     }
   }
 });

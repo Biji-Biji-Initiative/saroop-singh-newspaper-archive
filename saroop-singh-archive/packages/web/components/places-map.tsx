@@ -12,11 +12,14 @@ const places = [
   { name: "Singapore", x: 483.8, y: 566 },
 ] as const;
 
+/** In the film the places light up one after another, Kuala Lumpur first. */
+const lit = (index: number) => (places[index].name === "Kuala Lumpur" ? 0 : index < 1 ? 1 : index);
+
 const anchor = (name: string) => `at-${name.toLowerCase().replace(/ /g, "-")}`;
 
 export function PlacesMap() {
   return (
-    <div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-center md:gap-14">
+    <div className="grid gap-8 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:items-center md:gap-14">
       <svg
         viewBox="118 168 432 430"
         role="group"
@@ -24,11 +27,12 @@ export function PlacesMap() {
         className="block w-full rounded bg-[#26332c]"
       >
         <path d={coast} fill="#f6f1e8" stroke="#17241d" strokeWidth="1.5" strokeLinejoin="round" />
-        {places.map(place => {
+        {places.map((place, index) => {
           const won = life.some(event => event.place === place.name && event.kind === "won");
           return (
             <a key={place.name} href={`#${anchor(place.name)}`} className="place" aria-label={`${place.name}: what the papers say`}>
               <rect x={place.name === "Singapore" ? place.x - 112 : place.x - 24} y={place.y - 20} width={won ? 190 : 136} height="40" fill="transparent" />
+              <circle className="place-light" style={{ "--n": lit(index) } as React.CSSProperties} cx={place.x} cy={place.y} r={won ? 24 : 17} />
               <circle cx={place.x} cy={place.y} r={won ? 13 : 7} fill={won ? "#fcd34d" : "#fffdf8"} stroke="#17241d" strokeWidth="3" />
               <text
                 x={place.name === "Singapore" ? place.x - 16 : place.x + (won ? 22 : 16)}
@@ -47,9 +51,9 @@ export function PlacesMap() {
           );
         })}
       </svg>
-      <dl className="space-y-6">
+      <dl className="grid content-start gap-x-10 gap-y-6 min-[900px]:grid-cols-2">
         {[...places].sort((a, b) => Number(b.name === "Kuala Lumpur") - Number(a.name === "Kuala Lumpur")).map(place => (
-          <div key={place.name} id={anchor(place.name)} className="place-entry">
+          <div key={place.name} id={anchor(place.name)} className={`place-entry ${place.name === "Kuala Lumpur" ? "min-[900px]:row-span-3" : ""}`} style={{ "--n": lit(places.indexOf(place)) } as React.CSSProperties}>
             <dt className="headline text-4xl"><span>{place.name}</span></dt>
             {life.filter(event => event.place === place.name).map(event => (
               <dd key={event.id} className="flex gap-4">

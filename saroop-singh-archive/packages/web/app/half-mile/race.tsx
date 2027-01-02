@@ -151,7 +151,7 @@ export function Race() {
         <li className="flex items-center gap-2"><span className="inline-block size-3.5 rounded-full bg-sheet" aria-hidden="true" /><span>The old record, 2 min 7<span className="fifths">4/5</span> sec</span></li>
       </ul>
       <div className="race-controls mt-5 flex flex-wrap items-center gap-3">
-        <button type="button" data-run="" data-running={state === "running" ? "" : undefined} className="button button-marker min-w-44" onClick={state === "running" ? pause : run}>
+        <button type="button" data-run="" data-running={state === "running" ? "" : undefined} data-finished={state === "done" ? "" : undefined} className="button button-marker min-w-44" onClick={state === "running" ? pause : run}>
           {state === "running" ? "Pause" : state === "paused" ? "Carry on" : state === "done" ? "Run it again" : "Run the race"}
         </button>
         <div role="group" aria-label="Speed" className="flex">
@@ -170,10 +170,12 @@ export function Race() {
       </div>
       <p className="mt-5 min-h-[4.8em] max-w-[38rem] sm:min-h-[3.2em]" role="status">
         {state === "done"
-          ? "Two minutes, six and four-fifths seconds. The old record is still about 7 yards short of the line."
-          : realTime
-            ? "In real time this takes just over two minutes, as it did that afternoon."
-            : "The whole race takes 16 seconds at this speed."}
+          ? <><span className="sr-only">Two minutes, six and four-fifths seconds. </span>The old record is still about 7 yards short of the line.</>
+          : state === "running"
+            ? "Both run at an even pace. The papers give only the finishing times."
+            : realTime
+              ? "In real time this takes just over two minutes, as it did that afternoon."
+              : "The whole race takes 16 seconds at this speed."}
       </p>
     </div>
   );

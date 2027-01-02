@@ -12,7 +12,7 @@ const smooth = (value: number) => value * value * (3 - 2 * value);
 const REST = 0.5;
 
 /** Moves in on a newspaper cutting: first the whole of it, then his name, with the full column still on the screen. */
-function fly(stage: HTMLElement, page: HTMLElement, covered: number, t: number) {
+function fly(stage: HTMLElement, page: HTMLElement, covered: number, t: number, slow: number) {
   // The part of the scan that is newspaper; the camera never leaves it.
   const [x0, y0, x1, y1] = (page.dataset.paper || "").split(",").map(Number);
   const width = x1 - x0;
@@ -36,9 +36,11 @@ function fly(stage: HTMLElement, page: HTMLElement, covered: number, t: number) 
     : Math.min(pane.top - d0 * close, Math.max(pane.bottom - d1 * close, middle - ((top + bottom) / 2) * close));
   const begin = H * 0.47 - ((y0 + y1) / 2) * size;
   const across = (x0 + x1) / 2 + ((c0 + c1) / 2 - (x0 + x1) / 2) * e;
-  const x = pane.x + pane.w / 2 - across * size;
-  const y = begin + (end - begin) * e;
-  page.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${((1 - e) * -1.2).toFixed(2)}deg) scale(${size.toFixed(4)})`;
+  // While it is being read the camera still comes closer, very slowly, towards the middle of what it shows.
+  const nearer = 1 + slow * 0.04;
+  const x = pane.x + pane.w / 2 - across * size * nearer;
+  const y = middle + (begin + (end - begin) * e - middle) * nearer;
+  page.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) rotate(${((1 - e) * -1.2).toFixed(2)}deg) scale(${(size * nearer).toFixed(5)})`;
 }
 
 const pause = (seconds: number) => new Promise<void>(done => window.setTimeout(done, seconds * 1000));
@@ -73,12 +75,17 @@ export function Film({ chapters, children }: { chapters: Chapter[]; children: Re
   const dark = useRef<HTMLDivElement>(null);
   const drive = useRef<{ scene: HTMLElement; t: number } | null>(null);
   const redraw = useRef(() => {});
+  const remeasure = useRef(() => {});
+  /** How far each scene has drifted while it was read. A paused film stays where it is; out of sight, a scene starts afresh. */
+  const drifted = useRef(new Map<HTMLElement, number>());
   /** The chapter a tap or a key asked for, until the film stands there. */
   const heading = useRef<number | null>(null);
   const hop = useRef(0);
   const [here, setHere] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [take, setTake] = useState(0);
+  /** Somebody stopped it before the end, so the bar offers to carry on. */
+  const [begun, setBegun] = useState(false);
   const [full, setFull] = useState(false);
   // An iPhone can't give a page the whole screen, so it gets no button for it.
   const canFill = useSyncExternalStore(noChange, () => document.fullscreenEnabled === true, () => false);
@@ -96,7 +103,10 @@ export function Film({ chapters, children }: { chapters: Chapter[]; children: Re
       let now = 0;
       places.forEach((place, index) => {
         if (place.top <= y + screen * 0.5) now = index;
-        if (y + screen * 1.1 < place.top || y > place.top + place.tall + screen * 0.1) return;
+        if (y + screen * 1.1 < place.top || y > place.top + place.tall + screen * 0.1) {
+          drifted.current.delete(place.scene);
+          return;
+        }
         // By hand, a scene begins while it is still coming up, and its words are there when it arrives.
         const lead = Math.min(place.top, screen * 0.45);
         const t = still.matches
@@ -107,7 +117,9 @@ export function Film({ chapters, children }: { chapters: Chapter[]; children: Re
               ? clamp((y - place.top + lead) / (lead + place.run * REST))
               : clamp((y + screen - place.top) / screen);
         place.scene.style.setProperty("--t", t.toFixed(4));
-        if (place.page) fly(place.stage, place.page, place.covered, t);
+        const slow = drifted.current.get(place.scene) || 0;
+        place.scene.style.setProperty("--slow", slow.toFixed(4));
+        if (place.page) fly(place.stage, place.page, place.covered, t, slow);
       });
       setHere(now);
     };
@@ -127,12 +139,13 @@ export function Film({ chapters, children }: { chapters: Chapter[]; children: Re
         const box = scene.getBoundingClientRect();
         // The words begin below the fade at their top.
         const words = scene.querySelector<HTMLElement>(".film-words");
-        const covered = words ? words.clientHeight - parseFloat(getComputedStyle(words).paddingTop) * 0.6 : 0;
+        const covered = words ? words.clientHeight - parseFloat(getComputedStyle(words).paddingTop) * 0.3 : 0;
         return { scene, stage, covered, page: scene.querySelector<HTMLElement>("[data-name]"), top: box.top + window.scrollY, tall: box.height, run: stage === scene ? 0 : box.height - stage.clientHeight };
       });
       ask();
     };
     redraw.current = draw;
+    remeasure.current = measure;
     measure();
     const sizes = new ResizeObserver(measure);
     if (reel.current) sizes.observe(reel.current);
@@ -158,6 +171,8 @@ export function Film({ chapters, children }: { chapters: Chapter[]; children: Re
     let awake: WakeLockSentinel | undefined;
     hop.current++;
     page.classList.add("film-playing");
+    // Playing, a scene has fewer words, so the camera has more room.
+    remeasure.current();
     // The phone stays awake while the film plays. One that won't simply dims as usual.
     navigator.wakeLock?.request("screen").then(lock => { if (over) void lock.release(); else awake = lock; }, () => {});
     const during = (seconds: number, draw: (part: number) => void) => new Promise<void>(done => {
@@ -182,6 +197,7 @@ export function Film({ chapters, children }: { chapters: Chapter[]; children: Re
       await Promise.all([pause(0.24), Promise.race([ready(scene), pause(2)])]);
       if (over) return;
       heading.current = null;
+      drifted.current.delete(scene);
       // The words of a clipping are already on their way when the curtain opens.
       drive.current = scene.querySelector(".stage") && !("hold" in scene.dataset) ? { scene, t: 0.14 } : null;
       window.scrollTo({ top: restOf(scene), behavior: "instant" });
@@ -189,6 +205,11 @@ export function Film({ chapters, children }: { chapters: Chapter[]; children: Re
       await pause(0.05);
       curtain?.removeAttribute("data-closed");
     };
+    /** The time a finished scene is given for reading. The camera never quite stands still. */
+    const stay = (scene: HTMLElement, seconds: number) => still ? pause(seconds) : during(seconds, part => {
+      drifted.current.set(scene, smooth(part));
+      redraw.current();
+    });
     /** A voice is heard to its end. Where the browser doesn't let the film start it, its button waits there for a while. */
     const hear = async (voice: HTMLAudioElement, seconds: number) => {
       if (voice.ended) voice.currentTime = 0;
@@ -220,6 +241,8 @@ export function Film({ chapters, children }: { chapters: Chapter[]; children: Re
         const seconds = Number(scene.dataset.seconds) || 7;
         const end = Math.min(scene.getBoundingClientRect().top + window.scrollY + scene.offsetHeight - window.innerHeight, page.scrollHeight - window.innerHeight);
         const race = scene.querySelector<HTMLButtonElement>("[data-run]");
+        // Carried on after the finish, the film doesn't run the race again.
+        if (race?.hasAttribute("data-finished") && !arrived) continue;
         if (race) {
           // The race is watched to its end, and only then does the page move on to what it means.
           if (!race.hasAttribute("data-running")) race.click();
@@ -229,7 +252,7 @@ export function Film({ chapters, children }: { chapters: Chapter[]; children: Re
           if (!over && end > window.scrollY + 8) await travel(end, 1.2);
           if (!over) await pause(2.5);
         } else if ("hold" in scene.dataset) {
-          await pause(seconds);
+          await stay(scene, seconds);
         } else if (scene.querySelector(".stage")) {
           const flight = Number(scene.dataset.flight) || 3.2;
           const voice = scene.querySelector("audio");
@@ -248,7 +271,8 @@ export function Film({ chapters, children }: { chapters: Chapter[]; children: Re
           }
           if (over) break;
           drive.current = null;
-          await (heard || pause(Math.max(1.5, seconds - flight)));
+          const reading = stay(scene, Math.max(1.5, (Number.isFinite(voice?.duration) ? voice!.duration : seconds) - flight));
+          await (heard || reading);
         } else if (end > window.scrollY + 8) {
           // A scene taller than the screen: its title first, then the rest of it goes by.
           await pause(1.8);
@@ -258,16 +282,32 @@ export function Film({ chapters, children }: { chapters: Chapter[]; children: Re
           await pause(seconds);
         }
       }
-      if (!over) setPlaying(false);
+      if (over) return;
+      setBegun(false);
+      setPlaying(false);
     };
     void show();
     // A hand on the page takes over from the film.
-    const stop = (event: Event) => {
-      if (event.target instanceof Element && event.target.closest(".film-bar, .voice")) return;
+    const controls = (event: Event) => event.target instanceof Element && Boolean(event.target.closest(".film-bar, .voice"));
+    const stop = (event: Event) => { if (!controls(event)) setPlaying(false); };
+    // A finger that slides takes over. One that only touches pauses, but never in the race: nobody means to miss the finish.
+    let finger: Touch | undefined;
+    const touched = (event: TouchEvent) => { finger = controls(event) ? undefined : event.touches[0]; };
+    const slid = (event: TouchEvent) => {
+      const now = event.touches[0];
+      if (!finger || Math.hypot(now.clientX - finger.clientX, now.clientY - finger.clientY) < 10) return;
+      finger = undefined;
       setPlaying(false);
     };
+    const lifted = (event: TouchEvent) => {
+      if (finger && event.type === "touchend" && !reel.current?.querySelector("[data-run][data-running]")) setPlaying(false);
+      finger = undefined;
+    };
     window.addEventListener("wheel", stop, { passive: true });
-    window.addEventListener("touchstart", stop, { passive: true });
+    window.addEventListener("touchstart", touched, { passive: true });
+    window.addEventListener("touchmove", slid, { passive: true });
+    window.addEventListener("touchend", lifted, { passive: true });
+    window.addEventListener("touchcancel", lifted, { passive: true });
     // While it plays, a mouse at rest presses nothing. Moved, it brings back the menu and the links.
     let rest = 0;
     const moved = (event: MouseEvent) => {
@@ -286,9 +326,13 @@ export function Film({ chapters, children }: { chapters: Chapter[]; children: Re
       voices.forEach(voice => voice.pause());
       void awake?.release();
       page.classList.remove("film-playing");
+      remeasure.current();
       curtain?.removeAttribute("data-closed");
       window.removeEventListener("wheel", stop);
-      window.removeEventListener("touchstart", stop);
+      window.removeEventListener("touchstart", touched);
+      window.removeEventListener("touchmove", slid);
+      window.removeEventListener("touchend", lifted);
+      window.removeEventListener("touchcancel", lifted);
       // Stopped halfway: the scene finishes quickly, so its words are there to read.
       const reeling = drive.current;
       const finish = () => {
@@ -334,6 +378,7 @@ export function Film({ chapters, children }: { chapters: Chapter[]; children: Re
 
   const toggle = useCallback(() => {
     if (!playing) wake();
+    setBegun(true);
     if (playing) reel.current?.querySelector<HTMLButtonElement>("[data-run][data-running]")?.click();
     setPlaying(!playing);
   }, [playing, wake]);
@@ -364,11 +409,12 @@ export function Film({ chapters, children }: { chapters: Chapter[]; children: Re
       if (!(event.target instanceof Element) || !event.target.closest("[data-play]")) return;
       event.preventDefault();
       wake();
+      setBegun(true);
       setPlaying(true);
     };
     const page = reel.current;
     // The big-screen page opens the film already running.
-    const opened = window.location.hash === "#play" ? window.setTimeout(() => setPlaying(true), 600) : 0;
+    const opened = window.location.hash === "#play" ? window.setTimeout(() => { setBegun(true); setPlaying(true); }, 600) : 0;
     document.addEventListener("fullscreenchange", changed);
     page?.addEventListener("click", begin);
     return () => {
@@ -383,8 +429,9 @@ export function Film({ chapters, children }: { chapters: Chapter[]; children: Re
       {children}
       <div ref={dark} className="film-cut" aria-hidden="true" />
       <div className="film-bar" role="group" aria-label="The film">
-        <button type="button" onClick={toggle} aria-label={playing ? "Pause" : "Play"}>
+        <button type="button" onClick={toggle} className={begun && !playing ? "film-carry" : undefined} aria-label={playing ? "Pause" : begun ? "Carry on with the film" : "Play"}>
           {playing ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
+          {begun && !playing && <span aria-hidden="true">Carry on</span>}
         </button>
         <p aria-live="off">{chapters[here]?.label}</p>
         <ol>

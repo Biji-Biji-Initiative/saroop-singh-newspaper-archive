@@ -123,6 +123,7 @@
   .headline {
     font-family: var(--font-grand);
     font-weight: 600;
+    font-variant-numeric: lining-nums;
     letter-spacing: -0.02em;
     line-height: 1;
     text-wrap: balance;
@@ -532,6 +533,7 @@
     margin-top: 0.7rem;
     font-size: 1.05rem;
     line-height: 1.45;
+    text-wrap: pretty;
   }
 
   .film-words > .doubt {
@@ -579,6 +581,7 @@
     font-family: var(--font-grand);
     font-size: clamp(2.4rem, 10vw, 5rem);
     font-weight: 600;
+    font-variant-numeric: lining-nums;
     letter-spacing: -0.02em;
     line-height: 1;
   }
@@ -691,11 +694,16 @@
     top: 0;
     left: 0;
     width: 100%;
-    height: calc(100% - clamp(0, var(--t) * 1.6, 1) * 45%);
+    height: 55%;
     object-fit: cover;
     object-position: 50% 12%;
+    /* It begins close and draws back. Only the size on the screen changes, so a phone has nothing to draw again. */
+    transform: scale(calc(1.6 - clamp(0, var(--t) * 1.6, 1) * 0.6));
+    will-change: transform;
     filter: contrast(1.05);
     mask-image: linear-gradient(#000 78%, transparent);
+    scale: calc(1 + var(--slow, 0) * 0.05);
+    transform-origin: 50% 0;
   }
 
   /* The colours pass over the newspaper's picture from left to right with their label. The real picture has the last word. */
@@ -720,13 +728,24 @@
     opacity: min(clamp(0, calc((var(--t) - 0.54) * 12), 1), clamp(0, calc((0.97 - var(--t)) * 12), 1));
   }
 
-  /* While the film plays, the race needs no buttons. */
-  .race-controls {
-    transition: opacity 0.4s;
+  /* While the film plays, a scene says one thing. Paused, it shows what that stands on, and the race its buttons. */
+  html.film-playing :is(.film-sources, .film-doubt, .film-more, .race-controls) {
+    display: none !important;
   }
 
-  html.film-playing .race-controls {
-    opacity: 0;
+  .film-who {
+    position: absolute;
+    z-index: 1;
+    top: 1rem;
+    left: max(1.25rem, env(safe-area-inset-left));
+    border-radius: 999px;
+    background: rgb(8 12 10 / 0.82);
+    padding: 0.3rem 0.9rem;
+    color: var(--color-cream);
+    font-family: var(--font-headline);
+    font-size: 1.15rem;
+    letter-spacing: 0.03em;
+    line-height: 1.4;
   }
 
   .film-race [data-clock] {
@@ -758,21 +777,22 @@
     font-family: var(--font-grand);
     font-size: 1.6rem;
     font-weight: 600;
+    font-variant-numeric: lining-nums;
   }
 
   .film-table td[data-first] {
     color: var(--color-gold);
   }
 
+  .film-table th[scope="row"] {
+    white-space: nowrap;
+  }
+
   .film-table small {
-    display: block;
+    display: none;
     color: var(--color-ash);
     font-size: 0.85rem;
     line-height: 1.2;
-  }
-
-  .film-caption {
-    display: none;
   }
 
   .film-race,
@@ -797,6 +817,22 @@
 
   .film-race .film-note {
     order: 1;
+  }
+
+  /* Playing, the clock, the finish and what it means are on one screen. */
+  @media (max-width: 899px) {
+    html.film-playing .film-race {
+      padding-block: 2.25rem 3.25rem;
+    }
+
+    html.film-playing .film-race .film-note {
+      display: none;
+    }
+
+    html.film-playing .film-race [role="status"] {
+      min-height: 3em;
+      margin-top: 0.9rem;
+    }
   }
 
   .film-race .grand {
@@ -870,6 +906,20 @@
     max-height: min(44svh, 100svh - 22rem);
   }
 
+  /* While the film plays, each place lights up and its races come in beside it. */
+  .place-light {
+    fill: var(--color-gold);
+    opacity: 0;
+  }
+
+  html.film-playing .film-places .place-light {
+    opacity: calc(clamp(0, (var(--slow, 0) - var(--n) * 0.2) * 9, 1) * 0.45);
+  }
+
+  html.film-playing .film-places .place-entry {
+    opacity: clamp(0, calc((var(--slow, 0) - var(--n) * 0.2) * 9), 1);
+  }
+
   .film-length {
     flex-basis: 100%;
     color: var(--color-ash);
@@ -903,6 +953,8 @@
 
   .film-end .film-face {
     height: 60svh;
+    scale: calc(1 + var(--slow, 0) * 0.05);
+    transition: none;
     mask-image: linear-gradient(#000 45%, rgb(0 0 0 / 0.25) 78%, transparent);
   }
 
@@ -945,6 +997,22 @@
     border-radius: 999px;
     color: var(--color-gold);
     cursor: pointer;
+  }
+
+  .film-bar .film-carry {
+    width: auto;
+    gap: 0.4rem;
+    background: var(--color-marker);
+    padding: 0 1.1rem 0 0.8rem;
+    color: var(--color-ink);
+    font-family: var(--font-headline);
+    font-size: 1.2rem;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  .film-bar .film-carry:hover {
+    background: var(--color-gold);
   }
 
   .film-bar button:hover {
@@ -1178,7 +1246,7 @@
 
   /* The edges of the scan stay outside the picture. */
   .film-photograph:has(+ .family-words) {
-    scale: 1.1;
+    scale: calc(1.1 + var(--slow, 0) * 0.05);
   }
 
   .family-words blockquote {
@@ -1398,8 +1466,8 @@
     }
 
     .film-words::before {
-      inset: -50vh 0;
-      background: linear-gradient(90deg, var(--color-night) 82%, transparent);
+      inset: -50vh -4rem -50vh 0;
+      background: linear-gradient(90deg, var(--color-night) calc(100% - 5.5rem), transparent);
       opacity: 1;
     }
 
@@ -1427,7 +1495,18 @@
     }
 
     .film-places svg {
-      max-height: 62svh;
+      max-height: min(62svh, 100svh - 24rem);
+    }
+
+    .film-table small {
+      display: block;
+    }
+
+    .film-who {
+      top: auto;
+      right: 2rem;
+      bottom: 5.5rem;
+      left: auto;
     }
 
     .film-ai {
@@ -1453,10 +1532,16 @@
       font-size: clamp(8rem, 17vw, 17rem);
     }
 
+    .film-tag {
+      margin-top: clamp(3.4rem, 5vw, 5.5rem);
+    }
+
     .film-photograph {
       left: 46%;
       width: 54%;
       height: 100%;
+      transform: none;
+      transform-origin: 60% 25%;
       mask-image: linear-gradient(90deg, transparent, #000 22%);
     }
 
@@ -1484,12 +1569,6 @@
 
     .film-preview blockquote[data-long] {
       font-size: 1.35rem;
-    }
-
-    .film-caption {
-      display: block;
-      max-width: 24rem;
-      margin-top: 1.25rem;
     }
 
     .film-race > .page {
@@ -1697,13 +1776,19 @@
     cursor: grabbing;
   }
 
-  .viewer-stage img {
+  .viewer-sheet,
+  .viewer-sheet div,
+  .viewer-sheet img {
     position: absolute;
     top: 0;
     left: 0;
     max-width: none;
     background-size: 100% 100%;
     transform-origin: 0 0;
+  }
+
+  .viewer-sheet div {
+    overflow: hidden;
   }
 
   .viewer-mark {
@@ -1755,6 +1840,7 @@
     font-family: var(--font-grand);
     font-size: clamp(3.6rem, 15vw, 9rem);
     font-weight: 500;
+    font-variant-numeric: lining-nums;
     letter-spacing: -0.025em;
     line-height: 0.92;
     text-wrap: balance;

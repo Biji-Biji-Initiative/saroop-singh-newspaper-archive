@@ -102,7 +102,7 @@ export default async function PersonPage({ params }: Props) {
           </section>
         )}
         {isThomas && (
-          <section aria-labelledby="against" className="grid gap-8 min-[900px]:grid-cols-2 min-[900px]:items-center min-[900px]:gap-14">
+          <section aria-labelledby="against" className="grid gap-8 min-[900px]:grid-cols-2 min-[900px]:items-start min-[900px]:gap-14">
             <div>
               <h2 id="against" className="headline text-4xl sm:text-6xl">Against Saroop Singh</h2>
               <ul className="mt-5">

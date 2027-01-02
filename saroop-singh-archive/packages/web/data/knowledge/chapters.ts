@@ -231,9 +231,9 @@ export const life: LifeEvent[] = [
 
 /** The races where a clipping prints a place for both Saroop Singh and M. Thomas. */
 export const withThomas = [
-  { race: "The mile", when: "Printed 18 July 1936", his: 3, thomas: 1, source: "1936-07-18_straits-times_athletic-results-saroop-singh" },
-  { race: "The half-mile", when: "17 July 1937", his: 1, thomas: 3, source: recordSlug },
-  { race: "The mile", when: "No date on the clipping", his: 1, thomas: 2, source: milePhotographSlug },
+  { race: "The mile", year: "1936", when: "Printed 18 July 1936", his: 3, thomas: 1, source: "1936-07-18_straits-times_athletic-results-saroop-singh" },
+  { race: "The half-mile", year: "1937", when: "17 July 1937", his: 1, thomas: 3, source: recordSlug },
+  { race: "The mile", year: "no date", when: "No date on the clipping", his: 1, thomas: 2, source: milePhotographSlug },
 ];
 
 /** The next lines of a cutting that breaks off in the middle of a sentence. */

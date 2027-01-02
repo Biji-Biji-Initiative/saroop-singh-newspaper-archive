@@ -11,8 +11,6 @@ import scans from "@/content/scans.json";
 import {
   life,
   milePhotograph,
-  milePhotographCaption,
-  milePhotographSlug,
   portrait,
   portraitSlug,
   wholePageSlug,
@@ -32,7 +30,8 @@ export const revalidate = 3600;
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
-type Scan = { width: number; height: number; name?: number[]; names?: number[][] };
+/** `paper` is the newspaper within the scan, without the library's own buttons and the empty page around it. */
+type Scan = { width: number; height: number; name?: number[]; names?: number[][]; paper?: number[][] };
 
 /** The film opens with the day he is remembered for, and then tells the rest in order. */
 const chapters: Chapter[] = [
@@ -55,14 +54,6 @@ const chapters: Chapter[] = [
 
 const event = (id: string) => life.find(item => item.id === id) as LifeEvent;
 
-/** The newspaper within each scan, without the library's own buttons and the empty page around it. */
-const printed: Record<string, number[]> = {
-  [wholePageSlug]: [8, 2, 636, 764],
-  "1940-08-07_straits-times_st-john-ambulance-brigade-sports-saroop-singh": [58, 194, 476, 742],
-  "1949-04-17_indian-daily-mail_first-malayan-sikh-ladies-athletic-meet": [74, 132, 446, 574],
-  "1953-06-04_singapore-standard_selangor-hockey": [70, 198, 512, 410],
-};
-
 /** Where the camera ends, when that is not the whole of the newspaper: the column with the headline and his picture. */
 const closer: Record<string, number[]> = { [wholePageSlug]: [432, 46, 634, 404] };
 
@@ -75,7 +66,7 @@ function Page({ article, nth = 0 }: { article?: Article; nth?: number }) {
   const scan = (scans as Record<string, Scan>)[article.image.split("/").pop() || ""];
   const name = scan?.names?.[nth] || scan?.name;
   if (!scan || !name) return null;
-  const paper = printed[article.slug] || [0, 0, scan.width, scan.height];
+  const paper = scan.paper?.[0] || [0, 0, scan.width, scan.height];
   return (
     // The whole scan, at its own size: the camera does the rest.
     // eslint-disable-next-line @next/next/no-img-element
@@ -197,14 +188,14 @@ export default async function HomePage() {
           ...event("half-mile-1937"),
           when: "Monday 19 July 1937",
           place: undefined,
-          text: "On Friday he won the mile, on Saturday the half-mile, and on Monday he was in the paper. The Straits Times liked how he ran: “a beautifully easy action and an effortless stride with plenty in reserve at the finish.”",
+          text: "“A beautifully easy action and an effortless stride with plenty in reserve at the finish,” wrote the Straits Times.",
           sources: [wholePageSlug],
         }}
         id="record"
         title="A State record."
         articles={articles}
       >
-        <span id="mile-1937" />
+        <p id="mile-1937" className="film-more">He had won the mile on Friday and the half-mile on Saturday.</p>
       </ClippingScene>
 
       <section id="face" className="scene scene-long" data-scene data-seconds="12" data-flight="9" aria-labelledby="face-title">
@@ -223,11 +214,11 @@ export default async function HomePage() {
             <p className="film-when">The same page</p>
             <h2 id="face-title" className="grand">His face in the paper.</h2>
             <p>
-              This is the photograph, as it was printed.
+              This is the photograph as it was printed. The grey marks on it are the newspaper library&rsquo;s.
               {face && (
                 <>
                   {" "}The family asked an AI program to imagine him in colour.{" "}
-                  <Link className="link" href={`/gallery/${face.id}`}>See all {face.count} versions</Link>
+                  <Link className="link film-more" href={`/gallery/${face.id}`}>See all {face.count} versions</Link>
                 </>
               )}
             </p>
@@ -242,27 +233,26 @@ export default async function HomePage() {
         </section>
       )}
 
-      <section id="thomas" className="scene scene-long" data-scene data-seconds="9" aria-labelledby="thomas-title">
+      <section id="thomas" className="scene scene-long" data-scene data-seconds="10" aria-labelledby="thomas-title">
         <div className="stage">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="film-photograph" src={milePhotograph.src} width={milePhotograph.width} height={milePhotograph.height} alt={milePhotograph.reads} loading="lazy" decoding="async" />
+          <p className="film-who">On the right, number 48: Saroop Singh</p>
           <div className="film-words">
             <p className="film-when">1936 and 1937</p>
             <h2 id="thomas-title" className="grand">Thomas won. Then it was his turn.</h2>
-            <p>Saroop Singh is on the right, number 48.</p>
             <table className="film-table">
               <thead><tr><td /><th scope="col">Saroop Singh</th><th scope="col">M. Thomas</th></tr></thead>
               <tbody id="mile-1936">
                 {withThomas.map(meeting => (
                   <tr key={meeting.source}>
-                    <th scope="row"><Link href={`/articles/${meeting.source}`}><span className="link">{meeting.race}</span></Link> <small>{meeting.when}</small></th>
+                    <th scope="row"><Link href={`/articles/${meeting.source}`}><span className="link">{meeting.race}, {meeting.year}</span></Link> <small className="film-more">{meeting.when}</small></th>
                     {[meeting.his, meeting.thomas].map((place, index) => <td key={index} data-first={place === 1 ? "" : undefined}>{["", "1st", "2nd", "3rd"][place]}</td>)}
                   </tr>
                 ))}
               </tbody>
             </table>
             <Doubt>The papers print only the name. We take every M. Thomas to be the same man.</Doubt>
-            <Link href={`/articles/${milePhotographSlug}`} className="film-caption"><Cutting crop={milePhotographCaption} /></Link>
           </div>
         </div>
       </section>
@@ -284,7 +274,7 @@ export default async function HomePage() {
               The relay for Selangor, three races at the championships, cross-country to Ipoh. These lists were printed before
               each race, so we don&rsquo;t know how he finished.
             </p>
-            <p><Link className="link" href="/timeline#year-1938">Read each one</Link></p>
+            <p className="film-more"><Link className="link" href="/timeline#year-1938">Read each one</Link></p>
           </div>
         </div>
       </section>
@@ -292,7 +282,7 @@ export default async function HomePage() {
       <ClippingScene
         step={{
           ...event("railway-1940"),
-          text: "In 1937 he had won the mile and the quarter-mile at the railway’s sports, and the Free Press said he “ran beautifully”. Three years later he took home the championship cup.",
+          text: "In 1937 he won the mile and the quarter-mile here and, said the Free Press, “ran beautifully”. Three years later he took the cup.",
           sources: [...event("railway-1940").sources, event("railway-1937").sources[0]],
         }}
         title="Champion of the railway sports."
@@ -315,7 +305,7 @@ export default async function HomePage() {
 
       <ClippingScene step={event("cup-1949")} title="A cup for the women." articles={articles} />
       <ClippingScene step={event("hockey-1953")} id="maybe-him" title="Is this him, playing hockey?" articles={articles} open>
-        <p id="tour-1949"><Link id="hockey-1953" className="link" href="/timeline#tour-1949">He may also be on a list for Singapore, Christmas 1949</Link></p>
+        <p id="tour-1949" className="film-more"><Link id="hockey-1953" className="link" href="/timeline#tour-1949">He may also be on a list for Singapore, Christmas 1949</Link></p>
       </ClippingScene>
 
       <section id="places" className="scene film-places" data-scene data-hold data-seconds="9" aria-labelledby="places-title">
@@ -332,7 +322,7 @@ export default async function HomePage() {
       {faces.length > 0 && (
         <section id="photographs" className="scene film-faces" data-scene data-seconds="7" aria-labelledby="faces-title">
           <div className="page">
-            <h2 id="faces-title" className="grand">Not everything unknown is lost.</h2>
+            <h2 id="faces-title" className="grand">Do you know these faces?</h2>
             <p className="film-note">
               These came down through the family without names or dates. Nobody has yet said that Saroop Singh is in any of
               them.
