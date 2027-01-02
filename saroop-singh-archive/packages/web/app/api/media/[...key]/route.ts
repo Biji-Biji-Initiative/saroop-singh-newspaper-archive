@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { and, eq, inArray, isNotNull, or } from "drizzle-orm";
-import { bucket } from "@/lib/archive-server";
+import { bucket, sendBytes } from "@/lib/archive-server";
 import { getDb } from "@/db";
 import { archiveImages, restorationRuns } from "@/db/schema";
 import { getArchiveUser } from "@/lib/archive-auth";
@@ -10,7 +10,7 @@ import { webCopyFor } from "@/lib/photograph-versions";
 
 export const runtime = "nodejs";
 
-export async function GET(_request: Request, context: { params: Promise<{ key: string[] }> }) {
+export async function GET(request: Request, context: { params: Promise<{ key: string[] }> }) {
   const { key } = await context.params;
   const objectKey = key.join("/");
   const db = getDb();
@@ -77,9 +77,11 @@ export async function GET(_request: Request, context: { params: Promise<{ key: s
   }
   headers.set("cache-control", (isPublished || isWorkspaceStudy) ? "public, max-age=0, must-revalidate" : "private, no-store");
   headers.set("x-content-type-options", "nosniff");
-  if (!isPublished && !isWorkspaceStudy) headers.set("content-disposition", `attachment; filename="${(image?.originalName || "archive-original").replace(/["\\\r\n]/g, "-")}"`);
+  // A recording is played on the family's page, not saved.
+  const recording = headers.get("content-type")?.startsWith("audio/");
+  if (!isPublished && !isWorkspaceStudy && !recording) headers.set("content-disposition", `attachment; filename="${(image?.originalName || "archive-original").replace(/["\\\r\n]/g, "-")}"`);
   const body = object
-    ? await object.arrayBuffer()
+    ? new Uint8Array(await object.arrayBuffer())
     : new Uint8Array(await readFile(path.join(process.cwd(), "content/photographs", webCopy!)));
-  return new Response(body, { headers });
+  return sendBytes(request, body, headers);
 }

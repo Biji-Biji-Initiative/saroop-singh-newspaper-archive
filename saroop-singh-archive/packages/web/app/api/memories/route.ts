@@ -4,7 +4,7 @@ import { getDb } from "@/db";
 import { memorySubmissions } from "@/db/schema";
 import { bucket, detectSafeAudio, detectSafeRaster, readSafeRasterDimensions, sha256Hex } from "@/lib/archive-server";
 import { tellTheFamily } from "@/lib/memory-notice";
-import { MAY_PUBLISH } from "@/lib/public-memories";
+import { INTRODUCED, MAY_PUBLISH } from "@/lib/public-memories";
 import { hasTrustedArchiveOrigin } from "@/lib/request-origin";
 import {
   configuredDailyLimit,
@@ -15,7 +15,7 @@ import { absoluteSiteUrl } from "@/lib/site";
 export const runtime = "nodejs";
 const kinds = new Set(["identify", "story", "correction", "photograph", "reverse", "voice"]);
 const certainties = new Set(["know", "told", "think", "unsure"]);
-const attributions = new Set(["named", "anonymous", "private"]);
+const attributions = new Set(["named", INTRODUCED, "anonymous", "private"]);
 
 export async function POST(request: Request) {
   if (!hasTrustedArchiveOrigin(request)) {
@@ -105,8 +105,8 @@ export async function POST(request: Request) {
   const certainty = certainties.has(requestedCertainty) ? requestedCertainty : "unsure";
   const requestedAttribution = String(form.get("attribution") || "named");
   const attribution = attributions.has(requestedAttribution) ? requestedAttribution : "named";
-  // Only typed words can ever go on the site, and only when the sender said so on this form.
-  const consentScope = kind === "story" && attribution !== "private" && form.get("mayPublish") === "yes" ? MAY_PUBLISH : "private-review";
+  // Only typed words and a recorded voice can ever go on the site, and only when the sender said so on this form.
+  const consentScope = ["story", "voice"].includes(kind) && attribution !== "private" && form.get("mayPublish") === "yes" ? MAY_PUBLISH : "private-review";
   const submittedStory = String(form.get("story") || "").slice(0, 8000);
   if (["story", "correction"].includes(kind) && !submittedStory.trim()) return Response.json({ error: "Please add the memory or correction you want us to review." }, { status: 400 });
   const story = positionDescription ? `${submittedStory}${submittedStory ? "\n\n" : ""}Position in photograph: ${positionDescription}`.slice(0, 8000) : submittedStory;

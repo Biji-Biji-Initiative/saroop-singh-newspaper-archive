@@ -38,9 +38,20 @@ export function versionForDisplayFile(file: string): string | null {
 
 /** Of the two newspaper pictures, the versions closest to the real photograph, closest first. */
 const closest = [
-  "560f26bc", "67afb84d", "b64db301", "98b2b1d4", "e811f40f", "2ac662a4", "f0c634b5",
+  "560f26bc", "67afb84d", "98b2b1d4", "b64db301", "e811f40f", "45e84e51", "4b4bd1f3", "2f9cec57", "f0c634b5", "d9bd4d6f",
+  "c5c564fa", "e28857e4", "6a9cf775", "2ac662a4", "14f52f68", "713e318e", "8b0ae951",
   "5cf423d2", "7589d160", "e5e413ef", "d6e54c47",
 ];
+
+/** What a program plainly got wrong, said on the picture's label. Nothing is taken away for it. */
+const mistakes: Record<string, string> = {
+  "2ac662a4": "the leaves are its mistake",
+  "713e318e": "the leaves are its mistake",
+  "14f52f68": "it wrote the letters twice",
+  "8b0ae951": "it changed his face",
+  "47e738cd": "it changed the letters",
+  c5c564fa: "it changed the letters",
+};
 
 /** Where a version stands in its photograph's row: the closest ones first, the others as they came. */
 export function closeness(sha256: string | null | undefined): number {
@@ -58,7 +69,9 @@ export function cataloguedVersionsOf(photograph: string): CataloguedVersion[] {
 export function versionLabel(sha256: string | null | undefined): string {
   const version = cataloguedVersion(sha256);
   if (!version) return "AI version";
-  return version.how === "sharpened" ? `Edited copy, ${version.tint}` : `AI version, ${version.tint}`;
+  if (version.how === "sharpened") return `Edited copy, ${version.tint}`;
+  const mistake = mistakes[version.sha256.slice(0, 8)];
+  return `AI version, ${version.tint}${mistake ? `: ${mistake}` : ""}`;
 }
 
 /** One plain sentence or two on how a version came to be. */

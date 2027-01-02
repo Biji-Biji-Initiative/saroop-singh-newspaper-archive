@@ -12,7 +12,7 @@ State on 2 January 2027. I change a row when its work lands.
 | Search the photographs | `2d96a81` | There | Done |
 | Home page led by his portrait, "A runner in the record. A family memory." | `2d96a81` | There again: his portrait fills the first screen, with their words. On main | Done |
 | Their look: near black, cream, warm gold, very large serif | `3efc7b5` | There again on every page a visitor opens. On main | Done |
-| Story as chapters that fill the screen, with play, progress and full screen | `2d96a81`, `3efc7b5` | There again, better: it is the home page, with up to 17 chapters. It opens with the race he is remembered for and his face in the paper, which turns to one of the family’s colour versions with its label. The camera moves in on his name in each clipping, and the map is inside. Arrow keys step, the space bar plays | Done |
+| Story as chapters that fill the screen, with play, progress and full screen | `2d96a81`, `3efc7b5` | There again, better: it is the home page, with up to 15 chapters. It opens with the race he is remembered for and his face in the paper, which turns to one of the family’s colour versions with its label. The camera moves in on his name in each clipping, and the map is inside. Arrow keys step, the space bar plays | Done |
 | "Tonight, the record comes home", the opening for a big screen, with a code to scan and live totals | `2d96a81`, `3efc7b5` | There again at `/premiere`, and its button starts the film. On main | Done |
 | Timeline: six chapters, then every dated record | `a6173d3` | There again: every dated step with its clipping. On main | Done |
 | People: 183 printed names, and a page for each | `2d96a81` | There again, filled from the 24 clippings: 240 printed spellings. On main | Done |
@@ -21,7 +21,7 @@ State on 2 January 2027. I change a row when its work lands.
 | Family day: what to bring, invitation by WhatsApp, code to scan, a card to print | `2d96a81`, `3efc7b5` | There again; the card prints on one sheet. On main | Done |
 | How we know: what a source is, where the originals are | `2d96a81` | There again, with how to cite a page. On main | Done |
 | Contribute: up to 12 photographs at once, with permission choices | `2d96a81`, `39e54af` | There again. AI is off unless the sender ticks it. On main | Done |
-| Memory room: name a face, tell a story, correct, add a photograph, scan the back, record a voice | `2d96a81` | All six there again, with December's repairs. On main | Done |
+| Memory room: name a face, tell a story, correct, add a photograph, scan the back, record a voice | `2d96a81` | All six there again, with December's repairs. New: a voice or words that the sender gives for the site and the family approves get their own scene in the film | Done |
 | Private link to follow what you sent | `6569bca` | There | Nothing |
 | Newspaper catalogue with filters | `2d96a81` | There again: newspaper, place and person, beside the search. On main | Done |
 | 32 newspaper records | `bd64efc` | There: 24 listed. Nine were second scans of the same report and lead to the one that was kept; one is listed again | Nothing |

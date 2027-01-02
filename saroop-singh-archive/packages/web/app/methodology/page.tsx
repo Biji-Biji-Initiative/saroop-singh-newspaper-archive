@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 const principles = [
   ["The source is always there to see", "Every clipping opens its scan, next to the words typed out from it. If the two disagree, trust the scan."],
-  ["A picture made with AI is never evidence", "Versions made with AI sit beside the photograph they came from, and each says what it is. His story shows one, with its label, next to the newspaper’s own picture."],
+  ["A picture made with AI is never evidence", "Versions made with AI sit beside the photograph they came from, and each says what it is. The film shows one, with its label, and then the newspaper’s own picture again."],
   ["What we don’t know stays in view", "Missing dates, names that could be two people and scans that stop halfway are written down, not filled in."],
 ] as const;
 

@@ -1,7 +1,9 @@
 "use client";
 
+import { Mic, PenLine, Square } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { FamilyWords, Voice } from "@/components/family-words";
 import { ShareLink } from "@/components/share-family";
 import { useAddressSearch } from "@/hooks/useAddressSearch";
 import { dropDraft, held, hold, keepDraft, keptDraft } from "./draft";
@@ -12,19 +14,72 @@ export type ClippingSubject = { slug: string; title: string };
 type Way = "story" | "identify" | "voice" | "photograph" | "reverse" | "correction";
 
 const ways: { way: Way; title: string; note: string }[] = [
-  { way: "story", title: "Tell a story", note: "One line is enough" },
+  { way: "voice", title: "Speak", note: "20 seconds will do" },
+  { way: "story", title: "Write", note: "One line is enough" },
   { way: "identify", title: "Name a face", note: "Tap somebody you know" },
-  { way: "voice", title: "Record your voice", note: "In any language" },
   { way: "photograph", title: "Add a photograph", note: "The best copy you have" },
   { way: "reverse", title: "The back of one", note: "Names, dates, stamps" },
   { way: "correction", title: "Put something right", note: "A name, a date, a word" },
 ];
 
 const LONGEST_RECORDING = 300;
+const PLAYS_EVERYWHERE = "audio/mp4;codecs=mp4a.40.2";
 const LARGEST_FILE = 50 * 1024 * 1024;
 const EXAMPLE = "This is an example, not a real memory. Yours can be as short as this.";
 
-export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clippings: ClippingSubject[] }) {
+const isTelling = ({ way }: { way: Way }) => way === "voice" || way === "story";
+
+function Choices({ some, label, chosen, choose }: { some: typeof ways; label: string; chosen: Way; choose: (way: Way) => void }) {
+  return (
+    <ul className="ways mt-5" data-two={some.every(isTelling) || undefined} aria-label={label}>
+      {some.map(item => (
+        <li key={item.way}>
+          <button type="button" aria-pressed={chosen === item.way} onClick={() => choose(item.way)}>
+            <strong>
+              {item.way === "voice" && <Mic aria-hidden="true" />}
+              {item.way === "story" && <PenLine aria-hidden="true" />}
+              {item.title}
+            </strong>
+            <span>{item.note}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** The ring around the button moves with the voice, so the speaker sees that they are heard. */
+function showLoudness(stream: MediaStream, button: HTMLElement): (() => void) | undefined {
+  try {
+    const sound = new AudioContext();
+    const ear = sound.createAnalyser();
+    const heard = new Uint8Array(ear.fftSize);
+    sound.createMediaStreamSource(stream).connect(ear);
+    let frame = 0;
+    const listen = () => {
+      ear.getByteTimeDomainData(heard);
+      const loudest = heard.reduce((most, value) => Math.max(most, Math.abs(value - 128)), 0) / 128;
+      button.style.setProperty("--loud", Math.min(1, loudest * 2.5).toFixed(2));
+      frame = requestAnimationFrame(listen);
+    };
+    listen();
+    return () => {
+      cancelAnimationFrame(frame);
+      void sound.close();
+    };
+  } catch {
+    // Without the ring the recording is just as good.
+  }
+}
+
+/** What the film would show of this form as it is now. */
+function lookOf(form: HTMLFormElement | null) {
+  const typed = new FormData(form || undefined);
+  const text = (name: string) => String(typed.get(name) || "").trim();
+  return { words: text("story"), name: text("claimantName"), relation: text("relationship"), showing: text("showing") || "private" };
+}
+
+export function MemoryRoom({ photos, clippings, portrait }: { photos: PhotoSubject[]; clippings: ClippingSubject[]; portrait: { src: string; width: number; height: number } }) {
   // Links from a photograph or a clipping say what the memory is about.
   const asked = useAddressSearch();
   const address = asked.toString();
@@ -42,16 +97,22 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
   const way: Way = photo ? "identify" : clipping ? "correction" : picked ?? ways.find(item => item.way === asked.get("kind"))?.way ?? "story";
   const speaking = way === "voice";
   const picture = way === "photograph" || way === "reverse";
+  /** Somebody's own voice or words. Only these can go into the film, and then this page shows how that will look. */
+  const telling = !photo && !clipping && (speaking || way === "story");
   // A face needs its photograph and a correction its clipping, so that one is chosen first.
   const choosing = !practice && ((way === "identify" && !photo) || (way === "correction" && !clipping));
+  const [look, setLook] = useState({ words: "", name: "", relation: "", showing: "private" });
+  const [opening, setOpening] = useState(false);
   const [recording, setRecording] = useState(false);
   const [seconds, setSeconds] = useState(0);
   const [voice, setVoice] = useState<Blob | null>(held.voice);
   const recorder = useRef<MediaRecorder | null>(null);
+  const meter = useRef<HTMLButtonElement>(null);
   const voiceUrl = useMemo(() => (voice ? URL.createObjectURL(voice) : ""), [voice]);
 
   const form = useRef<HTMLFormElement>(null);
   const thanks = useRef<HTMLHeadingElement>(null);
+  const top = useRef<HTMLDivElement>(null);
 
   useEffect(() => () => { if (voiceUrl) URL.revokeObjectURL(voiceUrl); }, [voiceUrl]);
   useEffect(() => () => { recorder.current?.stream.getTracks().forEach(track => track.stop()); }, []);
@@ -79,6 +140,9 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
       chosen.items.add(held.file);
       picture.files = chosen.files;
     }
+    // What is already filled in is never hidden.
+    for (const more of form.current?.querySelectorAll("details") || []) more.open ||= [...more.querySelectorAll("input")].some(box => box.value);
+    setLook(lookOf(form.current));
     setAnchor(draft.anchor);
   }, [about, address, practice, sent, way]);
 
@@ -86,7 +150,10 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
   useEffect(() => {
     if (!problem) return;
     const box = problem.at ? form.current?.elements.namedItem(problem.at) : null;
-    if (box instanceof HTMLElement) box.focus({ preventScroll: true });
+    if (box instanceof HTMLElement) {
+      box.closest("details")?.setAttribute("open", "");
+      box.focus({ preventScroll: true });
+    }
     document.getElementById("problem")?.scrollIntoView({ block: "center" });
   }, [problem]);
 
@@ -96,7 +163,17 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
       if (value + 1 >= LONGEST_RECORDING) recorder.current?.stop();
       return value + 1;
     }), 1000);
-    return () => window.clearInterval(timer);
+    let over = false;
+    let awake: WakeLockSentinel | undefined;
+    // A phone that goes to sleep stops recording.
+    navigator.wakeLock?.request("screen").then(lock => { if (over) void lock.release(); else awake = lock; }, () => {});
+    const deaf = recorder.current && meter.current ? showLoudness(recorder.current.stream, meter.current) : undefined;
+    return () => {
+      over = true;
+      window.clearInterval(timer);
+      deaf?.();
+      void awake?.release();
+    };
   }, [recording]);
 
   async function record() {
@@ -105,9 +182,12 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
       recorder.current?.stop();
       return;
     }
+    if (opening) return;
+    setOpening(true);
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const media = new MediaRecorder(stream);
+      // This kind plays on every phone. A browser that can't make it uses its own.
+      const media = new MediaRecorder(stream, MediaRecorder.isTypeSupported(PLAYS_EVERYWHERE) ? { mimeType: PLAYS_EVERYWHERE } : undefined);
       const pieces: Blob[] = [];
       media.ondataavailable = event => pieces.push(event.data);
       media.onstop = () => {
@@ -123,11 +203,17 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
       media.start();
       setRecording(true);
     } catch {
-      setProblem({ text: "The microphone didn't open. Allow it in your browser, or type your memory instead.", at: "voice" });
+      setProblem({ text: "The microphone didn't open. Allow it in your browser, or write your memory instead.", at: "voice" });
+    } finally {
+      setOpening(false);
     }
   }
 
   function keep(point = anchor) {
+    const showing = form.current?.elements.namedItem("showing");
+    // With nothing left to say about how they knew him, the yes is to the name alone.
+    if (showing instanceof RadioNodeList && showing.value === "introduced" && !lookOf(form.current).relation) showing.value = "named";
+    setLook(lookOf(form.current));
     if (!practice && form.current) keepDraft(about, form.current, point);
   }
 
@@ -151,6 +237,8 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
     setProblem(null);
     setPicked(next);
     window.history.replaceState(window.history.state, "", next === "story" ? window.location.pathname : `?kind=${next}`);
+    // The other ways stand below the form, and what they ask for begins above it.
+    if (top.current && top.current.getBoundingClientRect().top < 0) top.current.scrollIntoView();
   }
 
   function startPractice() {
@@ -166,6 +254,7 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
       form.current?.scrollIntoView();
       if (story instanceof HTMLTextAreaElement) story.value = EXAMPLE;
       if (name instanceof HTMLInputElement) name.value = "Example Person";
+      setLook(lookOf(form.current));
     });
   }
 
@@ -191,7 +280,7 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
       const chosen = typed.get("file");
       if (!(chosen instanceof File) || !chosen.size) return complain("Choose the photograph first.", "file");
     } else if (speaking ? !voice : !text("story")) {
-      return speaking ? complain("Record your memory first, or type it instead.", "voice") : complain("Write what you remember. One line is enough.", "story");
+      return speaking ? complain("Record your memory first, or write it instead.", "voice") : complain("Write what you remember. One line is enough.", "story");
     }
     if (!name) return complain("Add your name, so the family knows who it is from.", "claimantName");
 
@@ -265,7 +354,11 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
           <p className="mt-4">Nothing was sent and nothing was saved. When it is real, this page thanks you and gives you a private link.</p>
         ) : (
           <>
-            <p className="mt-4">Your memory is waiting for the family to read. Nothing appears on this site until they have reviewed it.</p>
+            <p className="mt-4">Your memory is waiting for the family. Nothing appears on this site until they have reviewed it.</p>
+            <p className="mt-4">
+              Do you look after this archive yourself?{" "}
+              <Link className="link" href="/studio/memories" prefetch={false}>Read it and approve it</Link>.
+            </p>
             {sent.receiptUrl && (
               <p className="mt-4">
                 <Link className="link" href={sent.receiptUrl}>This private link</Link> shows whether it has been read. Keep it if
@@ -301,22 +394,22 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
     </div>
   );
 
+  // Speaking and writing come first, and the form right after them. The other ways wait below it.
   const chooser = !photo && !clipping && !practice && (
-    <ul className="ways mt-7" aria-label="What would you like to give?">
-      {ways.map(item => (
-        <li key={item.way}>
-          <button type="button" aria-pressed={way === item.way} onClick={() => choose(item.way)}>
-            <strong>{item.title}</strong>
-            <span>{item.note}</span>
-          </button>
-        </li>
-      ))}
-    </ul>
+    <Choices some={telling ? ways.filter(isTelling) : ways} label="What would you like to give?" chosen={way} choose={choose} />
+  );
+
+  const contactBox = (
+    <div>
+      <label className="gothic block text-2xl" htmlFor="contact">Phone or email (optional)</label>
+      <input id="contact" name="contact" className="field mt-1" autoComplete="email" maxLength={240} />
+      <p className="mt-1 text-base text-lead">Only so the family can ask you more. It is never shown on this site.</p>
+    </div>
   );
 
   if (choosing) {
     return (
-      <div className="max-w-2xl">
+      <div ref={top} className="max-w-2xl scroll-mt-4">
         {chooser}
         {way === "identify" ? (
           <section className="mt-8" aria-labelledby="which">
@@ -354,7 +447,7 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
   }
 
   return (
-    <div>
+    <div ref={top} className="scroll-mt-4">
     {chooser}
     <form ref={form} onSubmit={submit} onInput={() => keep()} noValidate className="mt-8 max-w-2xl scroll-mt-4 space-y-7" aria-busy={busy}>
       {practice ? (
@@ -410,23 +503,35 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
       {picture && pictureBox}
 
       {speaking ? (
-        <div>
-          <p className="gothic text-2xl">Say what you remember, in any language</p>
+        <>
           {problemAt("voice")}
-          <div className="mt-2 flex flex-wrap items-center gap-4">
-            <button type="button" className="button button-marker min-w-44" onClick={record}>
-              {recording ? "Stop" : voice ? "Record again" : "Start recording"}
-            </button>
-            {recording && (
-              <span className="headline text-5xl tabular-nums" role="timer">{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}</span>
+          <div className="recorder">
+            {voice && !recording ? (
+              <>
+                <p className="headline text-4xl">Listen to it</p>
+                <Voice src={voiceUrl} from="your recording" />
+                <button type="button" className="min-h-11 cursor-pointer" onClick={record}><span className="link">Record it again</span></button>
+              </>
+            ) : (
+              <>
+                <button ref={meter} type="button" name="voice" data-on={recording || undefined} aria-label={recording ? "Stop" : "Start recording"} onClick={record}>
+                  {recording ? <Square aria-hidden="true" /> : <Mic aria-hidden="true" />}
+                </button>
+                <p className="headline text-4xl tabular-nums" role={recording ? "timer" : undefined}>
+                  {recording ? `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}` : opening ? "One moment" : "Tap, then speak"}
+                </p>
+                <p className="text-lead">{recording ? "Speak now. Tap again when you have finished." : "In any language, up to five minutes. You hear it before you send it."}</p>
+              </>
             )}
           </div>
-          {voice && !recording && <audio controls src={voiceUrl} className="mt-4 w-full" />}
-          <p className="mt-3 text-base text-lead">Up to five minutes. You can listen before you send it.</p>
-          <button type="button" className="mt-2 min-h-11 cursor-pointer" onClick={() => choose("story")}>
-            <span className="link">Type it instead</span>
-          </button>
-        </div>
+          {voice && !recording && (
+            <div>
+              <label className="gothic block text-2xl" htmlFor="story">What you say, in writing (optional)</label>
+              <textarea id="story" name="story" rows={2} maxLength={8000} className="field mt-1" />
+              <p className="mt-1 text-base text-lead">For people who can&rsquo;t hear it or don&rsquo;t speak the language.</p>
+            </div>
+          )}
+        </>
       ) : (
         <div>
           <label className="gothic block text-2xl" htmlFor="story">
@@ -441,11 +546,9 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
                     : "What do you remember?"}
           </label>
           {problemAt("story")}
-          <textarea id="story" name="story" rows={photo || picture ? 3 : 6} maxLength={8000} className="field mt-1" {...wrong("story")} />
+          <textarea id="story" name="story" rows={photo || picture ? 3 : 5} maxLength={8000} className="field mt-1" {...wrong("story")} />
         </div>
       )}
-
-      {!photo && !speaking && !picture && pictureBox}
 
       <div>
         <label className="gothic block text-2xl" htmlFor="claimantName">Your name</label>
@@ -455,26 +558,51 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
       <div>
         <label className="gothic block text-2xl" htmlFor="relationship">How you know him or the family (optional)</label>
         <input id="relationship" name="relationship" className="field mt-1" autoComplete="off" maxLength={160} />
+        {telling && <p className="mt-1 text-base text-lead">For example: his grandson.</p>}
       </div>
-      <div>
-        <label className="gothic block text-2xl" htmlFor="contact">Phone or email (optional)</label>
-        <input id="contact" name="contact" className="field mt-1" autoComplete="email" maxLength={240} />
-        <p className="mt-1 text-base text-lead">Only so the family can ask you more. It is never shown on this site.</p>
-      </div>
-      {!photo && !clipping && !speaking && (
+      {!telling && contactBox}
+      {clipping && pictureBox}
+      {telling && (
         <fieldset>
-          <legend className="gothic text-2xl">May the family put your words on this site?</legend>
+          <legend className="gothic text-2xl">May the family put your {speaking ? "voice" : "words"} on this site?</legend>
           {[
-            ["private", "No, they are only for the family"],
+            ["private", "No, only for the family"],
             ["anonymous", "Yes, without my name"],
             ["named", "Yes, with my name"],
+            ["introduced", `Yes, with my name and “${look.relation}”`],
           ].map(([value, label]) => (
-            <label key={value} className="flex min-h-11 cursor-pointer items-center gap-3 py-1.5">
+            <label key={value} className="flex min-h-11 cursor-pointer items-center gap-3 py-1.5" hidden={value === "introduced" && !look.relation}>
               <input type="radio" name="showing" value={value} defaultChecked={value === "private"} className="size-6 shrink-0 accent-ink" />
               <span>{label}</span>
             </label>
           ))}
         </fieldset>
+      )}
+
+      {telling && look.showing !== "private" && (speaking ? voice && !recording : look.words) && (
+        <div>
+          <h2 className="gothic text-2xl">This is how it will look in the film</h2>
+          <div className="film-preview">
+            <FamilyWords
+              words={look.words}
+              from={look.showing === "anonymous" ? "" : look.name || "Your name"}
+              relation={look.showing === "introduced" ? look.relation : ""}
+              voice={speaking ? voiceUrl : null}
+              picture={portrait}
+            />
+          </div>
+          <p className="mt-2 text-base text-lead">The family approves it first, and can take it down again.</p>
+        </div>
+      )}
+
+      {telling && (
+        <details className="more">
+          <summary><span className="link">{speaking ? "Leave a phone number or email" : "Add a photograph, a phone number or an email"}</span></summary>
+          <div className="mt-4 space-y-7">
+            {contactBox}
+            {!speaking && pictureBox}
+          </div>
+        </details>
       )}
       <div className="absolute -left-[9999px]" aria-hidden="true">
         <label>Leave this empty<input name="website" tabIndex={-1} autoComplete="off" /></label>
@@ -498,6 +626,12 @@ export function MemoryRoom({ photos, clippings }: { photos: PhotoSubject[]; clip
         )}
       </div>
     </form>
+    {telling && !practice && (
+      <section className="mt-14 max-w-2xl" aria-labelledby="other-ways">
+        <h2 id="other-ways" className="headline text-4xl">Something else to give?</h2>
+        <Choices some={ways.filter(item => !isTelling(item))} label="Other things to give" chosen={way} choose={choose} />
+      </section>
+    )}
     </div>
   );
 }

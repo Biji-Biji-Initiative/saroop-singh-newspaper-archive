@@ -142,6 +142,29 @@ export function detectSafeAudio(bytes: Uint8Array): { type: string; extension: s
   return null;
 }
 
+/**
+ * Sends a stored file, or the part of it that was asked for. Safari plays no recording from a
+ * server that can only send the whole of it.
+ */
+export function sendBytes(request: Request, bytes: Uint8Array<ArrayBuffer>, headers: Headers): Response {
+  const size = bytes.byteLength;
+  headers.set("accept-ranges", "bytes");
+  const [, from, to] = request.headers.get("range")?.match(/^bytes=(\d*)-(\d*)$/) || [];
+  if (!from && !to) {
+    headers.set("content-length", String(size));
+    return new Response(bytes, { headers });
+  }
+  const start = from ? Number(from) : Math.max(0, size - Number(to));
+  const end = from && to ? Math.min(Number(to), size - 1) : size - 1;
+  if (start > end) {
+    headers.set("content-range", `bytes */${size}`);
+    return new Response(null, { status: 416, headers });
+  }
+  headers.set("content-range", `bytes ${start}-${end}/${size}`);
+  headers.set("content-length", String(end - start + 1));
+  return new Response(bytes.subarray(start, end + 1), { status: 206, headers });
+}
+
 export async function sha256Hex(bytes: Uint8Array) {
   return createHash("sha256").update(bytes).digest("hex");
 }

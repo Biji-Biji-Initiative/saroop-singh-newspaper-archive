@@ -435,11 +435,24 @@
   }
 
   body:has(.film) .masthead {
-    position: absolute;
+    position: fixed;
     z-index: 5;
     inset: 0 0 auto;
     border: 0;
-    background: linear-gradient(rgb(13 19 16 / 0.75), transparent);
+    background: linear-gradient(rgb(13 19 16 / 0.88), transparent);
+    transition: translate 0.3s;
+  }
+
+  html.film-away:not(.film-hand) .masthead:not(:focus-within) {
+    translate: 0 -110%;
+  }
+
+  html.film-playing:not(.film-hand) .film {
+    cursor: none;
+  }
+
+  html.film-playing:not(.film-hand) .scene {
+    pointer-events: none;
   }
 
   /* The film opens with his name, so the masthead doesn't say it twice. */
@@ -648,12 +661,12 @@
     background: var(--color-night);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.45s ease-out;
+    transition: opacity 0.35s ease-out;
   }
 
   .film-cut[data-closed] {
     opacity: 1;
-    transition: opacity 0.25s ease-in;
+    transition: opacity 0.2s ease-in;
   }
 
   .film-tag {
@@ -685,11 +698,10 @@
     mask-image: linear-gradient(#000 78%, transparent);
   }
 
-  /* The colours come over the newspaper's picture from left to right, and the label comes with them. */
+  /* The colours pass over the newspaper's picture from left to right with their label. The real picture has the last word. */
   .film-colour {
-    --turned: clamp(0, calc((var(--t) - 0.66) * 3.4), 1);
     filter: none;
-    clip-path: inset(0 calc((1 - var(--turned)) * 100%) 0 0);
+    clip-path: inset(0 calc((1 - clamp(0, (var(--t) - 0.52) * 7, 1)) * 100%) 0 calc(clamp(0, (var(--t) - 0.86) * 8, 1) * 100%));
   }
 
   .film-ai {
@@ -705,7 +717,7 @@
     font-size: 1.15rem;
     letter-spacing: 0.03em;
     line-height: 1.4;
-    opacity: clamp(0, calc((var(--t) - 0.68) * 12), 1);
+    opacity: min(clamp(0, calc((var(--t) - 0.54) * 12), 1), clamp(0, calc((0.97 - var(--t)) * 12), 1));
   }
 
   /* While the film plays, the race needs no buttons. */
@@ -792,34 +804,45 @@
     font-size: clamp(2.6rem, 10.5vw, 6rem);
   }
 
-  .film-picked {
-    padding-block: 5rem 6rem;
-  }
-
+  /* Five team lists land on the table, one after another, and all stay in sight. */
   .film-picked ol {
-    display: grid;
-    gap: 2.75rem;
-    margin: 2.5rem 0 0;
+    position: absolute;
+    top: 4rem;
+    right: 1.25rem;
+    left: 1.25rem;
+    margin: 0;
     padding: 0;
     list-style: none;
   }
 
+  .film-picked li {
+    --down: clamp(0, calc((var(--t) - 0.14 - var(--n) * 0.1) * 8), 1);
+    position: relative;
+    width: 84%;
+    margin-bottom: 0.4rem;
+    opacity: var(--down);
+    transform: translateY(calc((1 - var(--down)) * -3rem)) rotate(calc((var(--n) - 2) * 0.6deg));
+  }
+
+  .film-picked li:nth-child(even) {
+    margin-left: 16%;
+  }
+
   .film-picked .cutting {
-    margin-bottom: 1rem;
-    transform: rotate(calc((var(--n) - 2) * 0.55deg));
+    padding: 0.35rem;
+    box-shadow: 0 0.6rem 1.6rem rgb(0 0 0 / 0.55);
   }
 
-  .film-picked h3 {
-    font-family: var(--font-grand);
-    font-size: 2rem;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    line-height: 1;
-  }
-
-  .film-picked li > p:last-child {
-    margin-top: 0.5rem;
-    color: var(--color-ash);
+  .film-picked li p {
+    position: absolute;
+    right: 0.3rem;
+    bottom: -0.45rem;
+    background: var(--color-night);
+    padding: 0.05rem 0.5rem;
+    color: var(--color-gold);
+    font-family: var(--font-headline);
+    font-size: 1rem;
+    line-height: 1.35;
   }
 
   .film-silence .stage {
@@ -839,7 +862,18 @@
   }
 
   .film-places .grand + .film-note {
-    margin-bottom: 2rem;
+    margin-bottom: 1.5rem;
+  }
+
+  /* All four places are on the first screen, Singapore too. */
+  .film-places svg {
+    max-height: min(44svh, 100svh - 22rem);
+  }
+
+  .film-length {
+    flex-basis: 100%;
+    color: var(--color-ash);
+    font-size: 0.95rem;
   }
 
   .film-faces ul {
@@ -941,7 +975,33 @@
   }
 
   .film-bar li {
+    position: relative;
     flex: 1;
+  }
+
+  /* With a mouse, each part says what it is. */
+  @media (hover: hover) {
+    .film-bar li a:is(:hover, :focus-visible)::after {
+      position: absolute;
+      bottom: 90%;
+      left: 50%;
+      border-radius: 0.3rem;
+      background: var(--color-gold);
+      padding: 0.15rem 0.6rem;
+      color: var(--color-ink);
+      font-family: var(--font-headline);
+      font-size: 1.15rem;
+      line-height: 1.4;
+      white-space: nowrap;
+      content: attr(aria-label);
+      translate: -50% 0;
+    }
+
+    .film-bar li:last-child a::after {
+      right: 0;
+      left: auto;
+      translate: none;
+    }
   }
 
   .film-bar li a {
@@ -1060,6 +1120,169 @@
     }
   }
 
+  /* ---- Somebody's own voice, or their own words ---- */
+  .voice {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+    max-width: 34rem;
+  }
+
+  .voice button {
+    display: grid;
+    width: 4.25rem;
+    height: 4.25rem;
+    place-items: center;
+    border-radius: 999px;
+    background: var(--color-marker);
+    color: var(--color-ink);
+    cursor: pointer;
+  }
+
+  .voice button svg {
+    width: 1.9rem;
+    height: 1.9rem;
+    fill: currentcolor;
+  }
+
+  .voice-line {
+    height: 4px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: color-mix(in srgb, currentcolor 25%, transparent);
+  }
+
+  .voice-line i {
+    display: block;
+    height: 100%;
+    background: var(--color-marker);
+    transition: width 0.25s linear;
+  }
+
+  .voice-time {
+    font-family: var(--font-headline);
+    font-size: 1.35rem;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  /* A voice can be stopped while the film plays. */
+  html.film-playing .scene .voice {
+    pointer-events: auto;
+  }
+
+  .family-words > .voice {
+    margin-top: 0.9rem;
+  }
+
+  /* The edges of the scan stay outside the picture. */
+  .film-photograph:has(+ .family-words) {
+    scale: 1.1;
+  }
+
+  .family-words blockquote {
+    display: -webkit-box;
+    max-width: 34rem;
+    margin-top: 1rem;
+    overflow: hidden;
+    font-family: var(--font-grand);
+    font-size: clamp(1.9rem, 7.6vw, 2.9rem);
+    font-style: italic;
+    line-height: 1.12;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+    white-space: pre-line;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 9;
+  }
+
+  .family-words blockquote[data-long] {
+    font-size: clamp(1.35rem, 5.4vw, 1.9rem);
+    line-height: 1.24;
+  }
+
+  .film-words > .family-from {
+    margin-top: 1.1rem;
+    font-size: 1.25rem;
+    line-height: 1.3;
+  }
+
+  .family-from span {
+    display: block;
+    color: var(--color-ash);
+    font-size: 1rem;
+  }
+
+  /* The same scene on the form and on the family's page, as a phone shows it. */
+  .film-preview {
+    --t: 1;
+    overflow: hidden;
+    max-width: 24rem;
+    margin-top: 0.8rem;
+    border-radius: 1.25rem;
+    background: var(--color-night);
+    color: var(--color-cream);
+  }
+
+  .film-preview .stage {
+    height: 35rem;
+  }
+
+  .film-preview .film-words {
+    padding-bottom: 1.5rem;
+  }
+
+  .recorder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    border-radius: 1.25rem;
+    background: var(--color-sheet);
+    padding: 2rem 1.25rem 1.5rem;
+    text-align: center;
+  }
+
+  .recorder > button[name="voice"] {
+    display: grid;
+    width: 7.5rem;
+    height: 7.5rem;
+    place-items: center;
+    border-radius: 999px;
+    background: var(--color-marker);
+    color: var(--color-ink);
+    cursor: pointer;
+    box-shadow: 0 0 0 calc(var(--loud, 0) * 1.75rem) color-mix(in srgb, var(--color-marker) 45%, transparent);
+    transition: box-shadow 0.1s;
+  }
+
+  .recorder > button[data-on] {
+    background: var(--color-ink);
+    color: var(--color-marker);
+  }
+
+  .recorder > button svg {
+    width: 3rem;
+    height: 3rem;
+  }
+
+  .recorder > button[data-on] svg {
+    width: 2.2rem;
+    height: 2.2rem;
+    fill: currentcolor;
+  }
+
+  .more summary {
+    padding-block: 0.6rem;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .more summary::-webkit-details-marker {
+    display: none;
+  }
+
   /* ---- Six ways to give the family something ---- */
   .ways {
     display: grid;
@@ -1091,11 +1314,18 @@
   }
 
   .ways strong {
-    display: block;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
     font-family: var(--font-grand);
     font-size: 1.45rem;
     font-weight: 600;
     line-height: 1;
+  }
+
+  .ways svg {
+    width: 1.25rem;
+    height: 1.25rem;
   }
 
   .ways span {
@@ -1106,7 +1336,7 @@
   }
 
   @media (min-width: 640px) {
-    .ways {
+    .ways:not([data-two]) {
       grid-template-columns: repeat(3, 1fr);
     }
   }
@@ -1181,6 +1411,25 @@
       font-size: clamp(2.6rem, 3.6vw, 4.25rem);
     }
 
+    .film-words > p:not(.film-when, .film-result, .doubt),
+    .film-note,
+    .film-silence p {
+      font-size: 1.3rem;
+      line-height: 1.5;
+    }
+
+    .film-first {
+      font-size: 1.2rem;
+    }
+
+    .film-silence p {
+      max-width: 36rem;
+    }
+
+    .film-places svg {
+      max-height: 62svh;
+    }
+
     .film-ai {
       top: 5.5rem;
       right: 2rem;
@@ -1211,6 +1460,32 @@
       mask-image: linear-gradient(90deg, transparent, #000 22%);
     }
 
+    .film-preview .film-words {
+      align-self: end;
+      width: auto;
+      padding: 5.5rem 1.25rem 1.5rem;
+    }
+
+    .film-preview .film-words::before {
+      inset: 0;
+      background: linear-gradient(transparent, rgb(13 19 16 / 0.94) 4.75rem, var(--color-night) 8rem);
+    }
+
+    .film-preview .film-photograph {
+      left: 0;
+      width: 100%;
+      height: 55%;
+      mask-image: linear-gradient(#000 78%, transparent);
+    }
+
+    .film-preview blockquote {
+      font-size: 1.9rem;
+    }
+
+    .film-preview blockquote[data-long] {
+      font-size: 1.35rem;
+    }
+
     .film-caption {
       display: block;
       max-width: 24rem;
@@ -1228,16 +1503,21 @@
     }
 
     .film-picked ol {
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      column-gap: 2.5rem;
+      top: 50%;
+      right: 4vw;
+      left: 47%;
+      max-width: 44rem;
+      margin-inline: auto;
+      translate: 0 -52%;
     }
 
     .film-picked li {
-      grid-column: span 2;
+      width: 74%;
+      margin-bottom: 0.7rem;
     }
 
-    .film-picked li:nth-child(n + 4) {
-      grid-column: span 3;
+    .film-picked li:nth-child(even) {
+      margin-left: 26%;
     }
 
     .film-faces img {
@@ -2004,6 +2284,7 @@
 
   .reel-which strong {
     overflow: hidden;
+    padding-bottom: 0.12em;
     max-width: 100%;
     font-family: var(--font-grand);
     font-size: clamp(1.05rem, 4.5vw, 1.6rem);
@@ -2075,7 +2356,7 @@
     display: flex;
     flex: 1 0 100%;
     column-gap: 0.8rem;
-    margin-top: -0.35rem;
+    margin-top: 0.15rem;
     color: var(--color-ash);
     font-size: 0.92rem;
     line-height: 1.3;
@@ -2605,11 +2886,13 @@
       column-gap: 2rem;
     }
 
+    /* The year stands level with its first entry, and leaves with its last one. */
     .year-label {
       align-self: start;
-      top: calc(46vh - 2.4rem);
+      top: 1rem;
+      margin-bottom: 9rem;
       background: none;
-      padding-block: 0.6rem;
+      padding-block: 1.2rem 0;
       font-size: 6rem;
     }
 

@@ -41,7 +41,7 @@ export default async function RememberPage() {
         Something you saw, something you were told, or a name for a face. One line is enough.
       </p>
       <div className="min-[900px]:grid min-[900px]:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] min-[900px]:items-start min-[900px]:gap-16">
-        <MemoryRoom photos={photos} clippings={articles.map(article => ({ slug: article.slug, title: article.title }))} />
+        <MemoryRoom portrait={{ src: portrait.src, width: portrait.width, height: portrait.height }} photos={photos} clippings={articles.map(article => ({ slug: article.slug, title: article.title }))} />
         <aside className="mt-14 border-t-[3px] border-ink pt-6 min-[900px]:mt-8 min-[900px]:border-0 min-[900px]:pt-0" aria-labelledby="start">
           {/* On a phone the form comes first and his picture is one tap away, so it is left out there. */}
           <div className="hidden min-[900px]:block">

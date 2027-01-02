@@ -798,6 +798,44 @@ test("persists private family workflows behind signed Studio and AI consent gate
   assert.equal((await decide(unsigned, "withdrawn")).status, 200);
   for (const html of await reading()) assert.doesNotMatch(html, /What people remember|test story|test medal|Private Test Claimant/);
 
+  // A recorded voice follows the same rule, and its sound can be had only for as long as it is on the site.
+  const sound = new Uint8Array(400).fill(7);
+  sound.set(new TextEncoder().encode("RIFF....WAVE"));
+  const recording = () => new Blob([sound], { type: "audio/wav" });
+  const hear = (id, range) => fetch(`${origin}/api/memories/voice/${id}`, range ? { headers: { range } } : {});
+  const privateVoice = await tell("", { kind: "voice", attribution: "private", file: recording() });
+  const silentVoice = await tell("", { kind: "voice", attribution: "named", file: recording() });
+  const voice = await tell("He called me his test grandchild.", { kind: "voice", attribution: "introduced", mayPublish: "yes", file: recording() });
+  for (const id of [privateVoice, silentVoice]) assert.equal((await decide(id, "published")).status, 409);
+  for (const id of [privateVoice, silentVoice, voice, unsigned, "nothing"]) assert.equal((await hear(id)).status, 404);
+  const approved = await decide(voice, "published");
+  assert.equal(approved.status, 200);
+  assert.deepEqual(await approved.json(), { saved: true, see: "/#their-words" });
+  for (const html of await reading()) {
+    assert.match(html, /He called me his test grandchild/);
+    assert.match(html, /Private Test Claimant/);
+    assert.match(html, /Test cousin/, "how they knew him is shown when they agreed to that too");
+    assert.ok(html.includes(`/api/memories/voice/${voice}`));
+    assert.doesNotMatch(html, /private-test-contact|memory-originals/);
+  }
+  const whole = await hear(voice);
+  assert.equal(whole.headers.get("content-type"), "audio/wav");
+  assert.equal(whole.headers.get("accept-ranges"), "bytes");
+  assert.deepEqual(new Uint8Array(await whole.arrayBuffer()), sound);
+  const part = await hear(voice, "bytes=0-1");
+  assert.equal(part.status, 206, "Safari asks for two bytes first and plays nothing without this answer");
+  assert.equal(part.headers.get("content-range"), "bytes 0-1/400");
+  assert.equal((await part.arrayBuffer()).byteLength, 2);
+  const ending = await hear(voice, "bytes=-100");
+  assert.equal(ending.headers.get("content-range"), "bytes 300-399/400");
+  assert.equal((await hear(voice, "bytes=400-")).status, 416);
+  const { memories: everything } = await (await fetch(`${origin}/api/studio/memories`, { headers: automationHeaders })).json();
+  const kept = everything.find(item => item.id === voice).assetUrl;
+  assert.equal((await fetch(`${origin}${kept}`)).status, 404, "the original stays behind the family sign-in");
+  assert.equal((await fetch(`${origin}${kept}`, { headers: automationHeaders })).status, 200);
+  assert.equal((await decide(voice, "private")).status, 200);
+  assert.equal((await hear(voice)).status, 404);
+  for (const html of await reading()) assert.doesNotMatch(html, /test grandchild|Test cousin|api\/memories\/voice/);
   const removeIdentity = await fetch(
     `${origin}/api/studio/memories/${memoryResult.id}/public-identity`,
     { method: "DELETE", headers: { ...automationHeaders, origin: publicOrigin } },

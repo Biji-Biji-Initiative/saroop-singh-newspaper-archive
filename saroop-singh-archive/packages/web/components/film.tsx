@@ -21,20 +21,22 @@ function fly(stage: HTMLElement, page: HTMLElement, covered: number, t: number) 
   const W = stage.clientWidth;
   const H = stage.clientHeight;
   const wide = W >= 900;
+  // Where the camera ends: on all of the cutting, or on one column of a whole page.
+  const [c0, d0, c1, d1] = (page.dataset.closer || page.dataset.paper || "").split(",").map(Number);
   // On a wide screen the words stand on the left and the page on the right; on a phone the words stand below it.
   const pane = wide ? { x: W * 0.43, w: W * 0.57, top: H * 0.06, bottom: H * 0.92 } : { x: 0, w: W, top: H * 0.09, bottom: H - covered };
   const whole = Math.min((pane.w * 0.94) / width, (H * (wide ? 0.86 : 0.8)) / height);
-  const close = Math.max(whole, Math.min((pane.w * 0.94) / width, 2.3));
+  const close = Math.max(whole, Math.min((pane.w * 0.94) / (c1 - c0), 2.3));
   const e = smooth(clamp(t / 0.62));
   const size = whole * 0.84 * (close / (whole * 0.84)) ** e;
   const middle = (pane.top + pane.bottom) / 2;
-  const tall = height * close;
-  const end = tall <= pane.bottom - pane.top
-    ? middle - (y0 + tall / close / 2) * close
+  const end = (d1 - d0) * close <= pane.bottom - pane.top
+    ? middle - ((d0 + d1) / 2) * close
     // His name in the middle, and no gap above the first line or below the last one.
-    : Math.min(pane.top - y0 * close, Math.max(pane.bottom - y1 * close, middle - ((top + bottom) / 2) * close));
+    : Math.min(pane.top - d0 * close, Math.max(pane.bottom - d1 * close, middle - ((top + bottom) / 2) * close));
   const begin = H * 0.47 - ((y0 + y1) / 2) * size;
-  const x = pane.x + pane.w / 2 - ((x0 + x1) / 2) * size;
+  const across = (x0 + x1) / 2 + ((c0 + c1) / 2 - (x0 + x1) / 2) * e;
+  const x = pane.x + pane.w / 2 - across * size;
   const y = begin + (end - begin) * e;
   page.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${((1 - e) * -1.2).toFixed(2)}deg) scale(${size.toFixed(4)})`;
 }
@@ -110,6 +112,15 @@ export function Film({ chapters, children }: { chapters: Chapter[]; children: Re
       setHere(now);
     };
     const ask = () => { frame ||= requestAnimationFrame(draw); };
+    // The menu leaves on the way down, and comes back at the top or on the way up.
+    let last = window.scrollY;
+    const turned = () => {
+      const y = window.scrollY;
+      if (y < 40) document.documentElement.classList.remove("film-away");
+      else if (Math.abs(y - last) > 6) document.documentElement.classList.toggle("film-away", y > last);
+      if (Math.abs(y - last) > 6 || y < 40) last = y;
+      ask();
+    };
     const measure = () => {
       places = scenes().map(scene => {
         const stage = scene.querySelector<HTMLElement>(".stage") || scene;
@@ -125,12 +136,13 @@ export function Film({ chapters, children }: { chapters: Chapter[]; children: Re
     measure();
     const sizes = new ResizeObserver(measure);
     if (reel.current) sizes.observe(reel.current);
-    window.addEventListener("scroll", ask, { passive: true });
+    window.addEventListener("scroll", turned, { passive: true });
     window.addEventListener("resize", measure);
     return () => {
       cancelAnimationFrame(frame);
       sizes.disconnect();
-      window.removeEventListener("scroll", ask);
+      window.removeEventListener("scroll", turned);
+      document.documentElement.classList.remove("film-away");
       window.removeEventListener("resize", measure);
     };
   }, [scenes]);
@@ -139,6 +151,7 @@ export function Film({ chapters, children }: { chapters: Chapter[]; children: Re
     if (!playing) return;
     const page = document.documentElement;
     const curtain = dark.current;
+    const voices = reel.current?.querySelectorAll("audio") || [];
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let over = false;
     let frame = 0;
@@ -166,7 +179,7 @@ export function Film({ chapters, children }: { chapters: Chapter[]; children: Re
     /** From scene to scene the film cuts through black, so nobody sees two halves of two pictures. */
     const cut = async (scene: HTMLElement) => {
       curtain?.setAttribute("data-closed", "");
-      await Promise.all([pause(0.3), Promise.race([ready(scene), pause(2)])]);
+      await Promise.all([pause(0.24), Promise.race([ready(scene), pause(2)])]);
       if (over) return;
       heading.current = null;
       // The words of a clipping are already on their way when the curtain opens.
@@ -175,6 +188,19 @@ export function Film({ chapters, children }: { chapters: Chapter[]; children: Re
       redraw.current();
       await pause(0.05);
       curtain?.removeAttribute("data-closed");
+    };
+    /** A voice is heard to its end. Where the browser doesn't let the film start it, its button waits there for a while. */
+    const hear = async (voice: HTMLAudioElement, seconds: number) => {
+      if (voice.ended) voice.currentTime = 0;
+      try {
+        await voice.play();
+      } catch {
+        return pause(seconds);
+      }
+      while (!over && !voice.paused && !voice.ended) await pause(0.15);
+      // Somebody pressed pause on the voice itself, so the film waits too.
+      if (!over && !voice.ended) setPlaying(false);
+      await pause(1.2);
     };
     const show = async () => {
       const list = scenes();
@@ -206,9 +232,11 @@ export function Film({ chapters, children }: { chapters: Chapter[]; children: Re
           await pause(seconds);
         } else if (scene.querySelector(".stage")) {
           const flight = Number(scene.dataset.flight) || 3.2;
+          const voice = scene.querySelector("audio");
+          const heard = voice ? hear(voice, seconds) : undefined;
           if (!arrived) {
             if (restOf(scene) > window.scrollY + 8) await travel(restOf(scene), 0.8);
-            if (!over) await pause(1.5);
+            if (!over) await (heard || pause(1.5));
             continue;
           }
           const reeling = drive.current;
@@ -220,7 +248,7 @@ export function Film({ chapters, children }: { chapters: Chapter[]; children: Re
           }
           if (over) break;
           drive.current = null;
-          await pause(Math.max(1.5, seconds - flight));
+          await (heard || pause(Math.max(1.5, seconds - flight)));
         } else if (end > window.scrollY + 8) {
           // A scene taller than the screen: its title first, then the rest of it goes by.
           await pause(1.8);
@@ -235,14 +263,27 @@ export function Film({ chapters, children }: { chapters: Chapter[]; children: Re
     void show();
     // A hand on the page takes over from the film.
     const stop = (event: Event) => {
-      if (event.target instanceof Element && event.target.closest(".film-bar")) return;
+      if (event.target instanceof Element && event.target.closest(".film-bar, .voice")) return;
       setPlaying(false);
     };
     window.addEventListener("wheel", stop, { passive: true });
     window.addEventListener("touchstart", stop, { passive: true });
+    // While it plays, a mouse at rest presses nothing. Moved, it brings back the menu and the links.
+    let rest = 0;
+    const moved = (event: MouseEvent) => {
+      if (Math.abs(event.movementX) + Math.abs(event.movementY) < 2) return;
+      page.classList.add("film-hand");
+      window.clearTimeout(rest);
+      rest = window.setTimeout(() => page.classList.remove("film-hand"), 2500);
+    };
+    window.addEventListener("mousemove", moved);
     return () => {
+      window.clearTimeout(rest);
+      window.removeEventListener("mousemove", moved);
+      page.classList.remove("film-hand");
       over = true;
       cancelAnimationFrame(frame);
+      voices.forEach(voice => voice.pause());
       void awake?.release();
       page.classList.remove("film-playing");
       curtain?.removeAttribute("data-closed");
@@ -279,10 +320,23 @@ export function Film({ chapters, children }: { chapters: Chapter[]; children: Re
     dark.current?.removeAttribute("data-closed");
   }, [playing, scenes]);
 
+  /** Safari lets the film start a voice later on only if a tap has started it once before. */
+  const wake = useCallback(() => reel.current?.querySelectorAll("audio").forEach(voice => {
+    if (!voice.paused || voice.currentTime) return;
+    voice.play().catch(() => undefined);
+    voice.pause();
+  }), []);
+
+  // A voice stays in its own scene.
+  useEffect(() => {
+    scenes().forEach((scene, index) => { if (index !== here) scene.querySelectorAll("audio").forEach(voice => voice.pause()); });
+  }, [here, scenes]);
+
   const toggle = useCallback(() => {
+    if (!playing) wake();
     if (playing) reel.current?.querySelector<HTMLButtonElement>("[data-run][data-running]")?.click();
     setPlaying(!playing);
-  }, [playing]);
+  }, [playing, wake]);
 
   useEffect(() => {
     const press = (event: KeyboardEvent) => {
@@ -309,6 +363,7 @@ export function Film({ chapters, children }: { chapters: Chapter[]; children: Re
     const begin = (event: MouseEvent) => {
       if (!(event.target instanceof Element) || !event.target.closest("[data-play]")) return;
       event.preventDefault();
+      wake();
       setPlaying(true);
     };
     const page = reel.current;
@@ -321,7 +376,7 @@ export function Film({ chapters, children }: { chapters: Chapter[]; children: Re
       document.removeEventListener("fullscreenchange", changed);
       page?.removeEventListener("click", begin);
     };
-  }, []);
+  }, [wake]);
 
   return (
     <main ref={reel} className="film premiere">

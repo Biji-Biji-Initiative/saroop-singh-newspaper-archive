@@ -3,7 +3,7 @@ import { requireArchiveAdmin } from "@/lib/archive-auth";
 import { getDb } from "@/db";
 import { memorySubmissions, publicIdentityTags } from "@/db/schema";
 import { refreshPublicPages } from "@/lib/public-gallery";
-import { mayGoPublic } from "@/lib/public-memories";
+import { listPublicMemories, mayGoPublic, whereShown } from "@/lib/public-memories";
 import { hasTrustedArchiveOrigin } from "@/lib/request-origin";
 
 export async function GET(request: Request) {
@@ -116,5 +116,5 @@ export async function PATCH(request: Request) {
     .where(eq(memorySubmissions.id, memory.id));
   // A memory taken off the site is gone on the next visit, not when the hour is up.
   if (memory.status === "published" || body.status === "published") refreshPublicPages();
-  return Response.json({ saved: true });
+  return Response.json({ saved: true, see: body.status === "published" ? whereShown(await listPublicMemories(), memory.id) : undefined });
 }
