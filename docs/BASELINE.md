@@ -6,7 +6,7 @@ State on 2 January 2027. I change a row when its work lands.
 
 | What they had | Commit | Today | What I do |
 |---|---|---|---|
-| Open a photograph full screen, whole | `53c5ed0` | There again, better: swipe, pinch, arrow keys. On main, waiting for release | Done |
+| Open a photograph full screen, whole | `53c5ed0` | There again, better: swipe, pinch, arrow keys. Live since 2 January 2027 | Done |
 | Every version with its photograph: choose, slide over the original, side by side | `2d96a81`, `6ba83c5` | There again, better: 71 versions, each with a name and a label. Before this week 36, on a page of their own | Done |
 | Rating and order of versions, set by the family | `bef56ef` | There: the rating is the family's own and private, as it was; visitors see the family's order. They also have a star of their own, kept on their device | Nothing |
 | Search the photographs | `2d96a81` | There | Done |

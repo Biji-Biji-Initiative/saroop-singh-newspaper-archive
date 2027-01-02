@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import ts from "typescript";
@@ -77,14 +77,25 @@ test("rejects restoration outputs with material crop or aspect drift", () => {
 });
 
 test("a photograph with children in it is never sent to an AI service", async () => {
-  const { hasKnownChildren } = await import("../lib/restoration-contract.ts");
+  const { hasKnownChildren, whyNotSent } = await import("../lib/restoration-contract.ts");
   const photographs = JSON.parse(readFileSync(join(root, "content/photographs.json"), "utf8"));
   const refused = photographs.filter(item => hasKnownChildren(item.original.sha256)).map(item => item.title);
   assert.deepEqual(refused, photographs.filter(item => /group portrait/i.test(item.title)).map(item => item.title));
   assert.equal(refused.length, 2);
-  const service = readFileSync(join(root, "lib/restoration-service.ts"), "utf8");
-  for (const check of ["if (hasKnownChildren(image.originalSha256)) throw", "if (!noChildren) throw"]) {
-    assert.ok(service.includes(check) && service.indexOf(check) < service.indexOf("fetch("), "refused before anything is sent");
+  for (const item of photographs) {
+    assert.ok(whyNotSent(item.original.sha256, false), "nobody has said that there is no child in it");
+    assert.equal(whyNotSent(item.original.sha256, true) !== null, refused.includes(item.title));
+  }
+
+  // Every way out of this server to an AI service, and the check that stands before it. A new one has to be added here.
+  const code = ["app", "lib", "components", "db"].flatMap(folder => readdirSync(join(root, folder), { recursive: true }).map(name => join(folder, String(name)))).filter(name => /\.tsx?$/.test(name));
+  const mentions = words => code.filter(name => words.test(readFileSync(join(root, name), "utf8"))).sort();
+  assert.deepEqual(mentions(/api\.openai\.com|googleapis\.com|api\.anthropic\.com|openrouter\.ai/), ["lib/photo-analysis.ts", "lib/restoration-service.ts"]);
+  assert.deepEqual(mentions(/analyzePhotoWithGemini/), ["app/api/studio/images/[id]/analyze/route.ts", "lib/photo-analysis.ts"]);
+  for (const [name, sends] of [["lib/restoration-service.ts", "fetch("], ["app/api/studio/images/[id]/analyze/route.ts", "await analyzePhotoWithGemini("]]) {
+    const text = readFileSync(join(root, name), "utf8");
+    const check = text.search(/const refusal = whyNotSent\(image\.originalSha256, .*\);\s+if \(refusal\) (throw|return)/);
+    assert.ok(check > 0 && check < text.indexOf(sends), `${name} refuses before anything is sent`);
   }
 });
 

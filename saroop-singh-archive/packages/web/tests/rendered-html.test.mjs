@@ -511,6 +511,14 @@ test("persists private family workflows behind signed Studio and AI consent gate
     body: JSON.stringify({ imageId: publishedSourceId, model: "gemini-3-pro-image", noChildren: true }),
   });
   assert.equal(otherCompany.status, 400);
+  // Marking the faces sends the photograph away too, so it asks the same.
+  const askFaces = body => fetch(`${origin}/api/studio/images/${publishedSourceId}/analyze`, {
+    method: "POST",
+    headers: { ...automationHeaders, origin: publicOrigin, "content-type": "application/json" },
+    body,
+  });
+  for (const unclear of [undefined, "{}", '{"noChildren":"yes"}']) assert.equal((await askFaces(unclear)).status, 409);
+  assert.equal((await askFaces('{"noChildren":true}')).status, 503);
 
   const version = await fetch(`${origin}/version.json`);
   assert.equal(version.status, 200);

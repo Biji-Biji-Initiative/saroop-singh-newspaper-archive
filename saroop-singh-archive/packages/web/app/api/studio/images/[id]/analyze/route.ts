@@ -8,6 +8,7 @@ import {
   type PhotoAnalysis,
 } from "@/lib/photo-analysis";
 import { hasTrustedArchiveOrigin } from "@/lib/request-origin";
+import { whyNotSent } from "@/lib/restoration-contract";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -79,6 +80,10 @@ export async function POST(
       { status: 409 },
     );
   }
+
+  const asked = await request.json().catch(() => null) as { noChildren?: unknown } | null;
+  const refusal = whyNotSent(image.originalSha256, asked?.noChildren === true);
+  if (refusal) return Response.json({ error: refusal }, { status: 409 });
 
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) {

@@ -25,6 +25,12 @@ export function hasKnownChildren(sha256: string | null | undefined): boolean {
   return Boolean(sha256 && WITH_CHILDREN.has(sha256));
 }
 
+/** Asked before a photograph goes to any AI service, for whatever purpose. Answers why it may not, or null. */
+export function whyNotSent(sha256: string | null | undefined, noChildren: boolean): string | null {
+  if (hasKnownChildren(sha256)) return "There are children in this photograph, so it isn't sent to an AI service.";
+  return noChildren ? null : "Say first that there is no child in this photograph.";
+}
+
 export const RESTORATION_PROMPT_VERSION = "preservation-v5-2026-07";
 
 export const RESTORATION_MODELS = {

@@ -41,8 +41,9 @@ The settings are listed in [the release guide](../../DEPLOYMENT-GUIDE.md#setting
 
 ## Rules the code keeps
 
-- **No child's photograph goes to an AI service.** `lib/restoration-contract.ts` lists the known ones, and `lib/restoration-service.ts`
-  refuses them and every photograph for which nobody has said that there is no child in it.
+- **No child's photograph goes to an AI service.** `lib/restoration-contract.ts` lists the known ones. `whyNotSent()` there
+  refuses them and every photograph for which nobody has said that there is no child in it. A test names every file that talks to an
+  AI service and fails if one skips that check.
 - **Originals are never changed.** Uploads are stored under the checksum of their contents, and smaller copies are separate files.
 - **Nothing publishes itself.** A memory, a name for a face or a photograph becomes public only when a signed-in family member
   decides it.

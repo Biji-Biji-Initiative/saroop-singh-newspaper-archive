@@ -17,7 +17,7 @@ import {
   validateRestorationAspectRatio,
   type RestorationModel,
 } from "@/lib/archive-server";
-import { hasKnownChildren } from "@/lib/restoration-contract";
+import { whyNotSent } from "@/lib/restoration-contract";
 
 const OPENAI_IMAGE_TIMEOUT_MS = 150_000;
 const GEMINI_IMAGE_TIMEOUT_MS = 110_000;
@@ -34,7 +34,7 @@ export function validRestorationRecipe(value: unknown): value is RestorationReci
   return typeof value === "string" && Object.hasOwn(RESTORATION_RECIPES, value);
 }
 
-/** Photographs go to OpenAI and to nobody else, as the privacy page says. */
+/** Versions are made by OpenAI and by nobody else, as the privacy page says. */
 export function validRestorationModel(value: unknown): value is RestorationModel {
   return typeof value === "string" && Object.hasOwn(MODEL_REGISTRY, value) && MODEL_REGISTRY[value as RestorationModel].provider === "openai";
 }
@@ -80,8 +80,8 @@ export async function createRestorationDerivative({
   if (!image) throw new RestorationRequestError("Photograph not found.", 404);
   const eligibilityError = imageEligibilityError(image);
   if (eligibilityError) throw new RestorationRequestError(eligibilityError, 409);
-  if (hasKnownChildren(image.originalSha256)) throw new RestorationRequestError("There are children in this photograph, so it isn't sent to an AI service.", 409);
-  if (!noChildren) throw new RestorationRequestError("Say first that there is no child in this photograph.", 409);
+  const refusal = whyNotSent(image.originalSha256, noChildren);
+  if (refusal) throw new RestorationRequestError(refusal, 409);
 
   const modelConfig = MODEL_REGISTRY[model];
   const apiKey = modelConfig.provider === "openai" ? process.env.OPENAI_API_KEY : process.env.GEMINI_API_KEY;
